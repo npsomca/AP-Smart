@@ -4,6 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AP-Smart | Quản lý Hóa đơn Đầu vào (AP Invoices)</title>
+  <script>
+    // Chốt chặn bảo vệ: Chưa đăng nhập -> Đẩy về trang chủ ngay lập tức
+    if (!sessionStorage.getItem('ap_sheet_id') || !sessionStorage.getItem('ap_username')) {
+      window.location.replace('index.html');
+    }
+  </script>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -50,10 +56,13 @@
         <button onclick="openConfigModal()" data-i18n-title="common.configTitle" title="Cấu hình API URL" class="p-2 text-slate-500 hover:text-indigo-600 hover:bg-slate-100 rounded-lg transition">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
         </button>
-        <div id="connectionBadge" class="hidden sm:flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+        <div id="connectionBadge" class="hidden sm:flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
           <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-          <span data-i18n="common.connectedSheet">Đã kết nối Sheet</span>
+          <span id="companyBadgeName">Đang tải...</span>
         </div>
+        <button onclick="logoutCompany()" title="Đăng xuất khỏi hệ thống" class="px-3 py-1.5 text-xs font-semibold text-slate-600 hover:text-rose-600 bg-slate-100 hover:bg-rose-50 rounded-lg border border-slate-200 transition">
+          Đăng xuất
+        </button>
       </div>
     </div>
   </header>
@@ -466,6 +475,19 @@
     let AP_API_URL = localStorage.getItem('AP_SMART_API_URL') || DEFAULT_AP_API_URL;
     localStorage.setItem('AP_SMART_API_URL', AP_API_URL);
 
+    // Lấy thông tin phiên đăng nhập của công ty
+    const ACTIVE_SHEET_ID = sessionStorage.getItem('ap_sheet_id');
+    const ACTIVE_USERNAME = sessionStorage.getItem('ap_username');
+    const ACTIVE_COMPANY_NAME = sessionStorage.getItem('ap_company_name') || ACTIVE_USERNAME;
+
+    function logoutCompany() {
+      sessionStorage.removeItem('ap_sheet_id');
+      sessionStorage.removeItem('ap_company_name');
+      sessionStorage.removeItem('ap_username');
+      localStorage.removeItem('ar_smart_user');
+      window.location.replace('index.html');
+    }
+
     let vendors = [];
     let invoices = [];
     let filteredInvoices = [];
@@ -509,13 +531,19 @@
     };
 
     document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('companyBadgeName').textContent = ACTIVE_COMPANY_NAME;
       loadData();
     });
 
     async function loadData() {
+      if (!ACTIVE_SHEET_ID) {
+        logoutCompany();
+        return;
+      }
+
       try {
         showToast(t('inv.toast.syncing'));
-        const res = await fetch(`${AP_API_URL}?action=getAll`);
+        const res = await fetch(`${AP_API_URL}?action=getAll&sheet_id=${encodeURIComponent(ACTIVE_SHEET_ID)}`);
         const json = await res.json();
         if (json.status === 'success') {
           vendors = json.data.vendors || [];
@@ -775,14 +803,20 @@
     }
 
     async function executeApprove(apIds) {
+      if (!ACTIVE_SHEET_ID) {
+        logoutCompany();
+        return;
+      }
+
       try {
         showToast(`Approving ${apIds.length}...`);
-        const user = sessionStorage.getItem('ap_smart_demo_user') || localStorage.getItem('ar_smart_user') || 'sonca';
         const res = await fetch(AP_API_URL, {
           method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
             action: 'approveInvoices',
-            user: user,
+            sheet_id: ACTIVE_SHEET_ID,
+            user: ACTIVE_USERNAME,
             ap_ids: apIds
           })
         });
@@ -862,6 +896,11 @@
 
     async function handleCreateSubmit(e) {
       e.preventDefault();
+      if (!ACTIVE_SHEET_ID) {
+        logoutCompany();
+        return;
+      }
+
       const btn = document.getElementById('createSubmitBtn');
       btn.disabled = true;
       btn.textContent = t('common.saving');
@@ -882,12 +921,13 @@
       };
 
       try {
-        const user = sessionStorage.getItem('ap_smart_demo_user') || localStorage.getItem('ar_smart_user') || 'sonca';
         const res = await fetch(AP_API_URL, {
           method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
             action: 'createInvoice',
-            user: user,
+            sheet_id: ACTIVE_SHEET_ID,
+            user: ACTIVE_USERNAME,
             data: payload
           })
         });
@@ -990,17 +1030,23 @@
 
     async function submitExcelImport() {
       if (!parsedImportRows.length) return;
+      if (!ACTIVE_SHEET_ID) {
+        logoutCompany();
+        return;
+      }
+
       const btn = document.getElementById('confirmImportBtn');
       btn.disabled = true;
       btn.textContent = t('common.saving');
 
       try {
-        const user = sessionStorage.getItem('ap_smart_demo_user') || localStorage.getItem('ar_smart_user') || 'sonca';
         const res = await fetch(AP_API_URL, {
           method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
             action: 'importInvoices',
-            user: user,
+            sheet_id: ACTIVE_SHEET_ID,
+            user: ACTIVE_USERNAME,
             data: parsedImportRows
           })
         });
@@ -1086,7 +1132,6 @@
       });
     }
 
-    // Trả về { vendor, isNewVendor } để biết MST đã tồn tại hay chưa
     function findVendorByTaxOrName(taxCode, vendorName) {
       if (taxCode) {
         const cleanTax = String(taxCode).replace(/\s+/g, '');
@@ -1118,6 +1163,7 @@
       const base64Pdf = await fileToBase64(file);
       const res = await fetch(AP_API_URL, {
         method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({
           action: 'parsePdfInvoice',
           file_name: file.name,
@@ -1126,7 +1172,6 @@
       });
       const json = await res.json();
       if (json.status !== 'success') {
-        // Nếu dính giới hạn tốc độ (429) hoặc nghẽn mạng tạm thời, đợi 2.5 giây rồi tự động gọi lại tối đa 2 lần
         if (retryCount < 2) {
           await new Promise(r => setTimeout(r, 2500));
           return parsePdfViaGeminiAppsScript(file, retryCount + 1);
@@ -1134,7 +1179,6 @@
         throw new Error(json.message || 'AI parse error');
       }
       const ai = json.data || {};
-      // ... (giữ nguyên phần code bên dưới của hàm này)      
       
       const { vendor: matchedVendor, isNewVendor } = findVendorByTaxOrName(ai.seller_tax_code, ai.vendor_name);
       const todayIso = new Date().toISOString().split('T')[0];
@@ -1368,6 +1412,11 @@
 
     async function submitQuickVendor(e) {
       e.preventDefault();
+      if (!ACTIVE_SHEET_ID) {
+        logoutCompany();
+        return;
+      }
+
       const btn = document.getElementById('qvSubmitBtn');
       btn.disabled = true;
       btn.textContent = 'Đang tạo NCC...';
@@ -1381,12 +1430,13 @@
       };
 
       try {
-        const user = sessionStorage.getItem('ap_smart_demo_user') || localStorage.getItem('ar_smart_user') || 'sonca';
         const res = await fetch(AP_API_URL, {
           method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
             action: 'createVendor',
-            user: user,
+            sheet_id: ACTIVE_SHEET_ID,
+            user: ACTIVE_USERNAME,
             data: newVendorPayload
           })
         });
@@ -1422,6 +1472,10 @@
     async function submitPdfImport() {
       const validRows = parsedPdfRows.filter(r => r.vendor_id && r.invoice_no);
       if (!validRows.length) return;
+      if (!ACTIVE_SHEET_ID) {
+        logoutCompany();
+        return;
+      }
 
       const btn = document.getElementById('confirmPdfImportBtn');
       btn.disabled = true;
@@ -1430,12 +1484,13 @@
       const payloadRows = validRows.map(({ file_name, source, ai_vendor_name, ai_tax_code, ai_address, is_new_vendor, ...rest }) => rest);
 
       try {
-        const user = sessionStorage.getItem('ap_smart_demo_user') || localStorage.getItem('ar_smart_user') || 'sonca';
         const res = await fetch(AP_API_URL, {
           method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
             action: 'importInvoices',
-            user: user,
+            sheet_id: ACTIVE_SHEET_ID,
+            user: ACTIVE_USERNAME,
             data: payloadRows
           })
         });
