@@ -6,6 +6,7 @@
   <title>AP-Smart | Thanh toán & Lập Ủy nhiệm chi (Payments)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+  <script src="i18n.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -18,7 +19,7 @@
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col" data-title-key="pay.title">
 
   <!-- Top Navigation Bar -->
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
@@ -36,20 +37,21 @@
 
         <!-- Navigation Links -->
         <nav class="hidden md:flex items-center gap-1 text-sm font-medium">
-          <a href="ap-dashboard.html" class="px-3 py-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition">Tổng quan</a>
-          <a href="vendors.html" class="px-3 py-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition">Nhà cung cấp</a>
-          <a href="ap-invoices.html" class="px-3 py-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition">Hóa đơn đầu vào</a>
-          <a href="payments.html" class="px-3 py-2 rounded-lg bg-indigo-50 text-indigo-700 font-semibold">Thanh toán & UNC</a>
+          <a href="ap-dashboard.html" data-i18n="nav.dashboard" class="px-3 py-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition">Tổng quan</a>
+          <a href="vendors.html" data-i18n="nav.vendors" class="px-3 py-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition">Nhà cung cấp</a>
+          <a href="ap-invoices.html" data-i18n="nav.invoices" class="px-3 py-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition">Hóa đơn đầu vào</a>
+          <a href="payments.html" data-i18n="nav.payments" class="px-3 py-2 rounded-lg bg-indigo-50 text-indigo-700 font-semibold">Thanh toán & UNC</a>
         </nav>
       </div>
 
       <div class="flex items-center gap-3">
-        <button onclick="openConfigModal()" title="Cấu hình API URL" class="p-2 text-slate-500 hover:text-indigo-600 hover:bg-slate-100 rounded-lg transition">
+        <div data-lang-mount="light"></div>
+        <button onclick="openConfigModal()" data-i18n-title="common.configTitle" title="Cấu hình API URL" class="p-2 text-slate-500 hover:text-indigo-600 hover:bg-slate-100 rounded-lg transition">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
         </button>
         <div id="connectionBadge" class="hidden sm:flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
           <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-          <span>Đã kết nối Sheet</span>
+          <span data-i18n="common.connectedSheet">Đã kết nối Sheet</span>
         </div>
       </div>
     </div>
@@ -61,13 +63,13 @@
     <!-- Page Header -->
     <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-6">
       <div>
-        <h1 class="text-2xl font-bold text-slate-900">Thanh toán & Lập Ủy nhiệm chi</h1>
-        <p class="text-sm text-slate-500 mt-1">Gom nhóm hóa đơn đã duyệt chi theo nhà cung cấp, quét mã VietQR động hoặc xuất bảng kê UNC ngân hàng.</p>
+        <h1 data-i18n="pay.h1" class="text-2xl font-bold text-slate-900">Thanh toán & Lập Ủy nhiệm chi</h1>
+        <p data-i18n="pay.sub" class="text-sm text-slate-500 mt-1">Gom nhóm hóa đơn đã duyệt chi theo nhà cung cấp, quét mã VietQR động hoặc xuất bảng kê UNC ngân hàng.</p>
       </div>
       <div class="flex items-center gap-2.5">
         <button onclick="loadData()" class="inline-flex items-center gap-2 px-3.5 py-2.5 bg-white border border-slate-300 text-slate-700 text-sm font-medium rounded-lg hover:bg-slate-50 transition">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-          Làm mới
+          <span data-i18n="common.refresh">Làm mới</span>
         </button>
       </div>
     </div>
@@ -75,11 +77,11 @@
     <!-- Tab Switcher -->
     <div class="flex items-center gap-2 border-b border-slate-200 mb-6">
       <button id="tabRunBtn" onclick="switchTab('run')" class="px-4 py-2.5 text-sm font-semibold border-b-2 border-indigo-600 text-indigo-600 transition">
-        💸 Lập Đợt Chi (Payment Run)
+        <span data-i18n="pay.tab.run">💸 Lập Đợt Chi (Payment Run)</span>
         <span id="badgePayableCount" class="ml-1.5 text-xs px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700">0</span>
       </button>
       <button id="tabHistoryBtn" onclick="switchTab('history')" class="px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition">
-        📜 Lịch sử Chi tiền (Payments)
+        <span data-i18n="pay.tab.history">📜 Lịch sử Chi tiền (Payments)</span>
         <span id="badgeHistoryCount" class="ml-1.5 text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">0</span>
       </button>
     </div>
@@ -94,26 +96,27 @@
         <div class="bg-white p-4 rounded-xl border border-slate-200 card-shadow flex flex-wrap items-center justify-between gap-3">
           <div class="flex-1 min-w-[200px]">
             <select id="runVendorFilter" onchange="renderPayableList()" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:bg-white focus:border-indigo-500">
-              <option value="">Tất cả NCC có hóa đơn sẵn sàng chi</option>
+              <option value="" data-i18n="pay.filterVendor">Tất cả NCC có hóa đơn sẵn sàng chi</option>
             </select>
           </div>
           <div class="flex items-center gap-2">
-            <button onclick="selectAllPayable(true)" class="px-3 py-2 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-lg">Chọn tất cả</button>
-            <button onclick="selectAllPayable(false)" class="px-3 py-2 text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg">Bỏ chọn</button>
+            <button onclick="selectAllPayable(true)" data-i18n="pay.selectAll" class="px-3 py-2 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-lg">Chọn tất cả</button>
+            <button onclick="selectAllPayable(false)" data-i18n="pay.unselectAll" class="px-3 py-2 text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg">Bỏ chọn</button>
           </div>
         </div>
 
         <div class="bg-white rounded-xl border border-slate-200 card-shadow overflow-hidden">
           <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
-            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Hóa đơn đã duyệt chi / Trả 1 phần</span>
-            <span class="text-xs text-slate-400">Có thể sửa số tiền trả từng phần</span>
+            <span data-i18n="pay.listHeader" class="text-xs font-bold uppercase tracking-wider text-slate-500">Hóa đơn đã duyệt chi / Trả 1 phần</span>
+            <span data-i18n="pay.listHint" class="text-xs text-slate-400">Có thể sửa số tiền trả từng phần</span>
           </div>
           <div id="payableListContainer" class="divide-y divide-slate-100 max-h-[620px] overflow-y-auto">
             <!-- Rendered by JS -->
           </div>
-          <div id="payableEmptyState" class="hidden py-14 text-center">
-            <p class="text-slate-500 font-medium">Không có hóa đơn nào đang chờ thanh toán</p>
-            <p class="text-xs text-slate-400 mt-1">Hãy duyệt chi hóa đơn bên trang <a href="ap-invoices.html" class="text-indigo-600 underline">Hóa đơn đầu vào</a> trước.</p>
+          <div id="payableEmptyState" class="hidden py-14 text-center px-4">
+            <p data-i18n="pay.emptyTitle" class="text-slate-500 font-medium">Không có hóa đơn nào đang chờ thanh toán</p>
+            <p data-i18n="pay.emptySub" class="text-xs text-slate-400 mt-1">Hãy duyệt chi hóa đơn bên trang Hóa đơn đầu vào trước.</p>
+            <a href="ap-invoices.html" data-i18n="nav.invoices" class="inline-block mt-2 text-xs font-semibold text-indigo-600 underline">Hóa đơn đầu vào</a>
           </div>
         </div>
       </div>
@@ -123,64 +126,66 @@
         <!-- Summary & Vendor Grouping Card -->
         <div class="bg-white rounded-xl border border-slate-200 card-shadow p-5">
           <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-            <h3 class="font-bold text-slate-900">Bảng tổng hợp Đợt chi</h3>
-            <button onclick="exportUNCExcel()" id="exportUncBtn" disabled class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-lg hover:bg-emerald-100 disabled:opacity-40 transition">
+            <h3 data-i18n="pay.batchTitle" class="font-bold text-slate-900">Bảng tổng hợp Đợt chi</h3>
+            <button onclick="exportUNCExcel()" id="exportUncBtn" data-i18n="pay.exportUnc" disabled class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-lg hover:bg-emerald-100 disabled:opacity-40 transition">
               ⬇ Xuất Excel UNC
             </button>
           </div>
 
           <div class="my-4 p-4 rounded-xl bg-indigo-50/80 border border-indigo-100 flex items-center justify-between">
             <div>
-              <p class="text-xs font-medium text-indigo-700">Tổng tiền đợt chi (<span id="batchInvCount">0</span> HĐ)</p>
+              <p id="batchTotalLabel" class="text-xs font-medium text-indigo-700">Tổng tiền đợt chi (0 HĐ)</p>
               <p id="batchTotalAmount" class="text-2xl font-bold text-indigo-900 mt-0.5">0 ₫</p>
             </div>
             <div class="text-right">
-              <p class="text-xs text-indigo-600">Số NCC thụ hưởng</p>
+              <p data-i18n="pay.batchVendorLabel" class="text-xs text-indigo-600">Số NCC thụ hưởng</p>
               <p id="batchVendorCount" class="text-lg font-bold text-indigo-900">0</p>
             </div>
           </div>
 
           <!-- Grouped by Vendor List -->
           <div id="groupedVendorsContainer" class="space-y-3 max-h-72 overflow-y-auto pr-1">
-            <p class="text-xs text-slate-400 text-center py-6">Tick chọn hóa đơn bên trái để tự động gom nhóm theo Nhà cung cấp.</p>
+            <p data-i18n="pay.batchEmpty" class="text-xs text-slate-400 text-center py-6">Tick chọn hóa đơn bên trái để tự động gom nhóm theo Nhà cung cấp.</p>
           </div>
         </div>
 
         <!-- Payment Execution Form -->
         <div class="bg-white rounded-xl border border-slate-200 card-shadow p-5">
-          <h3 class="font-bold text-slate-900 mb-3">Ghi nhận Lệnh chi vào hệ thống</h3>
+          <h3 data-i18n="pay.formTitle" class="font-bold text-slate-900 mb-3">Ghi nhận Lệnh chi vào hệ thống</h3>
           <form id="recordPaymentForm" onsubmit="handleRecordPayment(event)" class="space-y-3.5">
             <div class="grid grid-cols-2 gap-3">
               <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Ngày chi tiền <span class="text-rose-500">*</span></label>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">
+                  <span data-i18n="pay.dateLabel">Ngày chi tiền</span> <span class="text-rose-500">*</span>
+                </label>
                 <input type="date" id="p_payment_date" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500" />
               </div>
               <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Hình thức chi</label>
+                <label data-i18n="pay.methodLabel" class="block text-xs font-semibold text-slate-700 mb-1">Hình thức chi</label>
                 <select id="p_payment_method" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500 bg-white">
-                  <option value="bank_transfer">Chuyển khoản (Bank Transfer)</option>
-                  <option value="cash">Tiền mặt (Cash)</option>
+                  <option value="bank_transfer" data-i18n="pay.method.bank">Chuyển khoản (Bank Transfer)</option>
+                  <option value="cash" data-i18n="pay.method.cash">Tiền mặt (Cash)</option>
                 </select>
               </div>
             </div>
 
             <div class="grid grid-cols-2 gap-3">
               <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Tài khoản chi của Cty</label>
-                <input type="text" id="p_source_account" value="VCB-007100999888" placeholder="VD: VCB-007100..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500" />
+                <label data-i18n="pay.srcAcc" class="block text-xs font-semibold text-slate-700 mb-1">Tài khoản chi của Cty</label>
+                <input type="text" id="p_source_account" value="VCB-007100999888" placeholder="VCB-007100..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500" />
               </div>
               <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Số chứng từ / Mã FT UNC</label>
-                <input type="text" id="p_bank_ref_no" placeholder="VD: FT2634700199" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500" />
+                <label data-i18n="pay.refNo" class="block text-xs font-semibold text-slate-700 mb-1">Số chứng từ / Mã FT UNC</label>
+                <input type="text" id="p_bank_ref_no" placeholder="FT2634700199" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500" />
               </div>
             </div>
 
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Ghi chú diễn giải</label>
-              <input type="text" id="p_notes" placeholder="VD: Thanh toán công nợ NCC đợt 1 tháng 12/2026" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500" />
+              <label data-i18n="pay.notes" class="block text-xs font-semibold text-slate-700 mb-1">Ghi chú diễn giải</label>
+              <input type="text" id="p_notes" placeholder="..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500" />
             </div>
 
-            <button type="submit" id="submitPaymentBtn" disabled class="w-full py-3 bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 text-white text-sm font-bold rounded-xl shadow-sm transition">
+            <button type="submit" id="submitPaymentBtn" data-i18n="pay.submitBtn" disabled class="w-full py-3 bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 text-white text-sm font-bold rounded-xl shadow-sm transition">
               ✅ Xác nhận Đã Chi & Trừ nợ tự động
             </button>
           </form>
@@ -195,10 +200,10 @@
       <div class="bg-white p-4 rounded-xl border border-slate-200 card-shadow flex flex-wrap items-center justify-between gap-3">
         <div class="relative flex-1 min-w-[240px]">
           <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-          <input type="text" id="historySearch" oninput="renderHistoryTable()" placeholder="Tìm mã phiếu chi, mã AP, nhà cung cấp, số FT ngân hàng..." class="w-full pl-10 pr-4 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:bg-white focus:border-indigo-500" />
+          <input type="text" id="historySearch" oninput="renderHistoryTable()" data-i18n-ph="pay.hist.searchPh" placeholder="Tìm mã phiếu chi, mã AP, nhà cung cấp, số FT ngân hàng..." class="w-full pl-10 pr-4 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:bg-white focus:border-indigo-500" />
         </div>
         <div class="text-sm font-semibold text-slate-700">
-          Tổng đã chi lũy kế: <span id="historyTotalPaid" class="text-emerald-600 font-bold">0 ₫</span>
+          <span data-i18n="pay.hist.totalLabel">Tổng đã chi lũy kế:</span> <span id="historyTotalPaid" class="text-emerald-600 font-bold">0 ₫</span>
         </div>
       </div>
 
@@ -207,13 +212,13 @@
           <table class="w-full text-left border-collapse">
             <thead>
               <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold uppercase tracking-wider text-slate-500">
-                <th class="py-3.5 px-4">Mã Phiếu chi</th>
-                <th class="py-3.5 px-4">Ngày chi</th>
-                <th class="py-3.5 px-4">Nhà cung cấp</th>
-                <th class="py-3.5 px-4">Hóa đơn (AP ID)</th>
-                <th class="py-3.5 px-4 text-right">Số tiền chi</th>
-                <th class="py-3.5 px-4">TK Chi / Số UNC</th>
-                <th class="py-3.5 px-4">Ghi chú</th>
+                <th data-i18n="pay.hist.thId" class="py-3.5 px-4">Mã Phiếu chi</th>
+                <th data-i18n="pay.hist.thDate" class="py-3.5 px-4">Ngày chi</th>
+                <th data-i18n="pay.hist.thVendor" class="py-3.5 px-4">Nhà cung cấp</th>
+                <th data-i18n="pay.hist.thAp" class="py-3.5 px-4">Hóa đơn (AP ID)</th>
+                <th data-i18n="pay.hist.thAmt" class="py-3.5 px-4 text-right">Số tiền chi</th>
+                <th data-i18n="pay.hist.thAcc" class="py-3.5 px-4">TK Chi / Số UNC</th>
+                <th data-i18n="pay.hist.thNotes" class="py-3.5 px-4">Ghi chú</th>
               </tr>
             </thead>
             <tbody id="historyTableBody" class="divide-y divide-slate-100 text-sm">
@@ -229,7 +234,7 @@
   <!-- Modal: Dynamic VietQR for Vendor Batch -->
   <div id="vietQrModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
     <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 text-center">
-      <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold mb-2">
+      <div data-i18n="pay.qr.badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold mb-2">
         VietQR Chuyển khoản nhanh
       </div>
       <h3 id="qrModalVendor" class="text-base font-bold text-slate-900"></h3>
@@ -240,12 +245,12 @@
       </div>
 
       <div class="text-xs text-slate-600 space-y-1.5 mb-5 bg-slate-50 p-3 rounded-xl border border-slate-200 text-left">
-        <p class="flex justify-between"><span class="text-slate-400">Ngân hàng:</span> <strong id="qrModalBank"></strong></p>
-        <p class="flex justify-between"><span class="text-slate-400">Số TK thụ hưởng:</span> <strong id="qrModalAcc" class="font-mono text-indigo-700"></strong></p>
-        <p class="flex justify-between"><span class="text-slate-400">Nội dung CK:</span> <strong id="qrModalMemo" class="text-slate-800"></strong></p>
+        <p class="flex justify-between"><span data-i18n="pay.qr.bank" class="text-slate-400">Ngân hàng:</span> <strong id="qrModalBank"></strong></p>
+        <p class="flex justify-between"><span data-i18n="pay.qr.acc" class="text-slate-400">Số TK thụ hưởng:</span> <strong id="qrModalAcc" class="font-mono text-indigo-700"></strong></p>
+        <p class="flex justify-between"><span data-i18n="pay.qr.memo" class="text-slate-400">Nội dung CK:</span> <strong id="qrModalMemo" class="text-slate-800"></strong></p>
       </div>
 
-      <button onclick="closeQrModal()" class="w-full py-2.5 text-sm font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-xl">
+      <button onclick="closeQrModal()" data-i18n="pay.qr.close" class="w-full py-2.5 text-sm font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-xl">
         Đóng mã QR
       </button>
     </div>
@@ -254,13 +259,14 @@
   <!-- Modal: API Config -->
   <div id="configModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
     <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200">
-      <h3 class="text-lg font-bold text-slate-900">Cấu hình Google Apps Script URL</h3>
+      <h3 data-i18n="common.configTitle" class="text-lg font-bold text-slate-900">Cấu hình Google Apps Script URL</h3>
+      <p data-i18n="common.configDesc" class="text-xs text-slate-500 mt-1">Dán Web App URL sau khi deploy file Apps Script của sheet AP-Smart.</p>
       <div class="mt-4">
         <input type="url" id="apiUrlInput" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500" />
       </div>
       <div class="mt-5 flex justify-end gap-2">
-        <button onclick="closeConfigModal()" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-lg">Đóng</button>
-        <button onclick="saveApiConfig()" class="px-4 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg">Lưu</button>
+        <button onclick="closeConfigModal()" data-i18n="common.close" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-lg">Đóng</button>
+        <button onclick="saveApiConfig()" data-i18n="common.save" class="px-4 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg">Lưu</button>
       </div>
     </div>
   </div>
@@ -289,14 +295,23 @@
       return vendors.find(v => v.vendor_id === vendorId) || { vendor_id: vendorId, vendor_name: vendorId };
     }
 
+    // Re-render dynamic lists when user switches language
+    window.onLanguageChanged = function() {
+      populateRunVendorFilter();
+      renderPayableList();
+      updateBatchSummary();
+      renderHistoryTable();
+    };
+
     document.addEventListener('DOMContentLoaded', () => {
       document.getElementById('p_payment_date').value = new Date().toISOString().split('T')[0];
+      updateBatchSummary();
       loadData();
     });
 
     async function loadData() {
       try {
-        showToast('Đang tải dữ liệu thanh toán...');
+        showToast(t('inv.toast.syncing'));
         const res = await fetch(`${AP_API_URL}?action=getAll`);
         const json = await res.json();
         if (json.status === 'success') {
@@ -307,7 +322,7 @@
           invoices = json.data.invoices || [];
           payments = (json.data.payments || []).reverse();
 
-          // Kiểm tra xem có danh sách hóa đơn được chuyển từ trang ap-invoices.html sang không
+          // Kiểm tra danh sách hóa đơn được chuyển từ trang ap-invoices.html sang
           const prefillRaw = localStorage.getItem('AP_PREFILL_PAYMENT_IDS');
           if (prefillRaw) {
             try {
@@ -326,13 +341,13 @@
           renderPayableList();
           updateBatchSummary();
           renderHistoryTable();
-          showToast('Đã đồng bộ dữ liệu!');
+          showToast(t('inv.toast.synced'));
         } else {
           throw new Error(json.message);
         }
       } catch (err) {
         console.error(err);
-        showToast('Lỗi kết nối: ' + err.message);
+        showToast('Error: ' + err.message);
       }
     }
 
@@ -359,14 +374,18 @@
 
     function populateRunVendorFilter() {
       const sel = document.getElementById('runVendorFilter');
+      const currentVal = sel.value;
       const payable = getPayableInvoices();
       const vendorIds = [...new Set(payable.map(i => i.vendor_id))];
 
-      sel.innerHTML = '<option value="">Tất cả NCC có hóa đơn sẵn sàng chi</option>';
+      sel.innerHTML = `<option value="">${t('pay.filterVendor')}</option>`;
       vendorIds.forEach(vId => {
         const v = getVendor(vId);
         sel.add(new Option(`${v.vendor_id} - ${v.vendor_name}`, vId));
       });
+      if (currentVal && vendorIds.includes(currentVal)) {
+        sel.value = currentVal;
+      }
 
       document.getElementById('badgePayableCount').textContent = payable.length;
       document.getElementById('badgeHistoryCount').textContent = payments.length;
@@ -403,19 +422,19 @@
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <span class="font-mono text-xs font-bold text-indigo-600">${inv.ap_id}</span>
-                    <span class="text-xs text-slate-500 ml-1.5">• HĐ: <strong>${inv.invoice_no}</strong></span>
+                    <span class="text-xs text-slate-500 ml-1.5">• <strong>${inv.invoice_no}</strong></span>
                   </div>
-                  <span class="text-xs text-slate-500">Hạn TT: <strong>${inv.due_date || '—'}</strong></span>
+                  <span class="text-xs text-slate-500">${t('pay.dueLabel')} <strong>${inv.due_date || '—'}</strong></span>
                 </div>
                 <p class="font-semibold text-sm text-slate-900 mt-0.5 truncate">${v.vendor_name}</p>
                 <p class="text-xs text-slate-500 truncate">${inv.description || ''}</p>
 
                 <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
                   <div class="text-xs text-slate-500">
-                    Còn nợ: <strong class="text-slate-800">${formatVND(bal)}</strong>
+                    ${t('pay.balLabel')} <strong class="text-slate-800">${formatVND(bal)}</strong>
                   </div>
                   <div class="flex items-center gap-2">
-                    <label class="text-xs font-medium text-slate-600">Chi đợt này:</label>
+                    <label class="text-xs font-medium text-slate-600">${t('pay.payThisRun')}</label>
                     <input type="number" min="1" max="${bal}" value="${payVal}"
                       onchange="updateItemPayAmount('${inv.ap_id}', this.value, ${bal})"
                       class="w-36 px-2.5 py-1 text-right text-xs font-bold border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500 bg-white" />
@@ -487,7 +506,7 @@
       const invCount = selectedPayments.size;
       const totalAmt = groups.reduce((s, g) => s + g.total, 0);
 
-      document.getElementById('batchInvCount').textContent = invCount;
+      document.getElementById('batchTotalLabel').textContent = t('pay.batchTotalLabel', { n: invCount });
       document.getElementById('batchVendorCount').textContent = groups.length;
       document.getElementById('batchTotalAmount').textContent = formatVND(totalAmt);
 
@@ -496,7 +515,7 @@
 
       const container = document.getElementById('groupedVendorsContainer');
       if (!groups.length) {
-        container.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">Tick chọn hóa đơn bên trái để tự động gom nhóm theo Nhà cung cấp.</p>';
+        container.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">${t('pay.batchEmpty')}</p>`;
         return;
       }
 
@@ -512,20 +531,20 @@
               <div>
                 <p class="text-xs font-bold text-slate-900">${v.vendor_name}</p>
                 <p class="text-[11px] font-mono text-slate-500 mt-0.5">
-                  ${v.bank_name || 'Chưa có NH'} • ${v.bank_account || 'Chưa có STK'}
+                  ${v.bank_name || '—'} • ${v.bank_account || t('ven.noBank')}
                 </p>
               </div>
               <span class="text-sm font-bold text-indigo-700 whitespace-nowrap">${formatVND(g.total)}</span>
             </div>
 
             <div class="flex items-center justify-between pt-1.5 border-t border-slate-200/70">
-              <span class="text-[11px] text-slate-500">Gồm ${g.invoices.length} HĐ: ${invNos}</span>
+              <span class="text-[11px] text-slate-500 truncate max-w-[60%]">${t('pay.invCountSuffix', { n: g.invoices.length })} ${invNos}</span>
               ${hasQr ? `
                 <button type="button" onclick="openDynamicVietQR('${v.vendor_id}', ${g.total}, '${memo.replace(/'/g, '')}')"
-                  class="inline-flex items-center gap-1 px-2.5 py-1 bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold rounded-lg transition">
-                  📱 Quét VietQR
+                  class="inline-flex items-center gap-1 px-2.5 py-1 bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold rounded-lg transition shrink-0">
+                  ${t('pay.scanQr')}
                 </button>
-              ` : '<span class="text-[11px] text-amber-600">Thiếu mã BIN/STK</span>'}
+              ` : `<span class="text-[11px] text-amber-600 shrink-0">${t('pay.missingBank')}</span>`}
             </div>
           </div>
         `;
@@ -589,7 +608,7 @@
 
       const btn = document.getElementById('submitPaymentBtn');
       btn.disabled = true;
-      btn.textContent = 'Đang ghi nhận thanh toán...';
+      btn.textContent = t('pay.submitting');
 
       const items = [];
       selectedPayments.forEach((amount, apId) => {
@@ -621,15 +640,15 @@
           document.getElementById('p_bank_ref_no').value = '';
           document.getElementById('p_notes').value = '';
           await loadData();
-          showToast(`✅ Đã ghi nhận thanh toán cho ${json.data.length} hóa đơn!`);
+          showToast(t('inv.toast.synced'));
         } else {
           throw new Error(json.message);
         }
       } catch (err) {
-        alert('Lỗi ghi nhận thanh toán: ' + err.message);
+        alert('Error: ' + err.message);
       } finally {
         btn.disabled = selectedPayments.size === 0;
-        btn.textContent = '✅ Xác nhận Đã Chi & Trừ nợ tự động';
+        btn.textContent = t('pay.submitBtn');
       }
     }
 
