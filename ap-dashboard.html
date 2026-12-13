@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AP-Smart | Tổng quan Dòng tiền Chi & Tuổi nợ (AP Dashboard)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; background-color: #f8fafc; color: #0f172a; }
+    .card-shadow { box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.05), 0 1px 2px -1px rgba(15, 23, 42, 0.05); }
+    .modal-backdrop { background-color: rgba(15, 23, 42, 0.45); backdrop-filter: blur(2px); }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navigation Bar -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-6">
+        <a href="index.html" class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-lg bg-indigo-600 flex items-center justify-center text-white font-bold text-lg shadow-sm">
+            AP
+          </div>
+          <div>
+            <span class="font-bold text-slate-900 text-lg tracking-tight">AP-Smart</span>
+            <span class="hidden sm:inline-block ml-2 text-xs font-medium px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100">Accounts Payable</span>
+          </div>
+        </a>
+
+        <!-- Navigation Links -->
+        <nav class="hidden md:flex items-center gap-1 text-sm font-medium">
+          <a href="ap-dashboard.html" class="px-3 py-2 rounded-lg bg-indigo-50 text-indigo-700 font-semibold">Tổng quan</a>
+          <a href="vendors.html" class="px-3 py-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition">Nhà cung cấp</a>
+          <a href="ap-invoices.html" class="px-3 py-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition">Hóa đơn đầu vào</a>
+          <a href="payments.html" class="px-3 py-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition">Thanh toán & UNC</a>
+        </nav>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <button onclick="openConfigModal()" title="Cấu hình API URL" class="p-2 text-slate-500 hover:text-indigo-600 hover:bg-slate-100 rounded-lg transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        </button>
+        <div id="connectionBadge" class="hidden sm:flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span>Đã kết nối Sheet</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+    <!-- Page Header -->
+    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-6">
+      <div>
+        <h1 class="text-2xl font-bold text-slate-900">Dashboard Quản trị Công nợ Phải trả</h1>
+        <p class="text-sm text-slate-500 mt-1">Theo dõi bức tranh dòng tiền chi, cơ cấu tuổi nợ nhà cung cấp và lịch thanh toán ưu tiên.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2.5">
+        <button onclick="loadDashboard()" class="inline-flex items-center gap-2 px-3.5 py-2.5 bg-white border border-slate-300 text-slate-700 text-sm font-medium rounded-lg hover:bg-slate-50 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          Đồng bộ dữ liệu
+        </button>
+        <a href="payments.html" class="inline-flex items-center gap-2 px-4 py-2.5 bg-indigo-600 text-white text-sm font-semibold rounded-lg hover:bg-indigo-700 transition shadow-sm">
+          💸 Lập đợt thanh toán
+        </a>
+      </div>
+    </div>
+
+    <!-- Top 4 KPI Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+      <div class="bg-white p-5 rounded-xl border border-slate-200 card-shadow">
+        <div class="flex items-center justify-between">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Tổng Nợ Phải Trả</p>
+          <span class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold text-sm">₫</span>
+        </div>
+        <p id="kpiTotalAP" class="text-2xl font-bold text-slate-900 mt-2">0 ₫</p>
+        <p id="kpiTotalMeta" class="text-xs text-slate-500 mt-1">0 hóa đơn đang mở</p>
+      </div>
+
+      <div class="bg-white p-5 rounded-xl border border-slate-200 card-shadow">
+        <div class="flex items-center justify-between">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Nợ Đã Quá Hạn</p>
+          <span class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center font-bold text-sm">!</span>
+        </div>
+        <p id="kpiOverdue" class="text-2xl font-bold text-rose-600 mt-2">0 ₫</p>
+        <p id="kpiOverdueMeta" class="text-xs text-slate-500 mt-1">Chiếm 0% tổng dư nợ</p>
+      </div>
+
+      <div class="bg-white p-5 rounded-xl border border-slate-200 card-shadow">
+        <div class="flex items-center justify-between">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Dự Chi 7 Ngày Tới</p>
+          <span class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center font-bold text-sm">7d</span>
+        </div>
+        <p id="kpiDue7Days" class="text-2xl font-bold text-amber-600 mt-2">0 ₫</p>
+        <p id="kpiDue7Meta" class="text-xs text-slate-500 mt-1">Bao gồm nợ quá hạn + sắp tới hạn</p>
+      </div>
+
+      <div class="bg-white p-5 rounded-xl border border-slate-200 card-shadow">
+        <div class="flex items-center justify-between">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Đã Thanh Toán Lũy Kế</p>
+          <span class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold text-sm">✓</span>
+        </div>
+        <p id="kpiTotalPaid" class="text-2xl font-bold text-emerald-600 mt-2">0 ₫</p>
+        <p id="kpiPaidMeta" class="text-xs text-slate-500 mt-1">0 giao dịch chi tiền</p>
+      </div>
+    </div>
+
+    <!-- Charts Row: Aging Bar Chart + Category Doughnut Chart -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-6">
+      <!-- Aging Analysis (7 cols) -->
+      <div class="lg:col-span-7 bg-white p-6 rounded-xl border border-slate-200 card-shadow flex flex-col">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Phân bổ Tuổi nợ Phải trả (AP Aging)</h3>
+            <p class="text-xs text-slate-500">Đơn vị tính: Triệu VNĐ</p>
+          </div>
+          <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">Theo ngày đến hạn</span>
+        </div>
+        <div class="relative flex-1 min-h-[260px]">
+          <canvas id="agingChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Spend by Vendor Category (5 cols) -->
+      <div class="lg:col-span-5 bg-white p-6 rounded-xl border border-slate-200 card-shadow flex flex-col">
+        <div class="mb-4">
+          <h3 class="text-base font-bold text-slate-900">Cơ cấu Dư nợ theo Nhóm NCC</h3>
+          <p class="text-xs text-slate-500">Tỷ trọng công nợ theo từng loại chi phí mua vào</p>
+        </div>
+        <div class="relative flex-1 min-h-[260px] flex items-center justify-center">
+          <canvas id="categoryChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Row: Top 5 Vendors by Balance + Priority Due Invoices Table -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Top 5 Vendors (5 cols) -->
+      <div class="lg:col-span-5 bg-white p-6 rounded-xl border border-slate-200 card-shadow">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Top Nhà cung cấp Dư nợ cao</h3>
+            <p class="text-xs text-slate-500">Xếp hạng theo số tiền còn phải thanh toán</p>
+          </div>
+          <a href="vendors.html" class="text-xs font-semibold text-indigo-600 hover:underline">Xem tất cả →</a>
+        </div>
+        <div id="topVendorsList" class="space-y-4">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+      <!-- Priority Invoices (7 cols) -->
+      <div class="lg:col-span-7 bg-white rounded-xl border border-slate-200 card-shadow overflow-hidden flex flex-col">
+        <div class="p-6 pb-4 flex items-center justify-between border-b border-slate-100">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Hóa đơn Ưu tiên Thanh toán</h3>
+            <p class="text-xs text-slate-500">Các khoản quá hạn hoặc sắp đến hạn gần nhất</p>
+          </div>
+          <a href="ap-invoices.html" class="text-xs font-semibold text-indigo-600 hover:underline">Quản lý HĐ →</a>
+        </div>
+        <div class="overflow-x-auto flex-1">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                <th class="py-3 px-4">Số HĐ / NCC</th>
+                <th class="py-3 px-4">Hạn TT</th>
+                <th class="py-3 px-4 text-right">Còn nợ</th>
+                <th class="py-3 px-4 text-center">Trạng thái</th>
+                <th class="py-3 px-4 text-right">Xử lý</th>
+              </tr>
+            </thead>
+            <tbody id="priorityTableBody" class="divide-y divide-slate-100 text-xs">
+              <!-- Rendered by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Modal: API Config -->
+  <div id="configModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200">
+      <h3 class="text-lg font-bold text-slate-900">Cấu hình Google Apps Script URL</h3>
+      <div class="mt-4">
+        <input type="url" id="apiUrlInput" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500" />
+      </div>
+      <div class="mt-5 flex justify-end gap-2">
+        <button onclick="closeConfigModal()" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-lg">Đóng</button>
+        <button onclick="saveApiConfig()" class="px-4 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg">Lưu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-xl bg-slate-900 text-white text-sm font-medium shadow-lg">
+    <span id="toastMsg"></span>
+  </div>
+
+  <script>
+    const DEFAULT_AP_API_URL = "https://script.google.com/macros/s/AKfycbxtPk_pcNsmDg0pGJ1QdgJNEw993hknbStkxEEbhmf8YBOuM4r-OtmZAGmHCilCq3HKPQ/exec";
+    let AP_API_URL = localStorage.getItem('AP_SMART_API_URL') || DEFAULT_AP_API_URL;
+    localStorage.setItem('AP_SMART_API_URL', AP_API_URL);
+
+    let vendors = [];
+    let invoices = [];
+    let payments = [];
+    let agingChartInstance = null;
+    let categoryChartInstance = null;
+
+    const CATEGORY_NAMES = {
+      raw_material: 'Nguyên vật liệu',
+      logistics: 'Vận tải & Kho bãi',
+      service: 'Dịch vụ & Tư vấn',
+      overhead: 'Chi phí vận hành'
+    };
+
+    const STATUS_BADGES = {
+      pending: { label: 'Chờ duyệt', cls: 'bg-amber-50 text-amber-700' },
+      approved: { label: 'Đã duyệt chi', cls: 'bg-indigo-50 text-indigo-700' },
+      partial: { label: 'Trả 1 phần', cls: 'bg-sky-50 text-sky-700' },
+      paid: { label: 'Hoàn tất', cls: 'bg-emerald-50 text-emerald-700' }
+    };
+
+    function formatVND(num) {
+      return new Intl.NumberFormat('vi-VN').format(Math.round(Number(num) || 0)) + ' ₫';
+    }
+
+    function getVendor(vendorId) {
+      return vendors.find(v => v.vendor_id === vendorId) || { vendor_id: vendorId, vendor_name: vendorId, category: 'overhead' };
+    }
+
+    function getDaysOverdue(dueDateStr) {
+      if (!dueDateStr) return 0;
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const due = new Date(dueDateStr);
+      due.setHours(0, 0, 0, 0);
+      return Math.floor((today - due) / (1000 * 60 * 60 * 24)); // > 0 là quá hạn
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadDashboard();
+    });
+
+    async function loadDashboard() {
+      try {
+        showToast('Đang tải dữ liệu tổng quan...');
+        const res = await fetch(`${AP_API_URL}?action=getAll`);
+        const json = await res.json();
+        if (json.status === 'success') {
+          vendors = json.data.vendors || [];
+          invoices = json.data.invoices || [];
+          payments = json.data.payments || [];
+
+          renderDashboard();
+          showToast('Đã cập nhật số liệu mới nhất!');
+        } else {
+          throw new Error(json.message);
+        }
+      } catch (err) {
+        console.error(err);
+        showToast('Lỗi tải dữ liệu: ' + err.message);
+      }
+    }
+
+    function renderDashboard() {
+      const openInvoices = invoices.filter(i => (Number(i.balance_due) || 0) > 0 && i.status !== 'paid');
+
+      let totalAP = 0;
+      let overdueAP = 0;
+      let due7DaysAP = 0;
+
+      // Buckets Aging: [Chưa đến hạn, Quá hạn 1-30, Quá hạn 31-60, Quá hạn >60]
+      const agingBuckets = [0, 0, 0, 0];
+      const categoryTotals = {};
+      const vendorBalances = {};
+
+      openInvoices.forEach(inv => {
+        const bal = Number(inv.balance_due) || 0;
+        totalAP += bal;
+
+        const diff = getDaysOverdue(inv.due_date);
+        if (diff > 0) {
+          overdueAP += bal;
+          due7DaysAP += bal; // Nợ quá hạn cũng cần chi ngay trong 7 ngày tới
+          if (diff <= 30) agingBuckets[1] += bal;
+          else if (diff <= 60) agingBuckets[2] += bal;
+          else agingBuckets[3] += bal;
+        } else {
+          agingBuckets[0] += bal;
+          if (diff >= -7) {
+            due7DaysAP += bal; // Sắp đến hạn trong 7 ngày
+          }
+        }
+
+        const v = getVendor(inv.vendor_id);
+        const catKey = v.category || 'overhead';
+        categoryTotals[catKey] = (categoryTotals[catKey] || 0) + bal;
+
+        vendorBalances[inv.vendor_id] = (vendorBalances[inv.vendor_id] || 0) + bal;
+      });
+
+      const totalPaid = payments.reduce((s, p) => s + (Number(p.amount_paid) || 0), 0);
+
+      // Update KPI Cards
+      document.getElementById('kpiTotalAP').textContent = formatVND(totalAP);
+      document.getElementById('kpiTotalMeta').textContent = `${openInvoices.length} hóa đơn đang mở`;
+
+      document.getElementById('kpiOverdue').textContent = formatVND(overdueAP);
+      const overduePct = totalAP > 0 ? Math.round((overdueAP / totalAP) * 100) : 0;
+      document.getElementById('kpiOverdueMeta').textContent = `Chiếm ${overduePct}% tổng dư nợ`;
+
+      document.getElementById('kpiDue7Days').textContent = formatVND(due7DaysAP);
+      document.getElementById('kpiTotalPaid').textContent = formatVND(totalPaid);
+      document.getElementById('kpiPaidMeta').textContent = `${payments.length} chứng từ chi tiền`;
+
+      // Render Charts & Tables
+      renderAgingChart(agingBuckets);
+      renderCategoryChart(categoryTotals);
+      renderTopVendors(vendorBalances, totalAP);
+      renderPriorityTable(openInvoices);
+    }
+
+    function renderAgingChart(buckets) {
+      const ctx = document.getElementById('agingChart').getContext('2d');
+      if (agingChartInstance) agingChartInstance.destroy();
+
+      const dataInMillions = buckets.map(v => +(v / 1000000).toFixed(2));
+
+      agingChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['Chưa đến hạn', 'Quá hạn 1 - 30 ngày', 'Quá hạn 31 - 60 ngày', 'Quá hạn > 60 ngày'],
+          datasets: [{
+            label: 'Dư nợ (Triệu VNĐ)',
+            data: dataInMillions,
+            backgroundColor: ['#10b981', '#f59e0b', '#f97316', '#ef4444'],
+            borderRadius: 8,
+            maxBarThickness: 54
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (c) => ` ${c.parsed.y.toLocaleString('vi-VN')} Triệu ₫`
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              grid: { color: '#f1f5f9' },
+              ticks: { font: { family: 'Inter', size: 11 } }
+            },
+            x: {
+              grid: { display: false },
+              ticks: { font: { family: 'Inter', size: 11, weight: '600' } }
+            }
+          }
+        }
+      });
+    }
+
+    function renderCategoryChart(categoryTotals) {
+      const ctx = document.getElementById('categoryChart').getContext('2d');
+      if (categoryChartInstance) categoryChartInstance.destroy();
+
+      const keys = Object.keys(categoryTotals);
+      const labels = keys.map(k => CATEGORY_NAMES[k] || k);
+      const values = keys.map(k => +(categoryTotals[k] / 1000000).toFixed(2));
+
+      categoryChartInstance = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: labels.length ? labels : ['Chưa có dư nợ'],
+          datasets: [{
+            data: values.length ? values : [1],
+            backgroundColor: values.length ? ['#4f46e5', '#0ea5e9', '#10b981', '#f59e0b', '#8b5cf6'] : ['#e2e8f0'],
+            borderWidth: 2,
+            borderColor: '#ffffff'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '66%',
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: { font: { family: 'Inter', size: 11 }, padding: 14, usePointStyle: true }
+            },
+            tooltip: {
+              callbacks: {
+                label: (c) => values.length ? ` ${c.label}: ${c.parsed.toLocaleString('vi-VN')} Tr ₫` : ' Không có dữ liệu'
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function renderTopVendors(vendorBalances, totalAP) {
+      const container = document.getElementById('topVendorsList');
+      const sorted = Object.entries(vendorBalances)
+        .map(([vendor_id, balance]) => ({ vendor: getVendor(vendor_id), balance }))
+        .sort((a, b) => b.balance - a.balance)
+        .slice(0, 5);
+
+      if (!sorted.length) {
+        container.innerHTML = '<p class="text-xs text-slate-400 text-center py-8">Hiện không có công nợ phải trả nào.</p>';
+        return;
+      }
+
+      container.innerHTML = sorted.map((item, idx) => {
+        const pct = totalAP > 0 ? Math.round((item.balance / totalAP) * 100) : 0;
+        return `
+          <div>
+            <div class="flex items-center justify-between text-xs mb-1.5">
+              <div class="flex items-center gap-2 min-w-0 pr-2">
+                <span class="w-5 h-5 rounded-full bg-indigo-50 text-indigo-700 font-bold flex items-center justify-center shrink-0 text-[11px]">${idx + 1}</span>
+                <span class="font-semibold text-slate-800 truncate">${item.vendor.vendor_name}</span>
+              </div>
+              <span class="font-bold text-slate-900 whitespace-nowrap">${formatVND(item.balance)}</span>
+            </div>
+            <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+              <div class="bg-indigo-600 h-2 rounded-full" style="width: ${pct}%"></div>
+            </div>
+            <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+              <span>${item.vendor.bank_name || ''} ${item.vendor.bank_account ? '• ' + item.vendor.bank_account : ''}</span>
+              <span>${pct}% tổng nợ</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderPriorityTable(openInvoices) {
+      const tbody = document.getElementById('priorityTableBody');
+      const sorted = [...openInvoices].sort((a, b) => {
+        const da = a.due_date ? new Date(a.due_date).getTime() : Infinity;
+        const db = b.due_date ? new Date(b.due_date).getTime() : Infinity;
+        return da - db;
+      }).slice(0, 6);
+
+      if (!sorted.length) {
+        tbody.innerHTML = '<tr><td colspan="5" class="py-10 text-center text-slate-400">Không có hóa đơn cần thanh toán.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = sorted.map(inv => {
+        const v = getVendor(inv.vendor_id);
+        const diff = getDaysOverdue(inv.due_date);
+        const stObj = STATUS_BADGES[inv.status] || { label: inv.status, cls: 'bg-slate-100 text-slate-700' };
+
+        let dueHtml = `<span class="text-slate-600">${inv.due_date || '—'}</span>`;
+        if (diff > 0) {
+          dueHtml = `<span class="font-bold text-rose-600">${inv.due_date}</span><div class="text-[10px] text-rose-500 font-semibold">Trễ ${diff} ngày</div>`;
+        } else if (diff >= -7 && inv.due_date) {
+          dueHtml = `<span class="font-semibold text-amber-600">${inv.due_date}</span><div class="text-[10px] text-amber-600">Còn ${Math.abs(diff)} ngày</div>`;
+        }
+
+        return `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="py-3 px-4">
+              <div class="font-bold text-slate-900 truncate max-w-[200px]">${v.vendor_name}</div>
+              <div class="text-[11px] font-mono text-indigo-600">${inv.ap_id} • HĐ ${inv.invoice_no}</div>
+            </td>
+            <td class="py-3 px-4 whitespace-nowrap">${dueHtml}</td>
+            <td class="py-3 px-4 text-right font-bold text-slate-900 whitespace-nowrap">${formatVND(inv.balance_due)}</td>
+            <td class="py-3 px-4 text-center whitespace-nowrap">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${stObj.cls}">${stObj.label}</span>
+            </td>
+            <td class="py-3 px-4 text-right whitespace-nowrap">
+              ${inv.status === 'pending'
+                ? `<a href="ap-invoices.html" class="text-amber-700 font-semibold hover:underline">Duyệt →</a>`
+                : `<button onclick="quickPay('${inv.ap_id}')" class="text-indigo-600 font-semibold hover:underline">Chi ngay →</button>`}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function quickPay(apId) {
+      localStorage.setItem('AP_PREFILL_PAYMENT_IDS', JSON.stringify([apId]));
+      window.location.href = 'payments.html';
+    }
+
+    // ==========================================
+    // CONFIG & TOAST
+    // ==========================================
+    function openConfigModal() {
+      document.getElementById('apiUrlInput').value = AP_API_URL;
+      const modal = document.getElementById('configModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfigModal() {
+      const modal = document.getElementById('configModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveApiConfig() {
+      AP_API_URL = document.getElementById('apiUrlInput').value.trim();
+      localStorage.setItem('AP_SMART_API_URL', AP_API_URL);
+      closeConfigModal();
+      loadDashboard();
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 3200);
+    }
+  </script>
+</body>
+</html>
