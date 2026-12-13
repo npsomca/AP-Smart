@@ -1,10 +1,5 @@
 /**
- * AP-SMART FRONTEND RBAC & SESSION GUARD (auth.js)
- * Phân quyền:
- * - director      : Toàn quyền (Giám đốc)
- * - chief_account / chief_acc : Duyệt chi trong hạn mức + Xác nhận chi tiền (Kế toán trưởng)
- * - accountant    : Thêm NCC, Nhập HĐ, Xuất Excel UNC; KHÔNG duyệt chi & KHÔNG chốt chi tiền (Kế toán viên)
- * - viewer        : Chỉ xem báo cáo & danh sách (Chỉ xem)
+ * AP-SMART FRONTEND RBAC, TRIAL COUNTDOWN & SESSION GUARD (auth.js)
  */
 
 (function () {
@@ -77,6 +72,41 @@
     return meta[lang] || meta.vi;
   }
 
+  function parseExpiryDate(rawVal) {
+    if (!rawVal) return null;
+    const str = String(rawVal).trim();
+    const matchYmd = str.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+    if (matchYmd) {
+      return new Date(Number(matchYmd[1]), Number(matchYmd[2]) - 1, Number(matchYmd[3]));
+    }
+    const parsed = new Date(str);
+    if (Number.isNaN(parsed.getTime())) return null;
+    return new Date(parsed.getFullYear(), parsed.getMonth(), parsed.getDate());
+  }
+
+  function formatDateDisplay(d) {
+    if (!d) return '';
+    const dd = String(d.getDate()).padStart(2, '0');
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const yyyy = d.getFullYear();
+    return `${dd}/${mm}/${yyyy}`;
+  }
+
+  function getTrialStatus() {
+    const expiryDate = parseExpiryDate(sessionStorage.getItem('ap_expiry_date'));
+    if (!expiryDate) return null;
+
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const diffDays = Math.round((expiryDate - today) / 86400000);
+
+    return {
+      expiryDate,
+      formattedDate: formatDateDisplay(expiryDate),
+      daysLeft: diffDays
+    };
+  }
+
   const rawRole = normalizeRole(sessionStorage.getItem('ap_role'));
 
   window.AP_AUTH = {
@@ -85,6 +115,8 @@
     companyName: sessionStorage.getItem('ap_company_name') || username || '',
     role: rawRole,
     approveLimit: Number(sessionStorage.getItem('ap_approve_limit') || 0),
+    expiryDate: sessionStorage.getItem('ap_expiry_date') || '',
+    getTrialStatus,
 
     canWrite() {
       return this.role !== 'viewer';
@@ -104,6 +136,7 @@
       sessionStorage.removeItem('ap_username');
       sessionStorage.removeItem('ap_role');
       sessionStorage.removeItem('ap_approve_limit');
+      sessionStorage.removeItem('ap_expiry_date');
       localStorage.removeItem('ar_smart_user');
       window.location.replace('index.html');
     }
@@ -122,11 +155,49 @@
     }) || null;
   }
 
+  function renderTrialBanner() {
+    const trial = getTrialStatus();
+    if (!trial) return;
+
+    let banner = document.getElementById('apTrialCountdownBanner');
+    if (!banner) {
+      banner = document.createElement('div');
+      banner.id = 'apTrialCountdownBanner';
+      const navEl = document.querySelector('nav, header');
+      if (navEl && navEl.parentNode) {
+        navEl.insertAdjacentElement('afterend', banner);
+      } else {
+        document.body.prepend(banner);
+      }
+    }
+
+    let styleClass = 'bg-indigo-50 border-indigo-200 text-indigo-900';
+    let message = '';
+
+    if (trial.daysLeft > 7) {
+      message = `⏳ Bạn đang dùng thử đến hết ngày <strong>${trial.formattedDate}</strong> — còn <strong>${trial.daysLeft} ngày</strong> dùng thử.`;
+    } else if (trial.daysLeft > 0) {
+      styleClass = 'bg-amber-50 border-amber-300 text-amber-900';
+      message = `⚠️ Sắp hết hạn dùng thử! Gói của bạn dùng thử đến ngày <strong>${trial.formattedDate}</strong> — chỉ còn <strong>${trial.daysLeft} ngày</strong>.`;
+    } else if (trial.daysLeft === 0) {
+      styleClass = 'bg-rose-50 border-rose-300 text-rose-900';
+      message = `🚨 Hôm nay (<strong>${trial.formattedDate}</strong>) là ngày dùng thử cuối cùng (còn <strong>0 ngày</strong>). Vui lòng liên hệ gia hạn để không gián đoạn dữ liệu.`;
+    } else {
+      styleClass = 'bg-rose-100 border-rose-300 text-rose-950';
+      message = `⛔ Thời gian dùng thử đã kết thúc vào ngày <strong>${trial.formattedDate}</strong> (quá hạn <strong>${Math.abs(trial.daysLeft)} ngày</strong>). Vui lòng liên hệ để nâng cấp/gia hạn.`;
+    }
+
+    banner.className = `w-full border-b px-4 py-2 text-xs sm:text-sm flex flex-wrap items-center justify-center gap-2 text-center ${styleClass}`;
+    banner.innerHTML = `<span>${message}</span>`;
+  }
+
   function applyRolePermissionsToDOM() {
     if (isLoginPage) return;
     const auth = window.AP_AUTH;
     const roleMeta = ROLE_LABELS[auth.role] || ROLE_LABELS.director;
     const roleText = getRoleText(auth.role);
+
+    renderTrialBanner();
 
     // 1. Gắn huy hiệu chức danh cạnh tên công ty trên Header
     const badgeEl = findCompanyBadgeElement(auth.companyName);
