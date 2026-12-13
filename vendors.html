@@ -16,14 +16,15 @@
     ::-webkit-scrollbar-track { background: #f1f5f9; }
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
   </style>
+  <script src="i18n.js"></script>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col" data-title-key="ven.title">
 
   <!-- Top Navigation Bar -->
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
       <div class="flex items-center gap-6">
-        <div class="flex items-center gap-2.5">
+        <a href="index.html" class="flex items-center gap-2.5">
           <div class="w-9 h-9 rounded-lg bg-indigo-600 flex items-center justify-center text-white font-bold text-lg shadow-sm">
             AP
           </div>
@@ -31,24 +32,25 @@
             <span class="font-bold text-slate-900 text-lg tracking-tight">AP-Smart</span>
             <span class="hidden sm:inline-block ml-2 text-xs font-medium px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100">Accounts Payable</span>
           </div>
-        </div>
+        </a>
 
         <!-- Navigation Links -->
         <nav class="hidden md:flex items-center gap-1 text-sm font-medium">
-          <a href="ap-dashboard.html" class="px-3 py-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition">Tổng quan</a>
-          <a href="vendors.html" class="px-3 py-2 rounded-lg bg-indigo-50 text-indigo-700 font-semibold">Nhà cung cấp</a>
-          <a href="ap-invoices.html" class="px-3 py-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition">Hóa đơn đầu vào</a>
-          <a href="payments.html" class="px-3 py-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition">Thanh toán & UNC</a>
+          <a href="ap-dashboard.html" data-i18n="nav.dashboard" class="px-3 py-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition">Tổng quan</a>
+          <a href="vendors.html" data-i18n="nav.vendors" class="px-3 py-2 rounded-lg bg-indigo-50 text-indigo-700 font-semibold">Nhà cung cấp</a>
+          <a href="ap-invoices.html" data-i18n="nav.invoices" class="px-3 py-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition">Hóa đơn đầu vào</a>
+          <a href="payments.html" data-i18n="nav.payments" class="px-3 py-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition">Thanh toán & UNC</a>
         </nav>
       </div>
 
-      <div class="flex items-center gap-3">
-        <button onclick="openConfigModal()" title="Cấu hình API URL" class="p-2 text-slate-500 hover:text-indigo-600 hover:bg-slate-100 rounded-lg transition">
+      <div class="flex items-center gap-2.5">
+        <span data-lang-mount="light"></span>
+        <button onclick="openConfigModal()" data-i18n-title="common.configTitle" title="Cấu hình API URL" class="p-2 text-slate-500 hover:text-indigo-600 hover:bg-slate-100 rounded-lg transition">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
         </button>
         <div id="connectionBadge" class="hidden sm:flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
           <span class="w-2 h-2 rounded-full bg-amber-500"></span>
-          <span>Chế độ Demo</span>
+          <span data-i18n="common.demoMode">Chế độ Demo</span>
         </div>
       </div>
     </div>
@@ -60,17 +62,17 @@
     <!-- Page Header -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
       <div>
-        <h1 class="text-2xl font-bold text-slate-900">Danh mục Nhà cung cấp</h1>
-        <p class="text-sm text-slate-500 mt-1">Quản lý thông tin đối tác, điều khoản công nợ và tài khoản ngân hàng thụ hưởng chuẩn VietQR.</p>
+        <h1 class="text-2xl font-bold text-slate-900" data-i18n="ven.h1">Danh mục Nhà cung cấp</h1>
+        <p class="text-sm text-slate-500 mt-1" data-i18n="ven.sub">Quản lý thông tin đối tác, điều khoản công nợ và tài khoản ngân hàng thụ hưởng chuẩn VietQR.</p>
       </div>
       <div class="flex items-center gap-3">
         <button onclick="fetchVendors()" class="inline-flex items-center gap-2 px-3.5 py-2.5 bg-white border border-slate-300 text-slate-700 text-sm font-medium rounded-lg hover:bg-slate-50 transition shadow-xs">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-          Làm mới
+          <span data-i18n="common.refresh">Làm mới</span>
         </button>
         <button onclick="openVendorModal()" class="inline-flex items-center gap-2 px-4 py-2.5 bg-indigo-600 text-white text-sm font-semibold rounded-lg hover:bg-indigo-700 transition shadow-sm">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-          Thêm Nhà cung cấp
+          <span data-i18n="ven.addBtn">Thêm Nhà cung cấp</span>
         </button>
       </div>
     </div>
@@ -78,24 +80,24 @@
     <!-- KPI Cards -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
       <div class="bg-white p-5 rounded-xl border border-slate-200 card-shadow">
-        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Tổng Nhà cung cấp</p>
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400" data-i18n="ven.kpi1">Tổng Nhà cung cấp</p>
         <p id="kpiTotal" class="text-2xl font-bold text-slate-900 mt-1.5">0</p>
-        <p class="text-xs text-slate-500 mt-1">Đối tác trong hệ thống</p>
+        <p class="text-xs text-slate-500 mt-1" data-i18n="ven.kpi1Sub">Đối tác trong hệ thống</p>
       </div>
       <div class="bg-white p-5 rounded-xl border border-slate-200 card-shadow">
-        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Đang hoạt động</p>
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400" data-i18n="ven.kpi2">Đang hoạt động</p>
         <p id="kpiActive" class="text-2xl font-bold text-emerald-600 mt-1.5">0</p>
-        <p class="text-xs text-slate-500 mt-1">Trạng thái Active</p>
+        <p class="text-xs text-slate-500 mt-1" data-i18n="ven.kpi2Sub">Trạng thái Active</p>
       </div>
       <div class="bg-white p-5 rounded-xl border border-slate-200 card-shadow">
-        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Đã cấu hình VietQR</p>
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400" data-i18n="ven.kpi3">Đã cấu hình VietQR</p>
         <p id="kpiBankReady" class="text-2xl font-bold text-indigo-600 mt-1.5">0</p>
-        <p class="text-xs text-slate-500 mt-1">Đủ số TK & mã BIN ngân hàng</p>
+        <p class="text-xs text-slate-500 mt-1" data-i18n="ven.kpi3Sub">Đủ số TK & mã BIN ngân hàng</p>
       </div>
       <div class="bg-white p-5 rounded-xl border border-slate-200 card-shadow">
-        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Kỳ hạn nợ TB</p>
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400" data-i18n="ven.kpi4">Kỳ hạn nợ TB</p>
         <p id="kpiAvgTerms" class="text-2xl font-bold text-slate-900 mt-1.5">0 ngày</p>
-        <p class="text-xs text-slate-500 mt-1">Payment Terms trung bình</p>
+        <p class="text-xs text-slate-500 mt-1" data-i18n="ven.kpi4Sub">Payment Terms trung bình</p>
       </div>
     </div>
 
@@ -104,26 +106,26 @@
       <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
         <div class="md:col-span-5 relative">
           <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-          <input type="text" id="searchInput" oninput="applyFilters()" placeholder="Tìm theo mã NCC, tên công ty, MST, số tài khoản..." class="w-full pl-10 pr-4 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 transition" />
+          <input type="text" id="searchInput" oninput="applyFilters()" data-i18n-ph="ven.searchPh" placeholder="Tìm theo mã NCC, tên công ty, MST, số tài khoản..." class="w-full pl-10 pr-4 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 transition" />
         </div>
         <div class="md:col-span-3">
           <select id="categoryFilter" onchange="applyFilters()" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:bg-white focus:border-indigo-500">
-            <option value="">Tất cả nhóm NCC</option>
-            <option value="raw_material">Nguyên vật liệu (Raw Material)</option>
-            <option value="logistics">Vận tải & Kho bãi (Logistics)</option>
-            <option value="service">Dịch vụ & Tư vấn (Service)</option>
-            <option value="overhead">Chi phí vận hành (Overhead)</option>
+            <option value="" data-i18n="ven.allCat">Tất cả nhóm NCC</option>
+            <option value="raw_material" data-i18n="ven.cat.raw">Nguyên vật liệu (Raw Material)</option>
+            <option value="logistics" data-i18n="ven.cat.log">Vận tải & Kho bãi (Logistics)</option>
+            <option value="service" data-i18n="ven.cat.srv">Dịch vụ & Tư vấn (Service)</option>
+            <option value="overhead" data-i18n="ven.cat.ovh">Chi phí vận hành (Overhead)</option>
           </select>
         </div>
         <div class="md:col-span-2">
           <select id="statusFilter" onchange="applyFilters()" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:bg-white focus:border-indigo-500">
-            <option value="">Tất cả trạng thái</option>
-            <option value="active">Đang hoạt động</option>
-            <option value="inactive">Ngừng giao dịch</option>
+            <option value="" data-i18n="ven.allStatus">Tất cả trạng thái</option>
+            <option value="active" data-i18n="ven.st.active">Đang hoạt động</option>
+            <option value="inactive" data-i18n="ven.st.inactive">Ngừng giao dịch</option>
           </select>
         </div>
         <div class="md:col-span-2 flex justify-end">
-          <button onclick="resetFilters()" class="w-full px-3 py-2 text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition">
+          <button onclick="resetFilters()" data-i18n="common.clearFilters" class="w-full px-3 py-2 text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition">
             Xóa bộ lọc
           </button>
         </div>
@@ -136,24 +138,23 @@
         <table class="w-full text-left border-collapse">
           <thead>
             <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold uppercase tracking-wider text-slate-500">
-              <th class="py-3.5 px-4">Mã NCC</th>
-              <th class="py-3.5 px-4">Nhà cung cấp & MST</th>
-              <th class="py-3.5 px-4">Phân loại</th>
-              <th class="py-3.5 px-4">Tài khoản thụ hưởng</th>
-              <th class="py-3.5 px-4 text-center">Hạn nợ</th>
-              <th class="py-3.5 px-4">Liên hệ</th>
-              <th class="py-3.5 px-4 text-center">Trạng thái</th>
-              <th class="py-3.5 px-4 text-right">Thao tác</th>
+              <th class="py-3.5 px-4" data-i18n="ven.th.id">Mã NCC</th>
+              <th class="py-3.5 px-4" data-i18n="ven.th.name">Nhà cung cấp & MST</th>
+              <th class="py-3.5 px-4" data-i18n="ven.th.cat">Phân loại</th>
+              <th class="py-3.5 px-4" data-i18n="ven.th.bank">Tài khoản thụ hưởng</th>
+              <th class="py-3.5 px-4 text-center" data-i18n="ven.th.terms">Hạn nợ</th>
+              <th class="py-3.5 px-4" data-i18n="ven.th.contact">Liên hệ</th>
+              <th class="py-3.5 px-4 text-center" data-i18n="ven.th.status">Trạng thái</th>
+              <th class="py-3.5 px-4 text-right" data-i18n="ven.th.action">Thao tác</th>
             </tr>
           </thead>
           <tbody id="vendorTableBody" class="divide-y divide-slate-100 text-sm">
-            <!-- Rendered by JS -->
           </tbody>
         </table>
       </div>
       <div id="emptyState" class="hidden py-14 text-center">
-        <p class="text-slate-500 font-medium">Không tìm thấy nhà cung cấp nào phù hợp</p>
-        <p class="text-xs text-slate-400 mt-1">Thử thay đổi từ khóa tìm kiếm hoặc thêm nhà cung cấp mới.</p>
+        <p class="text-slate-500 font-medium" data-i18n="ven.emptyTitle">Không tìm thấy nhà cung cấp nào phù hợp</p>
+        <p class="text-xs text-slate-400 mt-1" data-i18n="ven.emptySub">Thử thay đổi từ khóa tìm kiếm hoặc thêm nhà cung cấp mới.</p>
       </div>
     </div>
   </main>
@@ -162,7 +163,7 @@
   <div id="vendorModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
     <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden animate-fadeIn">
       <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50/70">
-        <h3 id="modalTitle" class="text-lg font-bold text-slate-900">Thêm Nhà cung cấp mới</h3>
+        <h3 id="modalTitle" class="text-lg font-bold text-slate-900" data-i18n="ven.modal.addTitle">Thêm Nhà cung cấp mới</h3>
         <button onclick="closeVendorModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
@@ -173,34 +174,34 @@
 
         <!-- Section 1: General Info -->
         <div>
-          <h4 class="text-xs font-bold uppercase tracking-wider text-indigo-600 mb-3">1. Thông tin chung</h4>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-indigo-600 mb-3" data-i18n="ven.modal.sec1">1. Thông tin chung</h4>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div class="sm:col-span-2">
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Tên Nhà cung cấp <span class="text-rose-500">*</span></label>
+              <label class="block text-xs font-semibold text-slate-700 mb-1"><span data-i18n="ven.modal.name">Tên Nhà cung cấp</span> <span class="text-rose-500">*</span></label>
               <input type="text" id="vendor_name" required placeholder="VD: Công ty TNHH Bao Bì Sài Gòn" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100" />
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Mã số thuế (Tax Code)</label>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="ven.modal.tax">Mã số thuế (Tax Code)</label>
               <input type="text" id="tax_code" placeholder="VD: 0312345678" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500" />
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Nhóm Nhà cung cấp</label>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="ven.modal.cat">Nhóm Nhà cung cấp</label>
               <select id="category" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500 bg-white">
-                <option value="raw_material">Nguyên vật liệu (raw_material)</option>
-                <option value="logistics">Vận tải & Kho bãi (logistics)</option>
-                <option value="service">Dịch vụ & Tư vấn (service)</option>
-                <option value="overhead">Chi phí vận hành (overhead)</option>
+                <option value="raw_material" data-i18n="ven.cat.raw">Nguyên vật liệu (raw_material)</option>
+                <option value="logistics" data-i18n="ven.cat.log">Vận tải & Kho bãi (logistics)</option>
+                <option value="service" data-i18n="ven.cat.srv">Dịch vụ & Tư vấn (service)</option>
+                <option value="overhead" data-i18n="ven.cat.ovh">Chi phí vận hành (overhead)</option>
               </select>
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Số ngày nợ chuẩn (Payment Terms)</label>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="ven.modal.terms">Số ngày nợ chuẩn (Payment Terms)</label>
               <input type="number" id="payment_terms" value="30" min="0" max="365" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500" />
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Trạng thái</label>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="ven.modal.status">Trạng thái</label>
               <select id="status" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500 bg-white">
-                <option value="active">Đang hoạt động (active)</option>
-                <option value="inactive">Ngừng giao dịch (inactive)</option>
+                <option value="active" data-i18n="ven.st.active">Đang hoạt động (active)</option>
+                <option value="inactive" data-i18n="ven.st.inactive">Ngừng giao dịch (inactive)</option>
               </select>
             </div>
           </div>
@@ -209,14 +210,14 @@
         <!-- Section 2: Bank Info -->
         <div class="pt-2 border-t border-slate-100">
           <div class="flex items-center justify-between mb-3">
-            <h4 class="text-xs font-bold uppercase tracking-wider text-indigo-600">2. Tài khoản ngân hàng thụ hưởng (Chuẩn VietQR)</h4>
-            <span class="text-[11px] text-slate-400">Tự động điền mã BIN khi chọn ngân hàng</span>
+            <h4 class="text-xs font-bold uppercase tracking-wider text-indigo-600" data-i18n="ven.modal.sec2">2. Tài khoản ngân hàng thụ hưởng (Chuẩn VietQR)</h4>
+            <span class="text-[11px] text-slate-400" data-i18n="ven.modal.binHint">Tự động điền mã BIN khi chọn ngân hàng</span>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div class="sm:col-span-2">
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Ngân hàng thụ hưởng</label>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="ven.modal.bank">Ngân hàng thụ hưởng</label>
               <select id="bankSelector" onchange="onBankSelect()" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500 bg-white">
-                <option value="">-- Chọn ngân hàng --</option>
+                <option value="" data-i18n="ven.modal.selectBank">-- Chọn ngân hàng --</option>
                 <option value="VCB|970436">Vietcombank (VCB) - 970436</option>
                 <option value="TCB|970407">Techcombank (TCB) - 970407</option>
                 <option value="ACB|970416">ACB - 970416</option>
@@ -235,15 +236,15 @@
               </select>
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Mã BIN Napas</label>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="ven.modal.bin">Mã BIN Napas</label>
               <input type="text" id="bank_bin" placeholder="970436" class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500" />
             </div>
             <div class="sm:col-span-2">
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Số tài khoản nhận tiền</label>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="ven.modal.acc">Số tài khoản nhận tiền</label>
               <input type="text" id="bank_account" placeholder="VD: 0071001234567" class="w-full px-3.5 py-2 text-sm font-mono border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500" />
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Tên viết tắt NH</label>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="ven.modal.bankShort">Tên viết tắt NH</label>
               <input type="text" id="bank_name" placeholder="VCB" class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500" />
             </div>
           </div>
@@ -251,27 +252,27 @@
 
         <!-- Section 3: Contact Info -->
         <div class="pt-2 border-t border-slate-100">
-          <h4 class="text-xs font-bold uppercase tracking-wider text-indigo-600 mb-3">3. Đầu mối liên hệ đối chiếu công nợ</h4>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-indigo-600 mb-3" data-i18n="ven.modal.sec3">3. Đầu mối liên hệ đối chiếu công nợ</h4>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Người liên hệ</label>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="ven.modal.person">Người liên hệ</label>
               <input type="text" id="contact_person" placeholder="VD: Chị Lan - Kế toán" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500" />
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Số điện thoại</label>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="ven.modal.phone">Số điện thoại</label>
               <input type="text" id="phone" placeholder="0909123456" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500" />
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Email nhận UNC</label>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="ven.modal.email">Email nhận UNC</label>
               <input type="email" id="email" placeholder="ketoan@ncc.vn" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500" />
             </div>
           </div>
         </div>
 
         <div class="pt-4 border-t border-slate-200 flex items-center justify-end gap-3">
-          <button type="button" onclick="closeVendorModal()" class="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50">Hủy</button>
+          <button type="button" onclick="closeVendorModal()" data-i18n="common.cancel" class="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50">Hủy</button>
           <button type="submit" id="saveBtn" class="px-5 py-2 text-sm font-semibold text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 shadow-sm flex items-center gap-2">
-            <span>Lưu Nhà cung cấp</span>
+            <span data-i18n="ven.modal.saveBtn">Lưu Nhà cung cấp</span>
           </button>
         </div>
       </form>
@@ -281,31 +282,31 @@
   <!-- Modal: Quick VietQR Preview -->
   <div id="qrModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
     <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 text-center">
-      <h3 class="text-base font-bold text-slate-900">Mã VietQR Thụ Hưởng</h3>
+      <h3 class="text-base font-bold text-slate-900" data-i18n="ven.qr.title">Mã VietQR Thụ Hưởng</h3>
       <p id="qrVendorName" class="text-xs text-slate-500 mt-1"></p>
       <div class="my-4 p-3 bg-slate-50 rounded-xl border border-slate-200 flex justify-center">
         <img id="qrImage" src="" alt="VietQR" class="w-56 h-56 object-contain rounded-lg" />
       </div>
       <div class="text-xs text-slate-600 space-y-1 mb-5 bg-indigo-50/60 p-3 rounded-lg">
-        <p><span class="text-slate-400">Ngân hàng:</span> <strong id="qrBankInfo"></strong></p>
-        <p><span class="text-slate-400">Số TK:</span> <strong id="qrAccountInfo" class="font-mono text-indigo-700"></strong></p>
+        <p><span class="text-slate-400" data-i18n="ven.qr.bank">Ngân hàng:</span> <strong id="qrBankInfo"></strong></p>
+        <p><span class="text-slate-400" data-i18n="ven.qr.acc">Số TK:</span> <strong id="qrAccountInfo" class="font-mono text-indigo-700"></strong></p>
       </div>
-      <button onclick="closeQrModal()" class="w-full py-2 text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg">Đóng</button>
+      <button onclick="closeQrModal()" data-i18n="common.close" class="w-full py-2 text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg">Đóng</button>
     </div>
   </div>
 
   <!-- Modal: API Config -->
   <div id="configModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
     <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200">
-      <h3 class="text-lg font-bold text-slate-900">Cấu hình Google Apps Script URL</h3>
-      <p class="text-xs text-slate-500 mt-1">Dán Web App URL sau khi deploy file Apps Script của sheet AP-Smart.</p>
+      <h3 class="text-lg font-bold text-slate-900" data-i18n="common.configTitle">Cấu hình Google Apps Script URL</h3>
+      <p class="text-xs text-slate-500 mt-1" data-i18n="common.configDesc">Dán Web App URL sau khi deploy file Apps Script của sheet AP-Smart.</p>
       <div class="mt-4">
         <label class="block text-xs font-semibold text-slate-700 mb-1">Web App URL</label>
         <input type="url" id="apiUrlInput" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500" />
       </div>
       <div class="mt-5 flex justify-end gap-2">
-        <button onclick="closeConfigModal()" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-lg">Đóng</button>
-        <button onclick="saveApiConfig()" class="px-4 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg">Lưu cấu hình</button>
+        <button onclick="closeConfigModal()" data-i18n="common.close" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-lg">Đóng</button>
+        <button onclick="saveApiConfig()" data-i18n="common.saveConfig" class="px-4 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg">Lưu cấu hình</button>
       </div>
     </div>
   </div>
@@ -316,9 +317,6 @@
   </div>
 
   <script>
-    // ==========================================
-    // CẤU HÌNH API & DỮ LIỆU MẪU (DEMO FALLBACK)
-    // ==========================================
     let AP_API_URL = localStorage.getItem('AP_SMART_API_URL') || '';
 
     const DEMO_VENDORS = [
@@ -368,16 +366,18 @@
 
     let allVendors = [];
 
-    const CATEGORY_LABELS = {
-      raw_material: { label: 'Nguyên vật liệu', cls: 'bg-blue-50 text-blue-700 border-blue-100' },
-      logistics: { label: 'Vận tải & Kho bãi', cls: 'bg-purple-50 text-purple-700 border-purple-100' },
-      service: { label: 'Dịch vụ', cls: 'bg-amber-50 text-amber-700 border-amber-100' },
-      overhead: { label: 'Chi phí vận hành', cls: 'bg-slate-100 text-slate-700 border-slate-200' }
+    const CATEGORY_STYLES = {
+      raw_material: 'bg-blue-50 text-blue-700 border-blue-100',
+      logistics: 'bg-purple-50 text-purple-700 border-purple-100',
+      service: 'bg-amber-50 text-amber-700 border-amber-100',
+      overhead: 'bg-slate-100 text-slate-700 border-slate-200'
     };
 
-    // ==========================================
-    // KHỞI TẠO & GỌI API
-    // ==========================================
+    window.onLanguageChanged = function() {
+      updateConnectionBadge();
+      if (allVendors.length) renderAll();
+    };
+
     document.addEventListener('DOMContentLoaded', () => {
       updateConnectionBadge();
       fetchVendors();
@@ -385,12 +385,13 @@
 
     function updateConnectionBadge() {
       const badge = document.getElementById('connectionBadge');
+      if (!badge) return;
       if (AP_API_URL) {
         badge.className = 'hidden sm:flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
-        badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>Đã kết nối Sheet</span>';
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>${t('common.connectedSheet')}</span>`;
       } else {
         badge.className = 'hidden sm:flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200';
-        badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500"></span><span>Chế độ Demo (Chưa gắn URL)</span>';
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500"></span><span>${t('common.demoModeNoUrl')}</span>`;
       }
     }
 
@@ -402,7 +403,7 @@
       }
 
       try {
-        showToast('Đang tải dữ liệu từ Google Sheets...');
+        showToast(t('ven.toast.loading'));
         const res = await fetch(`${AP_API_URL}?action=getVendors`);
         const json = await res.json();
         if (json.status === 'success') {
@@ -412,13 +413,13 @@
             tax_code: String(v.tax_code || '').replace(/^'/, '')
           }));
           renderAll();
-          showToast('Đã cập nhật danh sách nhà cung cấp!');
+          showToast(t('ven.toast.updated'));
         } else {
           throw new Error(json.message);
         }
       } catch (err) {
         console.error(err);
-        showToast('Lỗi tải dữ liệu: ' + err.message);
+        showToast('Error: ' + err.message);
       }
     }
 
@@ -437,7 +438,7 @@
       const avgTerms = allVendors.length
         ? Math.round(allVendors.reduce((sum, v) => sum + (Number(v.payment_terms) || 0), 0) / allVendors.length)
         : 0;
-      document.getElementById('kpiAvgTerms').textContent = `${avgTerms} ngày`;
+      document.getElementById('kpiAvgTerms').textContent = `${avgTerms} ${t('common.days')}`;
     }
 
     function applyFilters() {
@@ -478,7 +479,8 @@
       empty.classList.add('hidden');
 
       tbody.innerHTML = list.map(v => {
-        const catObj = CATEGORY_LABELS[v.category] || { label: v.category || 'Khác', cls: 'bg-slate-100 text-slate-700 border-slate-200' };
+        const catCls = CATEGORY_STYLES[v.category] || 'bg-slate-100 text-slate-700 border-slate-200';
+        const catLabel = v.category ? t('ven.catShort.' + v.category) : '—';
         const isActive = v.status === 'active';
         const hasQR = v.bank_account && v.bank_bin;
 
@@ -490,7 +492,7 @@
               <div class="text-xs text-slate-400 mt-0.5">MST: ${v.tax_code || '—'}</div>
             </td>
             <td class="py-3.5 px-4 whitespace-nowrap">
-              <span class="text-xs font-medium px-2.5 py-1 rounded-full border ${catObj.cls}">${catObj.label}</span>
+              <span class="text-xs font-medium px-2.5 py-1 rounded-full border ${catCls}">${catLabel}</span>
             </td>
             <td class="py-3.5 px-4">
               ${v.bank_account ? `
@@ -500,15 +502,15 @@
                     <div class="text-xs text-slate-500">${v.bank_name || ''} ${v.bank_bin ? `(${v.bank_bin})` : ''}</div>
                   </div>
                   ${hasQR ? `
-                    <button onclick="openQrModal('${v.vendor_id}')" title="Xem mã VietQR" class="p-1.5 text-indigo-600 hover:bg-indigo-50 rounded-lg transition">
+                    <button onclick="openQrModal('${v.vendor_id}')" title="VietQR" class="p-1.5 text-indigo-600 hover:bg-indigo-50 rounded-lg transition">
                       <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/></svg>
                     </button>
                   ` : ''}
                 </div>
-              ` : '<span class="text-xs text-slate-400 italic">Chưa cập nhật TK</span>'}
+              ` : `<span class="text-xs text-slate-400 italic">${t('ven.noBank')}</span>`}
             </td>
             <td class="py-3.5 px-4 text-center whitespace-nowrap">
-              <span class="text-xs font-semibold text-slate-700 bg-slate-100 px-2.5 py-1 rounded-md">${v.payment_terms || 0} ngày</span>
+              <span class="text-xs font-semibold text-slate-700 bg-slate-100 px-2.5 py-1 rounded-md">${v.payment_terms || 0} ${t('common.days')}</span>
             </td>
             <td class="py-3.5 px-4">
               <div class="text-xs font-medium text-slate-800">${v.contact_person || '—'}</div>
@@ -517,12 +519,12 @@
             <td class="py-3.5 px-4 text-center whitespace-nowrap">
               <span class="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full ${isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}">
                 <span class="w-1.5 h-1.5 rounded-full ${isActive ? 'bg-emerald-500' : 'bg-slate-400'}"></span>
-                ${isActive ? 'Active' : 'Inactive'}
+                ${isActive ? t('ven.st.active') : t('ven.st.inactive')}
               </span>
             </td>
             <td class="py-3.5 px-4 text-right whitespace-nowrap">
               <button onclick="openVendorModal('${v.vendor_id}')" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 px-2.5 py-1.5 rounded-lg hover:bg-indigo-50 transition">
-                Chỉnh sửa
+                ${t('ven.editBtn')}
               </button>
             </td>
           </tr>
@@ -530,9 +532,6 @@
       }).join('');
     }
 
-    // ==========================================
-    // XỬ LÝ MODAL THÊM / SỬA VENDOR
-    // ==========================================
     function openVendorModal(vendorId = null) {
       const form = document.getElementById('vendorForm');
       form.reset();
@@ -542,7 +541,7 @@
       if (vendorId) {
         const v = allVendors.find(item => item.vendor_id === vendorId);
         if (v) {
-          document.getElementById('modalTitle').textContent = `Cập nhật NCC (${v.vendor_id})`;
+          document.getElementById('modalTitle').textContent = `${t('ven.modal.editTitle')} (${v.vendor_id})`;
           document.getElementById('vendor_id').value = v.vendor_id;
           document.getElementById('vendor_name').value = v.vendor_name || '';
           document.getElementById('tax_code').value = v.tax_code || '';
@@ -561,7 +560,7 @@
           }
         }
       } else {
-        document.getElementById('modalTitle').textContent = 'Thêm Nhà cung cấp mới';
+        document.getElementById('modalTitle').textContent = t('ven.modal.addTitle');
       }
 
       const modal = document.getElementById('vendorModal');
@@ -587,7 +586,7 @@
       e.preventDefault();
       const saveBtn = document.getElementById('saveBtn');
       saveBtn.disabled = true;
-      saveBtn.textContent = 'Đang lưu...';
+      saveBtn.textContent = t('common.saving');
 
       const payloadData = {
         vendor_id: document.getElementById('vendor_id').value.trim(),
@@ -606,7 +605,6 @@
 
       try {
         if (!AP_API_URL) {
-          // Chế độ Demo cục bộ
           if (payloadData.vendor_id) {
             const idx = allVendors.findIndex(v => v.vendor_id === payloadData.vendor_id);
             if (idx > -1) allVendors[idx] = payloadData;
@@ -616,7 +614,7 @@
           }
           renderAll();
           closeVendorModal();
-          showToast('Đã lưu thành công (Chế độ Demo)');
+          showToast(t('ven.toast.savedDemo'));
         } else {
           const currentUser = localStorage.getItem('ar_smart_user') || 'admin';
           const res = await fetch(AP_API_URL, {
@@ -631,22 +629,19 @@
           if (json.status === 'success') {
             closeVendorModal();
             await fetchVendors();
-            showToast('Đã lưu Nhà cung cấp vào Google Sheets!');
+            showToast(t('ven.toast.savedSheet'));
           } else {
             throw new Error(json.message);
           }
         }
       } catch (err) {
-        alert('Lỗi khi lưu: ' + err.message);
+        alert('Error: ' + err.message);
       } finally {
         saveBtn.disabled = false;
-        saveBtn.textContent = 'Lưu Nhà cung cấp';
+        saveBtn.textContent = t('ven.modal.saveBtn');
       }
     }
 
-    // ==========================================
-    // VIETQR & CẤU HÌNH
-    // ==========================================
     function openQrModal(vendorId) {
       const v = allVendors.find(item => item.vendor_id === vendorId);
       if (!v) return;
@@ -654,7 +649,6 @@
       document.getElementById('qrBankInfo').textContent = `${v.bank_name} (BIN: ${v.bank_bin})`;
       document.getElementById('qrAccountInfo').textContent = v.bank_account;
 
-      // Sử dụng API ảnh VietQR công khai chuẩn Napas
       const qrUrl = `https://img.vietqr.io/image/${v.bank_bin}-${v.bank_account}-compact2.png?accountName=${encodeURIComponent(v.vendor_name)}`;
       document.getElementById('qrImage').src = qrUrl;
 
