@@ -738,18 +738,18 @@ footer{
 
       <form class="contact-form" id="trialForm">
         <div class="form-row">
-          <input type="text" data-i18n-ph="idx.contact.company" placeholder="Tên công ty" required>
-          <input type="text" data-i18n-ph="idx.contact.person" placeholder="Người liên hệ" required>
+          <input type="text" id="trialCompany" data-i18n-ph="idx.contact.company" placeholder="Tên công ty" required>
+          <input type="text" id="trialPerson" data-i18n-ph="idx.contact.person" placeholder="Người liên hệ" required>
         </div>
 
         <div class="form-row">
-          <input type="email" data-i18n-ph="idx.contact.email" placeholder="Email công việc" required>
-          <input type="tel" data-i18n-ph="idx.contact.phone" placeholder="Số điện thoại" required>
+          <input type="email" id="trialEmail" data-i18n-ph="idx.contact.email" placeholder="Email công việc" required>
+          <input type="tel" id="trialPhone" data-i18n-ph="idx.contact.phone" placeholder="Số điện thoại" required>
         </div>
 
-        <textarea rows="4" data-i18n-ph="idx.contact.desc" placeholder="Mô tả số lượng nhà cung cấp, quy trình duyệt chi hoặc nhu cầu tích hợp ERP/Kế toán của bạn"></textarea>
+        <textarea id="trialDesc" rows="4" data-i18n-ph="idx.contact.desc" placeholder="Mô tả số lượng nhà cung cấp, quy trình duyệt chi hoặc nhu cầu tích hợp ERP/Kế toán của bạn"></textarea>
 
-        <button type="submit" class="submit-btn" data-i18n="idx.contact.submit">
+        <button type="submit" class="submit-btn" id="trialSubmitBtn" data-i18n="idx.contact.submit">
           Gửi yêu cầu tư vấn & báo giá
         </button>
 
@@ -1086,10 +1086,53 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   });
 
-  document.getElementById("trialForm").addEventListener("submit", function (e) {
+  document.getElementById("trialForm").addEventListener("submit", async function (e) {
     e.preventDefault();
-    document.getElementById("formSuccessMsg").style.display = "block";
-    this.reset();
+    const btn = document.getElementById("trialSubmitBtn");
+    const msgEl = document.getElementById("formSuccessMsg");
+    msgEl.style.display = "none";
+
+    const currentLang = window.getCurrentLang ? window.getCurrentLang() : (localStorage.getItem("AP_SMART_LANG") || "vi");
+
+    const payload = {
+      action: "submitTrialRequest",
+      lang: currentLang,
+      data: {
+        company_name: document.getElementById("trialCompany").value.trim(),
+        contact_person: document.getElementById("trialPerson").value.trim(),
+        email: document.getElementById("trialEmail").value.trim(),
+        phone: document.getElementById("trialPhone").value.trim(),
+        notes: document.getElementById("trialDesc").value.trim()
+      }
+    };
+
+    const oldText = btn.innerText;
+    btn.disabled = true;
+    btn.innerText = "⏳ ...";
+
+    try {
+      const res = await fetch(AP_API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      const json = await res.json();
+      if (json.status !== "success") throw new Error(json.message || "Submit failed");
+
+      msgEl.style.display = "block";
+      msgEl.style.background = "#dcfce7";
+      msgEl.style.color = "#166534";
+      msgEl.innerText = window.t ? window.t("idx.contact.success") : "✅ Cảm ơn bạn đã gởi yêu cầu. Chúng tôi sẽ liên hệ với bạn trong thời gian sớm nhất.";
+      this.reset();
+    } catch (err) {
+      msgEl.style.display = "block";
+      msgEl.style.background = "#fee2e2";
+      msgEl.style.color = "#991b1b";
+      msgEl.innerText = "❌ " + (err.message || "Error");
+    } finally {
+      btn.disabled = false;
+      btn.innerText = oldText;
+    }
   });
 });
 </script>
