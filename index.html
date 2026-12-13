@@ -152,6 +152,24 @@ body{
     background:#4338ca;
 }
 
+.nav-logout-btn{
+    background:#374151;
+    color:#f3f4f6 !important;
+    padding:8px 14px;
+    border-radius:8px;
+    font-size:13.5px;
+    cursor:pointer;
+    border:1px solid #4b5563;
+    font-weight:600;
+    transition:.2s;
+}
+
+.nav-logout-btn:hover{
+    background:#dc2626;
+    border-color:#dc2626;
+    color:white !important;
+}
+
 /* =======================
    HERO
 ======================== */
@@ -408,6 +426,11 @@ body{
     background:#4338ca;
 }
 
+.submit-btn:disabled{
+    background:#9ca3af;
+    cursor:not-allowed;
+}
+
 .form-msg{
     display:none;
     background:#dcfce7;
@@ -419,7 +442,7 @@ body{
 }
 
 /* =======================
-   DEMO LOGIN MODAL
+   COMPANY LOGIN MODAL
 ======================== */
 .modal-overlay{
     display:none;
@@ -479,38 +502,6 @@ body{
     font-size:14px;
     color:#6b7280;
     margin-bottom:20px;
-}
-
-.demo-cred-box{
-    background:#eef2ff;
-    border:1px dashed #818cf8;
-    border-radius:12px;
-    padding:12px 16px;
-    margin-bottom:20px;
-    font-size:13px;
-    color:#312e81;
-}
-
-.demo-cred-row{
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    margin:4px 0;
-}
-
-.fill-btn{
-    background:#4f46e5;
-    color:white;
-    border:none;
-    border-radius:6px;
-    padding:4px 10px;
-    font-size:12px;
-    font-weight:600;
-    cursor:pointer;
-}
-
-.fill-btn:hover{
-    background:#4338ca;
 }
 
 .login-group{
@@ -574,27 +565,30 @@ footer{
   </a>
 
   <div class="nav-links">
-    <a href="#" onclick="requireDemoLogin('ap-dashboard.html'); return false;" data-i18n="idx.nav.dashboard">📊 Tổng quan</a>
-    <a href="#" onclick="requireDemoLogin('vendors.html'); return false;" data-i18n="idx.nav.vendors">🏢 Nhà cung cấp</a>
-    <a href="#" onclick="requireDemoLogin('ap-invoices.html'); return false;" data-i18n="idx.nav.invoices">📄 Hóa đơn đầu vào</a>
-    <a href="#" onclick="requireDemoLogin('payments.html'); return false;" data-i18n="idx.nav.payments">💸 Thanh toán & UNC</a>
+    <a href="#" onclick="requireCompanyLogin('ap-dashboard.html'); return false;" data-i18n="idx.nav.dashboard">📊 Tổng quan</a>
+    <a href="#" onclick="requireCompanyLogin('vendors.html'); return false;" data-i18n="idx.nav.vendors">🏢 Nhà cung cấp</a>
+    <a href="#" onclick="requireCompanyLogin('ap-invoices.html'); return false;" data-i18n="idx.nav.invoices">📄 Hóa đơn đầu vào</a>
+    <a href="#" onclick="requireCompanyLogin('payments.html'); return false;" data-i18n="idx.nav.payments">💸 Thanh toán & UNC</a>
 
     <div class="dropdown">
       <button type="button" class="dropdown-btn" id="otherMenuBtn" data-i18n="idx.nav.other">
         ⚙️ Khác ▾
       </button>
       <div class="dropdown-menu" id="otherMenu">
-        <a href="#" onclick="requireDemoLogin('ap-invoices.html'); return false;" data-i18n="idx.nav.drop1">✅ Duyệt chi hàng loạt</a>
-        <a href="#" onclick="requireDemoLogin('payments.html'); return false;" data-i18n="idx.nav.drop2">📱 Quét VietQR tự động</a>
-        <a href="#" onclick="requireDemoLogin('vendors.html'); return false;" data-i18n="idx.nav.drop3">🏦 Danh mục TK thụ hưởng</a>
-        <a href="#" onclick="requireDemoLogin('ap-dashboard.html'); return false;" data-i18n="idx.nav.drop4">📈 Báo cáo tuổi nợ phải trả</a>
+        <a href="#" onclick="requireCompanyLogin('ap-invoices.html'); return false;" data-i18n="idx.nav.drop1">✅ Duyệt chi hàng loạt</a>
+        <a href="#" onclick="requireCompanyLogin('payments.html'); return false;" data-i18n="idx.nav.drop2">📱 Quét VietQR tự động</a>
+        <a href="#" onclick="requireCompanyLogin('vendors.html'); return false;" data-i18n="idx.nav.drop3">🏦 Danh mục TK thụ hưởng</a>
+        <a href="#" onclick="requireCompanyLogin('ap-dashboard.html'); return false;" data-i18n="idx.nav.drop4">📈 Báo cáo tuổi nợ phải trả</a>
       </div>
     </div>
 
     <a href="index.html" class="active" data-i18n="idx.nav.home">🏠 Trang chủ</a>
     <span data-lang-mount="dark"></span>
-    <button type="button" class="nav-login-btn" id="authNavBtn" onclick="openLoginModal('vendors.html')" data-i18n="idx.nav.login">
-      🔐 Đăng nhập Demo
+    <button type="button" class="nav-login-btn" id="authNavBtn" onclick="openLoginModal('ap-dashboard.html')" data-i18n="idx.nav.login">
+      🔐 Đăng nhập Doanh nghiệp
+    </button>
+    <button type="button" class="nav-logout-btn" id="logoutNavBtn" style="display:none;" onclick="logoutCompany()">
+      🚪 Đăng xuất
     </button>
   </div>
 </nav>
@@ -614,8 +608,8 @@ footer{
         </p>
 
         <div class="hero-actions">
-          <button type="button" onclick="openLoginModal('vendors.html')" class="btn btn-primary" data-i18n="idx.hero.ctaPrimary">
-            🚀 Trải nghiệm Demo ngay
+          <button type="button" onclick="openLoginModal('ap-dashboard.html')" class="btn btn-primary" data-i18n="idx.hero.ctaPrimary">
+            🚀 Truy cập Hệ thống ngay
           </button>
           <a href="#features" class="btn btn-secondary" data-i18n="idx.hero.ctaSecondary">
             Khám phá tính năng
@@ -626,8 +620,8 @@ footer{
       <div>
         <div class="preview">
           <div class="preview-header">
-            <h3 data-i18n="idx.preview.title">📊 Tổng quan công nợ phải trả</h3>
-            <span class="live-dot" id="syncStatus" data-i18n="idx.preview.syncing">● Đang đồng bộ...</span>
+            <h3 id="previewCompanyTitle" data-i18n="idx.preview.title">📊 Tổng quan công nợ phải trả</h3>
+            <span class="live-dot" id="syncStatus" data-i18n="idx.preview.sample">● Dữ liệu minh họa</span>
           </div>
 
           <div class="metric">
@@ -668,7 +662,7 @@ footer{
     </div>
 
     <div class="cards">
-      <div onclick="requireDemoLogin('ap-dashboard.html')" class="card">
+      <div onclick="requireCompanyLogin('ap-dashboard.html')" class="card">
         <h3 data-i18n="idx.feat.c1.h3">📊 Dashboard Dòng Tiền Chi</h3>
         <ul>
           <li data-i18n="idx.feat.c1.li1">Tổng hợp dư nợ phải trả tức thời</li>
@@ -677,7 +671,7 @@ footer{
         </ul>
       </div>
 
-      <div onclick="requireDemoLogin('vendors.html')" class="card">
+      <div onclick="requireCompanyLogin('vendors.html')" class="card">
         <h3 data-i18n="idx.feat.c2.h3">🏢 Quản lý Nhà cung cấp</h3>
         <ul>
           <li data-i18n="idx.feat.c2.li1">Lưu trữ hồ sơ & kỳ hạn nợ chuẩn</li>
@@ -686,7 +680,7 @@ footer{
         </ul>
       </div>
 
-      <div onclick="requireDemoLogin('ap-invoices.html')" class="card">
+      <div onclick="requireCompanyLogin('ap-invoices.html')" class="card">
         <h3 data-i18n="idx.feat.c3.h3">📄 Hóa đơn Đầu vào & Duyệt chi</h3>
         <ul>
           <li data-i18n="idx.feat.c3.li1">Import bảng kê hóa đơn từ Excel</li>
@@ -695,7 +689,7 @@ footer{
         </ul>
       </div>
 
-      <div onclick="requireDemoLogin('payments.html')" class="card">
+      <div onclick="requireCompanyLogin('payments.html')" class="card">
         <h3 data-i18n="idx.feat.c4.h3">💸 Lập Đợt Chi & VietQR</h3>
         <ul>
           <li data-i18n="idx.feat.c4.li1">Gom nhiều hóa đơn theo nhà cung cấp</li>
@@ -744,35 +738,27 @@ footer{
   © 2026 AP‑Smart | Quản trị công nợ phải trả thông minh - Tối ưu dòng tiền doanh nghiệp
 </footer>
 
-<!-- MODAL ĐĂNG NHẬP DEMO -->
+<!-- MODAL ĐĂNG NHẬP DOANH NGHIỆP -->
 <div class="modal-overlay" id="loginModal">
   <div class="modal-box">
     <button type="button" class="modal-close" onclick="closeLoginModal()">&times;</button>
-    <div class="modal-title" data-i18n="idx.modal.title">🔐 Đăng nhập Hệ thống Demo</div>
-    <p class="modal-sub" data-i18n="idx.modal.sub">Vui lòng đăng nhập để truy cập phân hệ quản trị AP-Smart</p>
+    <div class="modal-title" data-i18n="idx.modal.title">🔐 Đăng nhập Doanh nghiệp</div>
+    <p class="modal-sub" data-i18n="idx.modal.sub">Nhập tài khoản được cấp để truy cập dữ liệu công nợ riêng của công ty bạn</p>
 
-    <div class="demo-cred-box">
-      <div style="font-weight:700; margin-bottom:6px;" data-i18n="idx.modal.credTitle">🎯 Tài khoản trải nghiệm dành cho khách hàng:</div>
-      <div class="demo-cred-row">
-        <span data-i18n-html="idx.modal.credInfo">Tài khoản: <strong>demo</strong> &nbsp;|&nbsp; Mật khẩu: <strong>123456</strong></span>
-        <button type="button" class="fill-btn" onclick="autoFillDemo()" data-i18n="idx.modal.autoFill">Điền nhanh</button>
-      </div>
-    </div>
-
-    <div class="login-error" id="loginError" data-i18n="idx.modal.err">
+    <div class="login-error" id="loginError">
       ❌ Sai tên đăng nhập hoặc mật khẩu! Vui lòng thử lại.
     </div>
 
-    <form id="demoLoginForm">
+    <form id="companyLoginForm">
       <div class="login-group">
-        <label for="demoUser" data-i18n="idx.modal.userLabel">Tên đăng nhập</label>
-        <input type="text" id="demoUser" data-i18n-ph="idx.modal.userPh" placeholder="Nhập tài khoản (VD: demo)" required autocomplete="username">
+        <label for="loginUser" data-i18n="idx.modal.userLabel">Tên đăng nhập (Mã công ty)</label>
+        <input type="text" id="loginUser" placeholder="Nhập tên đăng nhập..." required autocomplete="username">
       </div>
       <div class="login-group">
-        <label for="demoPass" data-i18n="idx.modal.passLabel">Mật khẩu</label>
-        <input type="password" id="demoPass" data-i18n-ph="idx.modal.passPh" placeholder="Nhập mật khẩu (VD: 123456)" required autocomplete="current-password">
+        <label for="loginPass" data-i18n="idx.modal.passLabel">Mật khẩu</label>
+        <input type="password" id="loginPass" placeholder="Nhập mật khẩu..." required autocomplete="current-password">
       </div>
-      <button type="submit" class="submit-btn" style="width:100%; margin-top:6px;" data-i18n="idx.modal.submitBtn">
+      <button type="submit" class="submit-btn" id="loginSubmitBtn" style="width:100%; margin-top:6px;">
         Đăng nhập & Vào hệ thống →
       </button>
     </form>
@@ -780,16 +766,11 @@ footer{
 </div>
 
 <script>
+// Đảm bảo URL này trùng khớp với bản Deploy Web App mới nhất của Apps Script
 const AP_API_URL = "https://script.google.com/macros/s/AKfycbxtPk_pcNsmDg0pGJ1QdgJNEw993hknbStkxEEbhmf8YBOuM4r-OtmZAGmHCilCq3HKPQ/exec";
 
-const DEMO_ACCOUNTS = {
-  "demo": "123456",
-  "admin": "123456",
-  "sonca": "123456"
-};
-
-let targetRedirectUrl = "vendors.html";
-let lastSyncState = "syncing";
+let targetRedirectUrl = "ap-dashboard.html";
+let lastSyncState = "sample";
 let cachedPreviewNumbers = null;
 
 function shortMoney(v){
@@ -821,17 +802,27 @@ function renderPreviewNumbers() {
 }
 
 async function syncHomePreview(){
+  const sheetId = sessionStorage.getItem("ap_sheet_id");
+  const companyName = sessionStorage.getItem("ap_company_name");
+
+  // Chỉ đồng bộ dữ liệu thật khi công ty đã đăng nhập và có sheet_id
+  if (!sheetId) {
+    lastSyncState = "sample";
+    document.getElementById("syncStatus").innerText = "● Dữ liệu minh họa";
+    return;
+  }
+
+  if (companyName) {
+    document.getElementById("previewCompanyTitle").innerText = `📊 Công nợ: ${companyName}`;
+  }
+  document.getElementById("syncStatus").innerText = "● Đang đồng bộ...";
+
   try {
-    const res = await fetch(AP_API_URL + "?action=getInvoices");
+    const res = await fetch(`${AP_API_URL}?action=getInvoices&sheet_id=${encodeURIComponent(sheetId)}`);
     const json = await res.json();
+    if (json.status !== "success") throw new Error(json.message);
+
     const invoices = json.data || [];
-
-    if (!invoices.length) {
-      lastSyncState = "sample";
-      document.getElementById("syncStatus").innerText = t("idx.preview.sample");
-      return;
-    }
-
     let total = 0, current = 0, b30 = 0, b60 = 0, b90 = 0;
     const today = new Date();
     today.setHours(0, 0, 0, 0);
@@ -859,40 +850,49 @@ async function syncHomePreview(){
     cachedPreviewNumbers = { total, current, b30, b60, b90 };
     renderPreviewNumbers();
     lastSyncState = "live";
-    document.getElementById("syncStatus").innerText = t("idx.preview.live");
+    document.getElementById("syncStatus").innerText = "● Dữ liệu trực tuyến";
   } catch (e) {
     lastSyncState = "sample";
-    document.getElementById("syncStatus").innerText = t("idx.preview.sample");
+    document.getElementById("syncStatus").innerText = "● Lỗi đồng bộ";
   }
 }
 
-function isDemoAuthenticated() {
-  return sessionStorage.getItem("ap_smart_demo_user") !== null;
+function isCompanyAuthenticated() {
+  return Boolean(sessionStorage.getItem("ap_sheet_id") && sessionStorage.getItem("ap_username"));
 }
 
 function updateAuthButton() {
   const btn = document.getElementById("authNavBtn");
-  const user = sessionStorage.getItem("ap_smart_demo_user");
-  if (user) {
-    btn.innerText = `👤 ${user} (${t("nav.enterApp")})`;
-    btn.onclick = () => { window.location.href = "vendors.html"; };
+  const logoutBtn = document.getElementById("logoutNavBtn");
+  const companyName = sessionStorage.getItem("ap_company_name");
+  const user = sessionStorage.getItem("ap_username");
+
+  if (isCompanyAuthenticated()) {
+    btn.innerText = `🏢 ${companyName || user} (Vào hệ thống)`;
+    btn.onclick = () => { window.location.href = "ap-dashboard.html"; };
+    logoutBtn.style.display = "inline-block";
   } else {
-    btn.innerText = t("idx.nav.login");
-    btn.onclick = () => openLoginModal("vendors.html");
+    btn.innerText = "🔐 Đăng nhập Doanh nghiệp";
+    btn.onclick = () => openLoginModal("ap-dashboard.html");
+    logoutBtn.style.display = "none";
   }
+}
+
+function logoutCompany() {
+  sessionStorage.removeItem("ap_sheet_id");
+  sessionStorage.removeItem("ap_company_name");
+  sessionStorage.removeItem("ap_username");
+  localStorage.removeItem("ar_smart_user");
+  window.location.reload();
 }
 
 window.onLanguageChanged = function() {
   updateAuthButton();
   renderPreviewNumbers();
-  const statusEl = document.getElementById("syncStatus");
-  if (statusEl) {
-    statusEl.innerText = t("idx.preview." + lastSyncState);
-  }
 };
 
-function requireDemoLogin(url) {
-  if (isDemoAuthenticated()) {
+function requireCompanyLogin(url) {
+  if (isCompanyAuthenticated()) {
     window.location.href = url;
   } else {
     openLoginModal(url);
@@ -900,24 +900,18 @@ function requireDemoLogin(url) {
 }
 
 function openLoginModal(redirectUrl) {
-  targetRedirectUrl = redirectUrl || "vendors.html";
-  if (isDemoAuthenticated()) {
+  targetRedirectUrl = redirectUrl || "ap-dashboard.html";
+  if (isCompanyAuthenticated()) {
     window.location.href = targetRedirectUrl;
     return;
   }
   document.getElementById("loginError").style.display = "none";
   document.getElementById("loginModal").classList.add("open");
-  document.getElementById("demoUser").focus();
+  document.getElementById("loginUser").focus();
 }
 
 function closeLoginModal() {
   document.getElementById("loginModal").classList.remove("open");
-}
-
-function autoFillDemo() {
-  document.getElementById("demoUser").value = "demo";
-  document.getElementById("demoPass").value = "123456";
-  document.getElementById("loginError").style.display = "none";
 }
 
 document.addEventListener("DOMContentLoaded", function () {
@@ -927,17 +921,48 @@ document.addEventListener("DOMContentLoaded", function () {
   renderPreviewNumbers();
   syncHomePreview();
 
-  document.getElementById("demoLoginForm").addEventListener("submit", function(e) {
+  document.getElementById("companyLoginForm").addEventListener("submit", async function(e) {
     e.preventDefault();
-    const u = document.getElementById("demoUser").value.trim().toLowerCase();
-    const p = document.getElementById("demoPass").value.trim();
+    const u = document.getElementById("loginUser").value.trim();
+    const p = document.getElementById("loginPass").value.trim();
+    const errBox = document.getElementById("loginError");
+    const submitBtn = document.getElementById("loginSubmitBtn");
 
-    if (DEMO_ACCOUNTS[u] && DEMO_ACCOUNTS[u] === p) {
-      sessionStorage.setItem("ap_smart_demo_user", u);
-      localStorage.setItem("ar_smart_user", u);
-      window.location.href = targetRedirectUrl;
-    } else {
-      document.getElementById("loginError").style.display = "block";
+    errBox.style.display = "none";
+    submitBtn.disabled = true;
+    submitBtn.innerText = "⏳ Đang xác thực tài khoản...";
+
+    try {
+      const response = await fetch(AP_API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "login",
+          username: u,
+          password: p
+        })
+      });
+
+      const resJson = await response.json();
+
+      if (resJson.status === "success" && resJson.data && resJson.data.sheet_id) {
+        // Lưu phiên làm việc riêng cho công ty vừa đăng nhập (VD: Công ty Sao Vàng)
+        sessionStorage.setItem("ap_username", resJson.data.username);
+        sessionStorage.setItem("ap_company_name", resJson.data.company_name);
+        sessionStorage.setItem("ap_sheet_id", resJson.data.sheet_id);
+        localStorage.setItem("ar_smart_user", resJson.data.username);
+
+        window.location.href = targetRedirectUrl;
+      } else {
+        errBox.innerText = "❌ " + (resJson.message || "Sai tên đăng nhập hoặc mật khẩu!");
+        errBox.style.display = "block";
+      }
+    } catch (err) {
+      errBox.innerText = "❌ Lỗi kết nối máy chủ xác thực. Vui lòng thử lại sau.";
+      errBox.style.display = "block";
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.innerText = "Đăng nhập & Vào hệ thống →";
     }
   });
 
