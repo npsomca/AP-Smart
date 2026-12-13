@@ -271,6 +271,7 @@ body{
     margin-bottom:18px;
     padding-bottom:14px;
     border-bottom:1px solid #f3f4f6;
+    gap:10px;
 }
 
 .preview-header h3{
@@ -285,6 +286,30 @@ body{
     background:#dcfce7;
     padding:4px 10px;
     border-radius:12px;
+    white-space:nowrap;
+}
+
+.trial-note{
+    margin-bottom:14px;
+    padding:10px 14px;
+    border-radius:10px;
+    font-size:13px;
+    font-weight:600;
+    background:#eef2ff;
+    color:#3730a3;
+    border:1px solid #c7d2fe;
+}
+
+.trial-note.warn{
+    background:#fef3c7;
+    color:#92400e;
+    border-color:#fcd34d;
+}
+
+.trial-note.expired{
+    background:#fee2e2;
+    color:#991b1b;
+    border-color:#fca5a5;
 }
 
 .metric{
@@ -624,6 +649,8 @@ footer{
             <span class="live-dot" id="syncStatus" data-i18n="idx.preview.sample">● Dữ liệu minh họa</span>
           </div>
 
+          <div class="trial-note" id="homeTrialInfo" style="display:none;"></div>
+
           <div class="metric">
             <span data-i18n="idx.preview.total">Tổng nợ phải trả (Balance Due)</span>
             <strong id="homeTotalAP" style="color:#4f46e5;">415.16 Tr</strong>
@@ -766,12 +793,76 @@ footer{
 </div>
 
 <script>
-// Đảm bảo URL này trùng khớp với bản Deploy Web App mới nhất của Apps Script
 const AP_API_URL = "https://script.google.com/macros/s/AKfycbxtPk_pcNsmDg0pGJ1QdgJNEw993hknbStkxEEbhmf8YBOuM4r-OtmZAGmHCilCq3HKPQ/exec";
+
+const ROLE_VI = {
+  director: "Giám đốc",
+  chief_account: "Kế toán trưởng",
+  chief_acc: "Kế toán trưởng",
+  accountant: "Kế toán viên",
+  viewer: "Chỉ xem"
+};
 
 let targetRedirectUrl = "ap-dashboard.html";
 let lastSyncState = "sample";
 let cachedPreviewNumbers = null;
+
+function getRoleVi(role) {
+  const key = (role || "").trim().toLowerCase();
+  return ROLE_VI[key] || role || "";
+}
+
+function getTrialRemaining(rawExpiry) {
+  if (!rawExpiry) return null;
+  const s = String(rawExpiry).trim();
+  const ymd = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  const exp = ymd
+    ? new Date(Number(ymd[1]), Number(ymd[2]) - 1, Number(ymd[3]))
+    : new Date(s);
+  if (Number.isNaN(exp.getTime())) return null;
+
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const target = new Date(exp.getFullYear(), exp.getMonth(), exp.getDate());
+  const daysLeft = Math.round((target - today) / 86400000);
+  const dd = String(target.getDate()).padStart(2, "0");
+  const mm = String(target.getMonth() + 1).padStart(2, "0");
+  const yyyy = target.getFullYear();
+
+  return { daysLeft, formattedDate: `${dd}/${mm}/${yyyy}` };
+}
+
+function renderHomeTrialBox() {
+  const box = document.getElementById("homeTrialInfo");
+  if (!box) return;
+
+  if (!isCompanyAuthenticated()) {
+    box.style.display = "none";
+    return;
+  }
+
+  const trial = getTrialRemaining(sessionStorage.getItem("ap_expiry_date"));
+  if (!trial) {
+    box.style.display = "none";
+    return;
+  }
+
+  box.style.display = "block";
+  box.className = "trial-note";
+
+  if (trial.daysLeft > 7) {
+    box.textContent = `⏳ Dùng thử đến ngày ${trial.formattedDate} — còn ${trial.daysLeft} ngày dùng thử.`;
+  } else if (trial.daysLeft > 0) {
+    box.classList.add("warn");
+    box.textContent = `⚠️ Sắp hết hạn dùng thử! Dùng thử đến ${trial.formattedDate} — còn ${trial.daysLeft} ngày.`;
+  } else if (trial.daysLeft === 0) {
+    box.classList.add("expired");
+    box.textContent = `🚨 Hôm nay (${trial.formattedDate}) là ngày dùng thử cuối cùng (còn 0 ngày).`;
+  } else {
+    box.classList.add("expired");
+    box.textContent = `⛔ Đã hết hạn dùng thử từ ${trial.formattedDate} (quá ${Math.abs(trial.daysLeft)} ngày).`;
+  }
+}
 
 function shortMoney(v){
   v = Number(v || 0);
@@ -805,7 +896,6 @@ async function syncHomePreview(){
   const sheetId = sessionStorage.getItem("ap_sheet_id");
   const companyName = sessionStorage.getItem("ap_company_name");
 
-  // Chỉ đồng bộ dữ liệu thật khi công ty đã đăng nhập và có sheet_id
   if (!sheetId) {
     lastSyncState = "sample";
     document.getElementById("syncStatus").innerText = "● Dữ liệu minh họa";
@@ -866,9 +956,14 @@ function updateAuthButton() {
   const logoutBtn = document.getElementById("logoutNavBtn");
   const companyName = sessionStorage.getItem("ap_company_name");
   const user = sessionStorage.getItem("ap_username");
+  const roleText = getRoleVi(sessionStorage.getItem("ap_role"));
+  const trial = getTrialRemaining(sessionStorage.getItem("ap_expiry_date"));
 
   if (isCompanyAuthenticated()) {
-    btn.innerText = `🏢 ${companyName || user} (Vào hệ thống)`;
+    const labelName = companyName || user;
+    const rolePart = roleText ? ` • ${roleText}` : "";
+    const trialPart = trial ? ` (${trial.daysLeft >= 0 ? `còn ${trial.daysLeft}n` : "hết hạn"})` : "";
+    btn.innerText = `🏢 ${labelName}${rolePart}${trialPart}`;
     btn.onclick = () => { window.location.href = "ap-dashboard.html"; };
     logoutBtn.style.display = "inline-block";
   } else {
@@ -876,6 +971,8 @@ function updateAuthButton() {
     btn.onclick = () => openLoginModal("ap-dashboard.html");
     logoutBtn.style.display = "none";
   }
+
+  renderHomeTrialBox();
 }
 
 function logoutCompany() {
@@ -884,6 +981,7 @@ function logoutCompany() {
   sessionStorage.removeItem("ap_username");
   sessionStorage.removeItem("ap_role");
   sessionStorage.removeItem("ap_approve_limit");
+  sessionStorage.removeItem("ap_expiry_date");
   localStorage.removeItem("ar_smart_user");
   window.location.reload();
 }
@@ -948,12 +1046,12 @@ document.addEventListener("DOMContentLoaded", function () {
       const resJson = await response.json();
 
       if (resJson.status === "success" && resJson.data && resJson.data.sheet_id) {
-        // Lưu phiên làm việc riêng cho công ty vừa đăng nhập (VD: Công ty Sao Vàng)
         sessionStorage.setItem("ap_username", resJson.data.username);
         sessionStorage.setItem("ap_company_name", resJson.data.company_name);
         sessionStorage.setItem("ap_sheet_id", resJson.data.sheet_id);
         sessionStorage.setItem("ap_role", resJson.data.role || "director");
         sessionStorage.setItem("ap_approve_limit", resJson.data.approve_limit || 0);
+        sessionStorage.setItem("ap_expiry_date", resJson.data.expiry_date || "");
         localStorage.setItem("ar_smart_user", resJson.data.username);
 
         window.location.href = targetRedirectUrl;
