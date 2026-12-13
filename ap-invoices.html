@@ -1114,7 +1114,7 @@
       return invDateStr;
     }
 
-    async function parsePdfViaGeminiAppsScript(file) {
+    async function parsePdfViaGeminiAppsScript(file, retryCount = 0) {
       const base64Pdf = await fileToBase64(file);
       const res = await fetch(AP_API_URL, {
         method: 'POST',
@@ -1126,9 +1126,16 @@
       });
       const json = await res.json();
       if (json.status !== 'success') {
+        // Nếu dính giới hạn tốc độ (429) hoặc nghẽn mạng tạm thời, đợi 2.5 giây rồi tự động gọi lại tối đa 2 lần
+        if (retryCount < 2) {
+          await new Promise(r => setTimeout(r, 2500));
+          return parsePdfViaGeminiAppsScript(file, retryCount + 1);
+        }
         throw new Error(json.message || 'AI parse error');
       }
       const ai = json.data || {};
+      // ... (giữ nguyên phần code bên dưới của hàm này)      
+      
       const { vendor: matchedVendor, isNewVendor } = findVendorByTaxOrName(ai.seller_tax_code, ai.vendor_name);
       const todayIso = new Date().toISOString().split('T')[0];
       const invDate = (ai.invoice_date && /^\d{4}-\d{2}-\d{2}$/.test(ai.invoice_date)) ? ai.invoice_date : todayIso;
