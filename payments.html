@@ -66,7 +66,11 @@
         <h1 data-i18n="pay.h1" class="text-2xl font-bold text-slate-900">Thanh toán & Lập Ủy nhiệm chi</h1>
         <p data-i18n="pay.sub" class="text-sm text-slate-500 mt-1">Gom nhóm hóa đơn đã duyệt chi theo nhà cung cấp, quét mã VietQR động hoặc xuất bảng kê UNC ngân hàng.</p>
       </div>
-      <div class="flex items-center gap-2.5">
+      <div class="flex flex-wrap items-center gap-2.5">
+        <button onclick="openPayImportModal()" class="inline-flex items-center gap-2 px-3.5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-lg transition shadow-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+          <span>Import Thanh toán (Excel)</span>
+        </button>
         <button onclick="loadData()" class="inline-flex items-center gap-2 px-3.5 py-2.5 bg-white border border-slate-300 text-slate-700 text-sm font-medium rounded-lg hover:bg-slate-50 transition">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
           <span data-i18n="common.refresh">Làm mới</span>
@@ -231,6 +235,63 @@
 
   </main>
 
+  <!-- Modal: Import Thanh toán & Đối chiếu UNC từ Excel -->
+  <div id="payImportModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="bg-white rounded-2xl max-w-4xl w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50/70">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">Import Thanh toán & Đối chiếu UNC (Excel / CSV)</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Đồng bộ các khoản đã chi từ phần mềm kế toán hoặc sổ phụ ngân hàng lên AP-Smart để trừ công nợ tự động.</p>
+        </div>
+        <button type="button" onclick="closePayImportModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 p-4 rounded-xl border border-dashed border-slate-300">
+          <div>
+            <input type="file" id="payExcelInput" accept=".xlsx,.xls,.csv" onchange="handlePayExcelFile(event)" class="text-sm text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100" />
+            <p class="text-[11px] text-slate-400 mt-1.5">Cột hỗ trợ: <code>ap_id</code> (hoặc <code>invoice_no</code>), <code>payment_date</code>, <code>amount_paid</code>, <code>bank_ref_no</code>, <code>source_account</code>, <code>notes</code></p>
+          </div>
+          <button type="button" onclick="downloadPayTemplateExcel()" class="text-xs font-semibold text-indigo-600 hover:underline">
+            ⬇ Tải file mẫu Đối chiếu chi (.xlsx)
+          </button>
+        </div>
+
+        <div id="payImportPreviewWrap" class="hidden space-y-2">
+          <div class="flex items-center justify-between">
+            <p class="text-xs font-bold text-slate-700" id="payImportPreviewTitle">Xem trước dữ liệu:</p>
+            <span class="text-xs font-bold text-emerald-700" id="payImportTotalBadge">Tổng chi: 0 ₫</span>
+          </div>
+          <div class="max-h-64 overflow-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 sticky top-0">
+                <tr>
+                  <th class="p-2.5">Mã AP / Số HĐ</th>
+                  <th class="p-2.5">Nhà cung cấp</th>
+                  <th class="p-2.5">Ngày chi</th>
+                  <th class="p-2.5 text-right">Dư nợ hiện tại</th>
+                  <th class="p-2.5 text-right">Số tiền thực chi</th>
+                  <th class="p-2.5">Mã FT / UNC</th>
+                  <th class="p-2.5">Trạng thái khớp</th>
+                </tr>
+              </thead>
+              <tbody id="payImportPreviewBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-slate-200 flex justify-end gap-3">
+          <button type="button" onclick="closePayImportModal()" data-i18n="common.close" class="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50">Đóng</button>
+          <button type="button" id="confirmPayImportBtn" disabled onclick="submitPayExcelImport()" class="px-5 py-2 text-sm font-semibold text-white bg-indigo-600 disabled:bg-slate-300 rounded-lg hover:bg-indigo-700 transition">
+            ✅ Xác nhận Đồng bộ & Trừ nợ
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal: Dynamic VietQR for Vendor Batch -->
   <div id="vietQrModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
     <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 text-center">
@@ -286,6 +347,7 @@
     let payments = [];
     // Map: ap_id -> amount_to_pay (Number)
     let selectedPayments = new Map();
+    let parsedPayImportRows = [];
 
     function formatVND(num) {
       return new Intl.NumberFormat('vi-VN').format(Math.round(Number(num) || 0)) + ' ₫';
@@ -649,6 +711,149 @@
       } finally {
         btn.disabled = selectedPayments.size === 0;
         btn.textContent = t('pay.submitBtn');
+      }
+    }
+
+    // ==========================================
+    // IMPORT THANH TOÁN & ĐỐI CHIẾU UNC TỪ EXCEL
+    // ==========================================
+    function openPayImportModal() {
+      parsedPayImportRows = [];
+      document.getElementById('payExcelInput').value = '';
+      document.getElementById('payImportPreviewWrap').classList.add('hidden');
+      document.getElementById('confirmPayImportBtn').disabled = true;
+      const m = document.getElementById('payImportModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closePayImportModal() {
+      const m = document.getElementById('payImportModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function downloadPayTemplateExcel() {
+      const sample = [
+        {
+          ap_id: 'AP-2026-0008',
+          invoice_no: '912797',
+          payment_date: new Date().toISOString().split('T')[0],
+          amount_paid: 800104,
+          payment_method: 'bank_transfer',
+          source_account: 'VCB-007100999888',
+          bank_ref_no: 'FT2634700201',
+          notes: 'Thanh toán tiền xăng T11'
+        }
+      ];
+      const ws = XLSX.utils.json_to_sheet(sample);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Payment_Sync_Template');
+      XLSX.writeFile(wb, 'AP_Smart_Payment_Import_Template.xlsx');
+    }
+
+    function handlePayExcelFile(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        const data = new Uint8Array(evt.target.result);
+        const wb = XLSX.read(data, { type: 'array' });
+        const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { raw: false });
+
+        parsedPayImportRows = rows.filter(r => (r.ap_id || r.invoice_no) && r.amount_paid).map(r => {
+          const apId = String(r.ap_id || '').trim();
+          const invNo = String(r.invoice_no || '').trim();
+          const amt = Number(String(r.amount_paid || 0).replace(/,/g, '')) || 0;
+
+          let matched = invoices.find(i => apId && String(i.ap_id).trim() === apId);
+          if (!matched && invNo) {
+            matched = invoices.find(i => String(i.invoice_no).trim() === invNo && Number(i.balance_due) > 0);
+          }
+
+          const currentBal = matched ? (Number(matched.balance_due) || 0) : 0;
+          const vendorName = matched ? getVendor(matched.vendor_id).vendor_name : '—';
+
+          return {
+            ap_id: matched ? matched.ap_id : apId,
+            invoice_no: matched ? matched.invoice_no : invNo,
+            payment_date: String(r.payment_date || new Date().toISOString().split('T')[0]).trim(),
+            amount_paid: amt,
+            payment_method: String(r.payment_method || 'bank_transfer').trim(),
+            source_account: String(r.source_account || '').trim(),
+            bank_ref_no: String(r.bank_ref_no || '').trim(),
+            notes: String(r.notes || '').trim(),
+            _matched: Boolean(matched),
+            _currentBal: currentBal,
+            _vendorName: vendorName
+          };
+        });
+
+        const validRows = parsedPayImportRows.filter(r => r._matched && r.amount_paid > 0);
+        const totalAmt = validRows.reduce((s, r) => s + r.amount_paid, 0);
+
+        document.getElementById('payImportPreviewTitle').textContent = `Tìm thấy ${validRows.length}/${parsedPayImportRows.length} dòng khớp hóa đơn trên hệ thống:`;
+        document.getElementById('payImportTotalBadge').textContent = `Tổng chi: ${formatVND(totalAmt)}`;
+
+        document.getElementById('payImportPreviewBody').innerHTML = parsedPayImportRows.map(r => {
+          let statusBadge = `<span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-semibold">✓ Hợp lệ</span>`;
+          if (!r._matched) {
+            statusBadge = `<span class="px-2 py-0.5 rounded bg-rose-50 text-rose-700 font-semibold">✕ Không tìm thấy HĐ</span>`;
+          } else if (r.amount_paid > r._currentBal) {
+            statusBadge = `<span class="px-2 py-0.5 rounded bg-amber-50 text-amber-700 font-semibold">⚠️ Vượt dư nợ</span>`;
+          }
+          return `
+            <tr class="${r._matched ? '' : 'bg-rose-50/40'}">
+              <td class="p-2 font-mono font-semibold text-indigo-700 whitespace-nowrap">${r.ap_id || '—'} <span class="text-slate-400 font-normal">(#${r.invoice_no})</span></td>
+              <td class="p-2 text-slate-800 max-w-[180px] truncate">${r._vendorName}</td>
+              <td class="p-2 whitespace-nowrap">${r.payment_date}</td>
+              <td class="p-2 text-right text-slate-500 whitespace-nowrap">${formatVND(r._currentBal)}</td>
+              <td class="p-2 text-right font-bold text-slate-900 whitespace-nowrap">${formatVND(r.amount_paid)}</td>
+              <td class="p-2 font-mono whitespace-nowrap">${r.bank_ref_no || '—'}</td>
+              <td class="p-2 whitespace-nowrap">${statusBadge}</td>
+            </tr>
+          `;
+        }).join('');
+
+        document.getElementById('payImportPreviewWrap').classList.remove('hidden');
+        document.getElementById('confirmPayImportBtn').disabled = validRows.length === 0;
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    async function submitPayExcelImport() {
+      const validRows = parsedPayImportRows
+        .filter(r => r._matched && r.amount_paid > 0)
+        .map(({ _matched, _currentBal, _vendorName, ...rest }) => rest);
+
+      if (!validRows.length) return;
+      const btn = document.getElementById('confirmPayImportBtn');
+      btn.disabled = true;
+      btn.textContent = 'Đang đồng bộ...';
+
+      try {
+        const user = sessionStorage.getItem('ap_smart_demo_user') || localStorage.getItem('ar_smart_user') || 'sonca';
+        const res = await fetch(AP_API_URL, {
+          method: 'POST',
+          body: JSON.stringify({
+            action: 'importPayments',
+            user: user,
+            data: validRows
+          })
+        });
+        const json = await res.json();
+        if (json.status === 'success') {
+          closePayImportModal();
+          await loadData();
+          showToast(`✅ Đã đồng bộ ${json.data.inserted} khoản thanh toán lên Google Sheet!`);
+        } else {
+          throw new Error(json.message);
+        }
+      } catch (err) {
+        alert('Lỗi đồng bộ thanh toán: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '✅ Xác nhận Đồng bộ & Trừ nợ';
       }
     }
 
