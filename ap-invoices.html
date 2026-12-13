@@ -74,8 +74,11 @@
     <!-- Page Header -->
     <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-6">
       <div>
-        <h1 class="text-2xl font-bold text-slate-900" data-i18n="inv.h1">Hóa đơn Đầu vào & Duyệt chi</h1>
-        <p class="text-sm text-slate-500 mt-1" data-i18n="inv.sub">Ghi nhận hóa đơn nhà cung cấp, theo dõi hạn thanh toán và phê duyệt chi trước khi lập lệnh chuyển khoản.</p>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <h1 class="text-2xl font-bold text-slate-900" data-i18n="inv.h1">Hóa đơn Đầu vào & Duyệt chi</h1>
+          <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-200">✨ Line Items Enabled</span>
+        </div>
+        <p class="text-sm text-slate-500 mt-1" data-i18n="inv.sub">Ghi nhận hóa đơn nhà cung cấp, chi tiết từng dòng hàng hóa, theo dõi hạn thanh toán và phê duyệt chi.</p>
       </div>
       <div class="flex flex-wrap items-center gap-2.5">
         <button onclick="loadData()" class="inline-flex items-center gap-2 px-3.5 py-2.5 bg-white border border-slate-300 text-slate-700 text-sm font-medium rounded-lg hover:bg-slate-50 transition">
@@ -145,7 +148,7 @@
       <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
         <div class="md:col-span-4 relative">
           <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-          <input type="text" id="searchInput" oninput="applyFilters()" data-i18n-ph="inv.searchPh" placeholder="Tìm số HĐ, mã AP, số PO, nội dung..." class="w-full pl-10 pr-4 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:bg-white focus:border-indigo-500" />
+          <input type="text" id="searchInput" oninput="applyFilters()" data-i18n-ph="inv.searchPh" placeholder="Tìm số HĐ, mã AP, số PO, tên hàng hóa..." class="w-full pl-10 pr-4 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:bg-white focus:border-indigo-500" />
         </div>
         <div class="md:col-span-3">
           <select id="vendorFilter" onchange="applyFilters()" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:bg-white focus:border-indigo-500">
@@ -189,7 +192,7 @@
               </th>
               <th class="py-3.5 px-3" data-i18n="inv.th.id">Mã AP / Số HĐ</th>
               <th class="py-3.5 px-3" data-i18n="inv.th.vendor">Nhà cung cấp</th>
-              <th class="py-3.5 px-3" data-i18n="inv.th.desc">Nội dung / PO</th>
+              <th class="py-3.5 px-3" data-i18n="inv.th.desc">Nội dung / Dòng hàng</th>
               <th class="py-3.5 px-3 text-right" data-i18n="inv.th.total">Tổng tiền</th>
               <th class="py-3.5 px-3 text-right" data-i18n="inv.th.balance">Còn nợ</th>
               <th class="py-3.5 px-3" data-i18n="inv.th.due">Hạn thanh toán</th>
@@ -208,17 +211,20 @@
     </div>
   </main>
 
-  <!-- Modal: Create Single Invoice -->
+  <!-- Modal: Create Single Invoice (Hỗ trợ nhập chi tiết từng dòng hàng) -->
   <div id="createModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
-    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden">
+    <div class="bg-white rounded-2xl max-w-4xl w-full shadow-2xl border border-slate-200 overflow-hidden">
       <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50/70">
-        <h3 class="text-lg font-bold text-slate-900" data-i18n="inv.modal.title">Nhập Hóa đơn Đầu vào mới</h3>
+        <div>
+          <h3 class="text-lg font-bold text-slate-900" data-i18n="inv.modal.title">Nhập Hóa đơn Đầu vào mới</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Có thể nhập tổng hợp hoặc kê chi tiết từng dòng hàng hóa/dịch vụ (lưu vào AP_invoice_items).</p>
+        </div>
         <button onclick="closeCreateModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
       </div>
 
-      <form id="createInvoiceForm" onsubmit="handleCreateSubmit(event)" class="p-6 max-h-[82vh] overflow-y-auto space-y-4">
+      <form id="createInvoiceForm" onsubmit="handleCreateSubmit(event)" class="p-6 max-h-[84vh] overflow-y-auto space-y-4">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div class="sm:col-span-2">
             <label class="block text-xs font-semibold text-slate-700 mb-1"><span data-i18n="inv.modal.vendor">Nhà cung cấp</span> <span class="text-rose-500">*</span></label>
@@ -244,9 +250,42 @@
             <input type="date" id="f_due_date" required onchange="refreshCreateRiskAlert()" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500" />
           </div>
           <div class="sm:col-span-2">
-            <label class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="inv.modal.desc">Nội dung hàng hóa / dịch vụ</label>
+            <label class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="inv.modal.desc">Nội dung tóm tắt hóa đơn</label>
             <input type="text" id="f_description" placeholder="VD: Nhập bao bì carton lô tháng 12" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500" />
           </div>
+        </div>
+
+        <!-- Khu vực Chi tiết từng dòng hàng (Line Items) -->
+        <div class="border border-slate-200 rounded-xl overflow-hidden bg-slate-50/40">
+          <div class="px-4 py-2.5 bg-slate-100/80 border-b border-slate-200 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-slate-800">📋 Chi tiết từng dòng hàng hóa / dịch vụ</span>
+              <span id="createItemsCountBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700">0 dòng</span>
+            </div>
+            <button type="button" onclick="addCreateLineItem()" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white transition">
+              + Thêm dòng hàng
+            </button>
+          </div>
+          <div id="createLineItemsWrap" class="hidden overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse bg-white">
+              <thead class="bg-slate-50 border-b border-slate-200 text-slate-600">
+                <tr>
+                  <th class="p-2 w-10 text-center">#</th>
+                  <th class="p-2">Tên hàng hóa / dịch vụ</th>
+                  <th class="p-2 w-20">ĐVT</th>
+                  <th class="p-2 w-20 text-right">SL</th>
+                  <th class="p-2 w-28 text-right">Đơn giá</th>
+                  <th class="p-2 w-24 text-right">Tiền VAT</th>
+                  <th class="p-2 w-28 text-right">Thành tiền</th>
+                  <th class="p-2 w-10 text-center"></th>
+                </tr>
+              </thead>
+              <tbody id="createLineItemsBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1"><span data-i18n="inv.modal.sub">Tiền hàng trước thuế</span> <span class="text-rose-500">*</span></label>
             <input type="number" id="f_subtotal" required min="0" step="any" oninput="autoCalcTotal(); refreshCreateRiskAlert();" placeholder="0" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500" />
@@ -332,16 +371,16 @@
     </div>
   </div>
 
-  <!-- Modal: Import Multiple PDF Invoices via Gemini AI -->
+  <!-- Modal: Import Multiple PDF Invoices via Gemini AI (Bóc tách kèm Line Items) -->
   <div id="pdfModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
     <div class="bg-white rounded-2xl max-w-6xl w-full shadow-2xl border border-slate-200 overflow-hidden">
       <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50/70">
         <div>
           <div class="flex items-center gap-2">
             <h3 class="text-lg font-bold text-slate-900">Import Hóa đơn PDF bằng Gemini AI</h3>
-            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 border border-indigo-200">✨ Gemini 2.5 Flash</span>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 border border-indigo-200">✨ Gemini 2.5 Flash + Line Items</span>
           </div>
-          <p class="text-xs text-slate-500 mt-0.5">Kéo thả nhiều file PDF bất kỳ mẫu nào. Hệ thống tự động cảnh báo lệch MST, trùng số hóa đơn hoặc lệch VAT.</p>
+          <p class="text-xs text-slate-500 mt-0.5">Kéo thả nhiều file PDF (kể cả hóa đơn nhiều trang, nhiều dòng hàng). AI bóc tách cả hóa đơn tổng hợp lẫn chi tiết từng mặt hàng.</p>
         </div>
         <button onclick="closePdfModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -361,7 +400,7 @@
             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
           </div>
           <p class="text-sm font-bold text-slate-800">Kéo thả nhiều file hóa đơn PDF vào đây, hoặc bấm để chọn file</p>
-          <p class="text-xs text-slate-500 mt-1">Tự động nhận diện Bên bán, MST, Số HĐ, Ngày, PO, Tiền hàng & VAT.</p>
+          <p class="text-xs text-slate-500 mt-1">Tự động nhận diện Bên bán, MST, Số HĐ, Ngày, PO, Chi tiết từng dòng hàng & VAT.</p>
         </div>
 
         <!-- AI Parsing Progress -->
@@ -391,7 +430,7 @@
                   <th class="p-2.5">Số HĐ</th>
                   <th class="p-2.5">Ngày HĐ</th>
                   <th class="p-2.5">Hạn TT</th>
-                  <th class="p-2.5">Số PO</th>
+                  <th class="p-2.5 text-center">Chi tiết dòng hàng</th>
                   <th class="p-2.5 text-right">Tiền trước thuế</th>
                   <th class="p-2.5 text-right">Thuế VAT</th>
                   <th class="p-2.5 text-right">Tổng cộng</th>
@@ -404,11 +443,73 @@
         </div>
 
         <div class="pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
-          <span class="text-[11px] text-slate-400">* Kiểm tra kỹ các dòng có cảnh báo đỏ/vàng trước khi đẩy lên Google Sheet AP_invoices.</span>
+          <span class="text-[11px] text-slate-400">* Dữ liệu tổng hợp lưu vào <strong>AP_invoices</strong> và chi tiết từng mặt hàng lưu vào <strong>AP_invoice_items</strong>.</span>
           <div class="flex items-center gap-3">
             <button type="button" onclick="closePdfModal()" data-i18n="common.close" class="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50">Đóng</button>
             <button type="button" id="confirmPdfImportBtn" disabled onclick="submitPdfImport()" class="px-5 py-2 text-sm font-semibold text-white bg-rose-600 disabled:bg-slate-300 rounded-lg hover:bg-rose-700 transition shadow-sm">
               ✅ Đẩy tất cả lên Google Sheet
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Xem & Chỉnh sửa Chi tiết Dòng hàng (Line Items Drawer/Modal) -->
+  <div id="lineItemsModal" class="fixed inset-0 z-[55] hidden items-center justify-center p-4 modal-backdrop">
+    <div class="bg-white rounded-2xl max-w-5xl w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-indigo-50/70">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-base">📋</span>
+            <h3 class="text-base font-bold text-slate-900" id="liModalTitle">Chi tiết dòng hàng hóa đơn</h3>
+          </div>
+          <p class="text-xs text-slate-600 mt-0.5" id="liModalSub">Kiểm tra, chỉnh sửa hoặc thêm mới từng dòng mặt hàng thuộc hóa đơn.</p>
+        </div>
+        <button onclick="closeLineItemsModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-4 max-h-[82vh] overflow-y-auto">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="text-xs text-slate-600">
+            Tổng tiền hàng: <strong id="liSubTotalDisplay" class="text-slate-900">0 ₫</strong> •
+            Thuế VAT: <strong id="liVatTotalDisplay" class="text-slate-900">0 ₫</strong> •
+            Thành tiền: <strong id="liGrandTotalDisplay" class="text-indigo-700 text-sm">0 ₫</strong>
+          </div>
+          <button type="button" onclick="addModalLineItem()" class="px-3 py-1.5 text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition">
+            + Thêm dòng hàng mới
+          </button>
+        </div>
+
+        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead class="bg-slate-50 border-b border-slate-200 text-slate-600">
+              <tr>
+                <th class="p-2.5 w-10 text-center">STT</th>
+                <th class="p-2.5">Tên hàng hóa / dịch vụ / quy cách</th>
+                <th class="p-2.5 w-20">ĐVT</th>
+                <th class="p-2.5 w-20 text-right">Số lượng</th>
+                <th class="p-2.5 w-28 text-right">Đơn giá</th>
+                <th class="p-2.5 w-24 text-right">Tiền VAT</th>
+                <th class="p-2.5 w-32 text-right">Thành tiền</th>
+                <th class="p-2.5 w-10 text-center">Xóa</th>
+              </tr>
+            </thead>
+            <tbody id="liModalTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+
+        <div class="pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <label id="liSyncHeaderWrap" class="inline-flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
+            <input type="checkbox" id="liSyncHeaderChk" checked class="rounded border-slate-300 text-indigo-600" />
+            <span>Tự động cập nhật lại Tổng tiền hàng & VAT của hóa đơn cha theo tổng các dòng</span>
+          </label>
+          <div class="flex items-center gap-2.5 ml-auto">
+            <button type="button" onclick="closeLineItemsModal()" class="px-4 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50">Đóng</button>
+            <button type="button" id="liSaveBtn" onclick="saveLineItemsModal()" class="px-5 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-sm">
+              ✅ Lưu danh sách dòng hàng
             </button>
           </div>
         </div>
@@ -503,10 +604,20 @@
 
     let vendors = [];
     let invoices = [];
+    let invoiceItems = []; // Danh sách tất cả dòng hàng từ sheet AP_invoice_items
     let filteredInvoices = [];
     let selectedApIds = new Set();
     let parsedImportRows = [];
     let parsedPdfRows = [];
+    let createLineItems = []; // Dòng hàng khi nhập tay hóa đơn mới
+
+    // State cho modal xem/sửa chi tiết dòng hàng
+    let activeLineItemsContext = {
+      mode: 'saved', // 'saved' (đã lưu trên Sheet theo ap_id) | 'pdf_draft' (đang xem trước trong modal PDF)
+      ap_id: '',
+      pdf_idx: -1,
+      items: []
+    };
 
     const STATUS_STYLES = {
       pending: 'bg-amber-50 text-amber-700 border-amber-200',
@@ -518,6 +629,14 @@
 
     function formatVND(num) {
       return new Intl.NumberFormat('vi-VN').format(Math.round(Number(num) || 0)) + ' ₫';
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
 
     function normalizeTaxCode(tax) {
@@ -535,6 +654,28 @@
     function getVendorName(vendorId) {
       const v = getVendorById(vendorId);
       return v ? v.vendor_name : vendorId;
+    }
+
+    function getItemsByApId(apId) {
+      return invoiceItems.filter(it => String(it.ap_id) === String(apId));
+    }
+
+    function normalizeLineItem(raw, idx = 0) {
+      const qty = Number(raw.quantity ?? raw.qty ?? 1) || 0;
+      const price = Number(raw.unit_price ?? raw.price ?? 0) || 0;
+      const sub = raw.subtotal !== undefined ? Number(raw.subtotal) : Math.round(qty * price);
+      const vat = Number(raw.vat_amount ?? raw.vat ?? 0) || 0;
+      const lineTotal = Number(raw.line_total ?? raw.amount ?? (sub + vat)) || (sub + vat);
+      return {
+        item_id: raw.item_id || '',
+        line_no: Number(raw.line_no) || (idx + 1),
+        item_name: String(raw.item_name || raw.name || raw.description || '').trim(),
+        unit: String(raw.unit || raw.uom || '').trim(),
+        quantity: qty,
+        unit_price: price,
+        vat_amount: vat,
+        line_total: lineTotal
+      };
     }
 
     function getDaysDiff(dueDateStr) {
@@ -800,6 +941,10 @@
         if (json.status === 'success') {
           vendors = json.data.vendors || [];
           invoices = (json.data.invoices || []).reverse();
+          invoiceItems = (json.data.invoice_items || json.data.items || []).map((it, idx) => ({
+            ...normalizeLineItem(it, idx),
+            ap_id: String(it.ap_id || '').trim()
+          }));
           populateVendorDropdowns();
           updateKPIs();
           applyFilters();
@@ -885,12 +1030,16 @@
       const dueF = document.getElementById('dueFilter').value;
 
       filteredInvoices = invoices.filter(inv => {
+        const itemsForInv = getItemsByApId(inv.ap_id);
+        const matchItemText = itemsForInv.some(it => String(it.item_name || '').toLowerCase().includes(q));
+
         const matchQ = !q ||
           String(inv.ap_id).toLowerCase().includes(q) ||
           String(inv.invoice_no).toLowerCase().includes(q) ||
           String(inv.po_number).toLowerCase().includes(q) ||
           String(inv.description).toLowerCase().includes(q) ||
-          getVendorName(inv.vendor_id).toLowerCase().includes(q);
+          getVendorName(inv.vendor_id).toLowerCase().includes(q) ||
+          matchItemText;
 
         const matchV = !vId || inv.vendor_id === vId;
         const matchSt = !st || inv.status === st;
@@ -938,6 +1087,7 @@
         const diff = getDaysDiff(inv.due_date);
         const isChecked = selectedApIds.has(inv.ap_id);
         const rowRisks = evaluateInvoiceRisks(inv, { ignoreApId: inv.ap_id });
+        const invItems = getItemsByApId(inv.ap_id);
 
         let dueBadge = `<span class="text-xs text-slate-600">${inv.due_date || '—'}</span>`;
         if (bal > 0 && diff !== null) {
@@ -958,6 +1108,13 @@
           ? `<div class="mt-1 flex flex-wrap gap-1">${rowRisks.map(r => `<span title="${r.text}" class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold ${r.level === 'danger' ? 'bg-rose-100 text-rose-700 border border-rose-200' : 'bg-amber-100 text-amber-800 border border-amber-200'}">⚠️ ${r.short}</span>`).join('')}</div>`
           : '';
 
+        const itemsBadgeHtml = `
+          <button type="button" onclick="openSavedLineItemsModal('${inv.ap_id}')" title="Xem / sửa chi tiết từng dòng hàng của hóa đơn này"
+            class="inline-flex items-center gap-1 mt-1 text-[11px] font-semibold px-2 py-0.5 rounded-md border transition ${invItems.length > 0 ? 'bg-purple-50 text-purple-700 border-purple-200 hover:bg-purple-100' : 'bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-100'}">
+            📋 ${invItems.length > 0 ? `${invItems.length} dòng hàng` : '+ Chi tiết dòng'}
+          </button>
+        `;
+
         let actionButtonsHtml = `<span class="text-xs text-slate-400">${t('inv.btn.done')}</span>`;
         if (inv.status === 'disputed') {
           actionButtonsHtml = `
@@ -971,7 +1128,7 @@
               <button onclick="approveSingle('${inv.ap_id}')" class="text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-2.5 py-1.5 rounded-lg transition">
                 ${t('inv.btn.approve')}
               </button>
-              <button onclick="markInvoiceDisputed('${inv.ap_id}')" title="Đánh dấu hóa đơn có vấn đề / tranh chấp" class="text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 px-2 py-1.5 rounded-lg transition">
+              <button onclick="markInvoiceDisputed('${inv.ap_id}')" title="Đánh dấu hóa đơn có vấn đề / tranh chấp" class="text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 px-2.5 py-1.5 rounded-lg transition">
                 ⚠️
               </button>
             </div>
@@ -982,7 +1139,7 @@
               <button onclick="paySingle('${inv.ap_id}')" class="text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-2.5 py-1.5 rounded-lg transition">
                 ${t('inv.btn.pay')}
               </button>
-              <button onclick="markInvoiceDisputed('${inv.ap_id}')" title="Đánh dấu hóa đơn có vấn đề / tranh chấp" class="text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 px-2 py-1.5 rounded-lg transition">
+              <button onclick="markInvoiceDisputed('${inv.ap_id}')" title="Đánh dấu hóa đơn có vấn đề / tranh chấp" class="text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 px-2.5 py-1.5 rounded-lg transition">
                 ⚠️
               </button>
             </div>
@@ -1005,7 +1162,10 @@
             </td>
             <td class="py-3.5 px-3 max-w-xs">
               <div class="text-xs text-slate-800 line-clamp-1">${inv.description || '—'}</div>
-              ${inv.po_number ? `<span class="inline-block mt-0.5 text-[11px] font-mono bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded">${inv.po_number}</span>` : ''}
+              <div class="flex flex-wrap items-center gap-1.5">
+                ${inv.po_number ? `<span class="inline-block mt-1 text-[11px] font-mono bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded">${inv.po_number}</span>` : ''}
+                ${itemsBadgeHtml}
+              </div>
             </td>
             <td class="py-3.5 px-3 text-right whitespace-nowrap text-xs font-medium text-slate-600">
               ${formatVND(inv.total_amount)}
@@ -1149,10 +1309,12 @@
     }
 
     // ==========================================
-    // CREATE SINGLE INVOICE + REAL-TIME RISK CHECK
+    // CREATE SINGLE INVOICE + LINE ITEMS + RISK CHECK
     // ==========================================
     function openCreateModal() {
       document.getElementById('createInvoiceForm').reset();
+      createLineItems = [];
+      renderCreateLineItems();
       document.getElementById('f_invoice_date').value = new Date().toISOString().split('T')[0];
       document.getElementById('f_total_display').textContent = '0 ₫';
       document.getElementById('f_vendor_meta').classList.add('hidden');
@@ -1166,6 +1328,93 @@
       const modal = document.getElementById('createModal');
       modal.classList.add('hidden');
       modal.classList.remove('flex');
+    }
+
+    function addCreateLineItem() {
+      createLineItems.push({
+        line_no: createLineItems.length + 1,
+        item_name: '',
+        unit: 'Cái',
+        quantity: 1,
+        unit_price: 0,
+        vat_amount: 0,
+        line_total: 0
+      });
+      renderCreateLineItems();
+    }
+
+    function removeCreateLineItem(idx) {
+      createLineItems.splice(idx, 1);
+      createLineItems.forEach((it, i) => it.line_no = i + 1);
+      renderCreateLineItems();
+      syncCreateTotalsFromLineItems();
+    }
+
+    function updateCreateLineItemField(idx, field, val) {
+      const it = createLineItems[idx];
+      if (!it) return;
+      if (field === 'item_name' || field === 'unit') {
+        it[field] = val;
+      } else {
+        it[field] = Number(val) || 0;
+        const sub = Math.round(it.quantity * it.unit_price);
+        it.line_total = sub + it.vat_amount;
+      }
+      renderCreateLineItems();
+      syncCreateTotalsFromLineItems();
+    }
+
+    function syncCreateTotalsFromLineItems() {
+      if (!createLineItems.length) return;
+      let sumSub = 0;
+      let sumVat = 0;
+      createLineItems.forEach(it => {
+        sumSub += Math.round((Number(it.quantity) || 0) * (Number(it.unit_price) || 0));
+        sumVat += Number(it.vat_amount) || 0;
+      });
+      document.getElementById('f_subtotal').value = sumSub;
+      document.getElementById('f_vat_amount').value = sumVat;
+      autoCalcTotal();
+      refreshCreateRiskAlert();
+    }
+
+    function renderCreateLineItems() {
+      const wrap = document.getElementById('createLineItemsWrap');
+      const tbody = document.getElementById('createLineItemsBody');
+      const badge = document.getElementById('createItemsCountBadge');
+      badge.textContent = `${createLineItems.length} dòng`;
+
+      if (!createLineItems.length) {
+        wrap.classList.add('hidden');
+        tbody.innerHTML = '';
+        return;
+      }
+
+      wrap.classList.remove('hidden');
+      tbody.innerHTML = createLineItems.map((it, idx) => `
+        <tr>
+          <td class="p-2 text-center text-slate-500 font-mono">${idx + 1}</td>
+          <td class="p-2">
+            <input type="text" value="${escapeHtml(it.item_name)}" onchange="updateCreateLineItemField(${idx}, 'item_name', this.value)" placeholder="Tên hàng hóa / dịch vụ..." class="w-full px-2 py-1 border border-slate-200 rounded" />
+          </td>
+          <td class="p-2">
+            <input type="text" value="${escapeHtml(it.unit)}" onchange="updateCreateLineItemField(${idx}, 'unit', this.value)" class="w-full px-2 py-1 border border-slate-200 rounded" />
+          </td>
+          <td class="p-2">
+            <input type="number" step="any" value="${it.quantity}" onchange="updateCreateLineItemField(${idx}, 'quantity', this.value)" class="w-full px-2 py-1 text-right border border-slate-200 rounded" />
+          </td>
+          <td class="p-2">
+            <input type="number" step="any" value="${it.unit_price}" onchange="updateCreateLineItemField(${idx}, 'unit_price', this.value)" class="w-full px-2 py-1 text-right border border-slate-200 rounded" />
+          </td>
+          <td class="p-2">
+            <input type="number" step="any" value="${it.vat_amount}" onchange="updateCreateLineItemField(${idx}, 'vat_amount', this.value)" class="w-full px-2 py-1 text-right border border-slate-200 rounded" />
+          </td>
+          <td class="p-2 text-right font-semibold text-slate-800 whitespace-nowrap">${formatVND(it.line_total)}</td>
+          <td class="p-2 text-center">
+            <button type="button" onclick="removeCreateLineItem(${idx})" class="text-rose-500 hover:text-rose-700 font-bold">✕</button>
+          </td>
+        </tr>
+      `).join('');
     }
 
     function onCreateVendorChange() {
@@ -1188,16 +1437,21 @@
     function getCreateDraftPayload() {
       const sub = Number(document.getElementById('f_subtotal').value) || 0;
       const vat = Number(document.getElementById('f_vat_amount').value) || 0;
+      const validItems = createLineItems
+        .filter(it => it.item_name.trim() !== '')
+        .map((it, idx) => normalizeLineItem(it, idx));
+
       return {
         vendor_id: document.getElementById('f_vendor_id').value,
         invoice_no: document.getElementById('f_invoice_no').value.trim(),
         po_number: document.getElementById('f_po_number').value.trim(),
         invoice_date: document.getElementById('f_invoice_date').value,
         due_date: document.getElementById('f_due_date').value,
-        description: document.getElementById('f_description').value.trim(),
+        description: document.getElementById('f_description').value.trim() || (validItems[0]?.item_name || ''),
         subtotal: sub,
         vat_amount: vat,
-        total_amount: sub + vat
+        total_amount: sub + vat,
+        items: validItems
       };
     }
 
@@ -1278,7 +1532,7 @@
         if (json.status === 'success') {
           closeCreateModal();
           await loadData();
-          showToast('✅ Saved!');
+          showToast('✅ Đã lưu hóa đơn & chi tiết dòng hàng!');
         } else {
           throw new Error(json.message);
         }
@@ -1440,7 +1694,7 @@
     }
 
     // ==========================================
-    // IMPORT MULTIPLE PDF INVOICES VIA GEMINI AI + RISK ALERTS
+    // IMPORT MULTIPLE PDF INVOICES VIA GEMINI AI + LINE ITEMS
     // ==========================================
     function openPdfModal() {
       parsedPdfRows = [];
@@ -1540,6 +1794,7 @@
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({
           action: 'parsePdfInvoice',
+          include_items: true,
           file_name: file.name,
           file_base64: base64Pdf
         })
@@ -1560,6 +1815,23 @@
       const sub = Math.round(Number(ai.subtotal) || 0);
       const vat = Math.round(Number(ai.vat_amount) || 0);
       const tot = Math.round(Number(ai.total_amount) || (sub + vat));
+      const desc = String(ai.description || `HĐ PDF: ${file.name.replace(/\.pdf$/i, '')}`).trim();
+
+      let parsedItems = Array.isArray(ai.items)
+        ? ai.items.map((it, idx) => normalizeLineItem(it, idx)).filter(it => it.item_name)
+        : [];
+
+      if (!parsedItems.length && (sub > 0 || tot > 0)) {
+        parsedItems = [normalizeLineItem({
+          line_no: 1,
+          item_name: desc,
+          unit: 'Lô',
+          quantity: 1,
+          unit_price: sub || Math.max(0, tot - vat),
+          vat_amount: vat,
+          line_total: tot || (sub + vat)
+        }, 0)];
+      }
 
       return {
         source: 'AI',
@@ -1573,10 +1845,11 @@
         invoice_date: invDate,
         due_date: calcDueDateByVendor(matchedVendor, invDate),
         po_number: String(ai.po_number || '').trim(),
-        description: String(ai.description || `HĐ PDF: ${file.name.replace(/\.pdf$/i, '')}`).trim(),
+        description: desc,
         subtotal: sub || Math.max(0, tot - vat),
         vat_amount: vat,
-        total_amount: tot || (sub + vat)
+        total_amount: tot || (sub + vat),
+        items: parsedItems
       };
     }
 
@@ -1626,7 +1899,8 @@
         description: `HĐ PDF: ${file.name.replace(/\.pdf$/i, '')}`,
         subtotal: 0,
         vat_amount: 0,
-        total_amount: 0
+        total_amount: 0,
+        items: []
       };
     }
 
@@ -1637,7 +1911,7 @@
       statusEl.classList.remove('hidden');
 
       for (let i = 0; i < files.length; i++) {
-        statusText.textContent = `Gemini AI đang đọc & bóc tách: ${files[i].name}...`;
+        statusText.textContent = `Gemini AI đang đọc & bóc tách dòng hàng: ${files[i].name}...`;
         statusCounter.textContent = `${i + 1}/${files.length}`;
         try {
           const parsed = await parsePdfViaGeminiAppsScript(files[i]);
@@ -1663,7 +1937,8 @@
               description: `HĐ PDF: ${files[i].name}`,
               subtotal: 0,
               vat_amount: 0,
-              total_amount: 0
+              total_amount: 0,
+              items: []
             });
           }
         }
@@ -1728,6 +2003,7 @@
 
         const hasDanger = rowAlerts.some(a => a.level === 'danger');
         const rowBg = hasDanger ? 'bg-rose-50/60' : (r.is_new_vendor || rowAlerts.length ? 'bg-amber-50/40' : '');
+        const itemsCount = Array.isArray(r.items) ? r.items.length : 0;
 
         const rowAlertBadges = rowAlerts.length
           ? `<div class="mt-1 flex flex-wrap gap-1">${rowAlerts.map(a => `<span title="${a.text}" class="inline-block px-1.5 py-0.5 rounded text-[10px] font-bold ${a.level === 'danger' ? 'bg-rose-100 text-rose-700 border border-rose-200' : 'bg-amber-100 text-amber-800 border border-amber-200'}">⚠️ ${a.short}</span>`).join('')}</div>`
@@ -1747,7 +2023,7 @@
           </td>
           <td class="p-2">
             <div class="flex items-center gap-1.5">
-              <select onchange="updatePdfRowField(${idx}, 'vendor_id', this.value)" class="w-40 px-2 py-1 text-xs border ${hasDanger ? 'border-rose-400 bg-rose-50/60' : (r.is_new_vendor ? 'border-amber-400 bg-amber-50/60' : 'border-slate-200 bg-white')} rounded focus:border-indigo-500">
+              <select onchange="updatePdfRowField(${idx}, 'vendor_id', this.value)" class="w-36 px-2 py-1 text-xs border ${hasDanger ? 'border-rose-400 bg-rose-50/60' : (r.is_new_vendor ? 'border-amber-400 bg-amber-50/60' : 'border-slate-200 bg-white')} rounded focus:border-indigo-500">
                 ${vendorOptionsHtml(r.vendor_id)}
               </select>
               <button type="button" onclick="openQuickVendorModal(${idx})" title="Tạo nhanh Nhà cung cấp mới từ hóa đơn này"
@@ -1758,7 +2034,7 @@
             ${r.is_new_vendor ? `<div class="text-[10px] font-semibold text-amber-700 mt-0.5">⚠️ MST chưa khớp danh mục</div>` : ''}
           </td>
           <td class="p-2">
-            <input type="text" value="${r.invoice_no}" onchange="updatePdfRowField(${idx}, 'invoice_no', this.value)" class="w-24 px-2 py-1 text-xs font-mono border border-slate-200 rounded" />
+            <input type="text" value="${escapeHtml(r.invoice_no)}" onchange="updatePdfRowField(${idx}, 'invoice_no', this.value)" class="w-24 px-2 py-1 text-xs font-mono border border-slate-200 rounded" />
           </td>
           <td class="p-2">
             <input type="date" value="${r.invoice_date}" onchange="updatePdfRowField(${idx}, 'invoice_date', this.value)" class="px-1.5 py-1 text-xs border border-slate-200 rounded" />
@@ -1766,8 +2042,11 @@
           <td class="p-2">
             <input type="date" value="${r.due_date}" onchange="updatePdfRowField(${idx}, 'due_date', this.value)" class="px-1.5 py-1 text-xs border border-slate-200 rounded" />
           </td>
-          <td class="p-2">
-            <input type="text" value="${r.po_number}" onchange="updatePdfRowField(${idx}, 'po_number', this.value)" placeholder="PO..." class="w-20 px-2 py-1 text-xs font-mono border border-slate-200 rounded" />
+          <td class="p-2 text-center whitespace-nowrap">
+            <button type="button" onclick="openPdfDraftLineItemsModal(${idx})"
+              class="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-bold rounded-lg border transition ${itemsCount > 0 ? 'bg-purple-50 text-purple-700 border-purple-200 hover:bg-purple-100' : 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200'}">
+              📋 ${itemsCount} dòng
+            </button>
           </td>
           <td class="p-2 text-right">
             <input type="number" value="${r.subtotal}" onchange="updatePdfRowField(${idx}, 'subtotal', this.value)" class="w-28 px-2 py-1 text-xs text-right border border-slate-200 rounded" />
@@ -1792,6 +2071,207 @@
         banner.innerHTML = renderRiskBannerHtml(allBannerAlerts, `🚨 Phát hiện ${allBannerAlerts.length} cảnh báo trong lô hóa đơn PDF:`);
       } else {
         banner.classList.add('hidden');
+      }
+    }
+
+    // ==========================================
+    // MODAL XEM & SỬA CHI TIẾT DÒNG HÀNG (SAVED & PDF DRAFT)
+    // ==========================================
+    function openSavedLineItemsModal(apId) {
+      const inv = invoices.find(i => String(i.ap_id) === String(apId));
+      if (!inv) return;
+      const existing = getItemsByApId(apId).map((it, idx) => normalizeLineItem(it, idx));
+      activeLineItemsContext = {
+        mode: 'saved',
+        ap_id: apId,
+        pdf_idx: -1,
+        items: existing.length ? existing : []
+      };
+      document.getElementById('liModalTitle').textContent = `Chi tiết dòng hàng — ${inv.ap_id} (HĐ #${inv.invoice_no})`;
+      document.getElementById('liModalSub').textContent = `Nhà cung cấp: ${getVendorName(inv.vendor_id)} • Dữ liệu lưu tại sheet AP_invoice_items`;
+      document.getElementById('liSyncHeaderWrap').classList.remove('hidden');
+      document.getElementById('liSyncHeaderChk').checked = false;
+      renderLineItemsModalBody();
+      const modal = document.getElementById('lineItemsModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function openPdfDraftLineItemsModal(pdfIdx) {
+      const row = parsedPdfRows[pdfIdx];
+      if (!row) return;
+      activeLineItemsContext = {
+        mode: 'pdf_draft',
+        ap_id: '',
+        pdf_idx: pdfIdx,
+        items: (row.items || []).map((it, idx) => normalizeLineItem(it, idx))
+      };
+      document.getElementById('liModalTitle').textContent = `Chi tiết dòng hàng PDF — ${row.file_name} (HĐ #${row.invoice_no})`;
+      document.getElementById('liModalSub').textContent = `Kiểm tra hoặc chỉnh sửa từng dòng hàng bóc tách từ AI trước khi đẩy lên Google Sheet.`;
+      document.getElementById('liSyncHeaderWrap').classList.remove('hidden');
+      document.getElementById('liSyncHeaderChk').checked = true;
+      renderLineItemsModalBody();
+      const modal = document.getElementById('lineItemsModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeLineItemsModal() {
+      const modal = document.getElementById('lineItemsModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function addModalLineItem() {
+      activeLineItemsContext.items.push({
+        item_id: '',
+        line_no: activeLineItemsContext.items.length + 1,
+        item_name: '',
+        unit: 'Cái',
+        quantity: 1,
+        unit_price: 0,
+        vat_amount: 0,
+        line_total: 0
+      });
+      renderLineItemsModalBody();
+    }
+
+    function removeModalLineItem(idx) {
+      activeLineItemsContext.items.splice(idx, 1);
+      activeLineItemsContext.items.forEach((it, i) => it.line_no = i + 1);
+      renderLineItemsModalBody();
+    }
+
+    function updateModalLineItemField(idx, field, val) {
+      const it = activeLineItemsContext.items[idx];
+      if (!it) return;
+      if (field === 'item_name' || field === 'unit') {
+        it[field] = val;
+      } else {
+        it[field] = Number(val) || 0;
+        const sub = Math.round(it.quantity * it.unit_price);
+        it.line_total = sub + it.vat_amount;
+      }
+      renderLineItemsModalBody();
+    }
+
+    function renderLineItemsModalBody() {
+      const tbody = document.getElementById('liModalTableBody');
+      const items = activeLineItemsContext.items;
+
+      let sumSub = 0;
+      let sumVat = 0;
+      let sumGrand = 0;
+
+      if (!items.length) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="8" class="p-8 text-center text-slate-400">
+              Chưa có dòng chi tiết nào. Bấm <strong>"+ Thêm dòng hàng mới"</strong> ở góc trên để thêm mặt hàng.
+            </td>
+          </tr>
+        `;
+      } else {
+        tbody.innerHTML = items.map((it, idx) => {
+          const lineSub = Math.round((Number(it.quantity) || 0) * (Number(it.unit_price) || 0));
+          const lineVat = Number(it.vat_amount) || 0;
+          const lineTot = Number(it.line_total) || (lineSub + lineVat);
+          sumSub += lineSub;
+          sumVat += lineVat;
+          sumGrand += lineTot;
+
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="p-2 text-center font-mono text-slate-500">${idx + 1}</td>
+              <td class="p-2">
+                <input type="text" value="${escapeHtml(it.item_name)}" onchange="updateModalLineItemField(${idx}, 'item_name', this.value)" placeholder="Tên hàng hóa / dịch vụ..." class="w-full px-2.5 py-1.5 border border-slate-200 rounded focus:border-indigo-500" />
+              </td>
+              <td class="p-2">
+                <input type="text" value="${escapeHtml(it.unit)}" onchange="updateModalLineItemField(${idx}, 'unit', this.value)" class="w-full px-2 py-1.5 border border-slate-200 rounded" />
+              </td>
+              <td class="p-2">
+                <input type="number" step="any" value="${it.quantity}" onchange="updateModalLineItemField(${idx}, 'quantity', this.value)" class="w-full px-2 py-1.5 text-right border border-slate-200 rounded" />
+              </td>
+              <td class="p-2">
+                <input type="number" step="any" value="${it.unit_price}" onchange="updateModalLineItemField(${idx}, 'unit_price', this.value)" class="w-full px-2 py-1.5 text-right border border-slate-200 rounded" />
+              </td>
+              <td class="p-2">
+                <input type="number" step="any" value="${it.vat_amount}" onchange="updateModalLineItemField(${idx}, 'vat_amount', this.value)" class="w-full px-2 py-1.5 text-right border border-slate-200 rounded" />
+              </td>
+              <td class="p-2 text-right font-bold text-indigo-700 whitespace-nowrap">${formatVND(lineTot)}</td>
+              <td class="p-2 text-center">
+                <button type="button" onclick="removeModalLineItem(${idx})" class="text-rose-500 hover:text-rose-700 font-bold px-1">✕</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('liSubTotalDisplay').textContent = formatVND(sumSub);
+      document.getElementById('liVatTotalDisplay').textContent = formatVND(sumVat);
+      document.getElementById('liGrandTotalDisplay').textContent = formatVND(sumGrand);
+    }
+
+    async function saveLineItemsModal() {
+      const cleanItems = activeLineItemsContext.items
+        .filter(it => it.item_name.trim() !== '')
+        .map((it, idx) => normalizeLineItem(it, idx));
+
+      const syncHeader = document.getElementById('liSyncHeaderChk').checked;
+      const sumSub = cleanItems.reduce((s, it) => s + Math.round(it.quantity * it.unit_price), 0);
+      const sumVat = cleanItems.reduce((s, it) => s + (Number(it.vat_amount) || 0), 0);
+
+      if (activeLineItemsContext.mode === 'pdf_draft') {
+        const idx = activeLineItemsContext.pdf_idx;
+        if (parsedPdfRows[idx]) {
+          parsedPdfRows[idx].items = cleanItems;
+          if (syncHeader && cleanItems.length > 0) {
+            parsedPdfRows[idx].subtotal = sumSub;
+            parsedPdfRows[idx].vat_amount = sumVat;
+            parsedPdfRows[idx].total_amount = sumSub + sumVat;
+          }
+          renderPdfPreviewTable();
+        }
+        closeLineItemsModal();
+        showToast('✅ Đã cập nhật danh sách dòng hàng cho bản nháp PDF!');
+        return;
+      }
+
+      // Chế độ saved: đẩy lên Google Sheet AP_invoice_items
+      const apId = activeLineItemsContext.ap_id;
+      const inv = invoices.find(i => String(i.ap_id) === String(apId));
+      const btn = document.getElementById('liSaveBtn');
+      btn.disabled = true;
+      btn.textContent = t('common.saving');
+
+      try {
+        const res = await fetch(AP_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'saveInvoiceItems',
+            sheet_id: ACTIVE_SHEET_ID,
+            user: ACTIVE_USERNAME,
+            ap_id: apId,
+            invoice_no: inv ? inv.invoice_no : '',
+            vendor_id: inv ? inv.vendor_id : '',
+            sync_invoice_totals: syncHeader,
+            items: cleanItems
+          })
+        });
+        const json = await res.json();
+        if (json.status === 'success') {
+          closeLineItemsModal();
+          await loadData();
+          showToast(`✅ Đã lưu ${cleanItems.length} dòng hàng cho ${apId}!`);
+        } else {
+          throw new Error(json.message || 'Backend chưa hỗ trợ action saveInvoiceItems');
+        }
+      } catch (err) {
+        alert('Lỗi lưu dòng hàng: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '✅ Lưu danh sách dòng hàng';
       }
     }
 
@@ -1921,6 +2401,7 @@
             action: 'importInvoices',
             sheet_id: ACTIVE_SHEET_ID,
             user: ACTIVE_USERNAME,
+            include_items: true,
             data: payloadRows
           })
         });
@@ -1928,7 +2409,7 @@
         if (json.status === 'success') {
           closePdfModal();
           await loadData();
-          showToast(`✅ Đã đẩy ${json.data.inserted} hóa đơn PDF lên Google Sheet!`);
+          showToast(`✅ Đã đẩy ${json.data.inserted} hóa đơn PDF & chi tiết dòng hàng lên Google Sheet!`);
         } else {
           throw new Error(json.message);
         }
