@@ -224,10 +224,11 @@
             <select id="f_vendor_id" required onchange="onCreateVendorChange()" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500 bg-white">
               <option value="" data-i18n="inv.modal.selectVendor">-- Chọn Nhà cung cấp --</option>
             </select>
+            <div id="f_vendor_meta" class="hidden mt-1.5 text-xs text-slate-500 flex flex-wrap items-center gap-3"></div>
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1"><span data-i18n="inv.modal.invNo">Số hóa đơn VAT</span> <span class="text-rose-500">*</span></label>
-            <input type="text" id="f_invoice_no" required placeholder="VD: 0001345" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500" />
+            <input type="text" id="f_invoice_no" required oninput="refreshCreateRiskAlert()" placeholder="VD: 0001345" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="inv.modal.po">Số PO / Hợp đồng</label>
@@ -235,11 +236,11 @@
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1"><span data-i18n="inv.modal.invDate">Ngày hóa đơn</span> <span class="text-rose-500">*</span></label>
-            <input type="date" id="f_invoice_date" required onchange="autoCalcDueDate()" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500" />
+            <input type="date" id="f_invoice_date" required onchange="autoCalcDueDate(); refreshCreateRiskAlert();" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1"><span data-i18n="inv.modal.dueDate">Hạn thanh toán (Due Date)</span> <span class="text-rose-500">*</span></label>
-            <input type="date" id="f_due_date" required class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500" />
+            <input type="date" id="f_due_date" required onchange="refreshCreateRiskAlert()" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500" />
           </div>
           <div class="sm:col-span-2">
             <label class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="inv.modal.desc">Nội dung hàng hóa / dịch vụ</label>
@@ -247,12 +248,12 @@
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1"><span data-i18n="inv.modal.sub">Tiền hàng trước thuế</span> <span class="text-rose-500">*</span></label>
-            <input type="number" id="f_subtotal" required min="0" step="any" oninput="autoCalcTotal()" placeholder="0" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500" />
+            <input type="number" id="f_subtotal" required min="0" step="any" oninput="autoCalcTotal(); refreshCreateRiskAlert();" placeholder="0" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="inv.modal.vat">Tiền thuế VAT</label>
             <div class="flex gap-2">
-              <input type="number" id="f_vat_amount" min="0" step="any" value="0" oninput="autoCalcTotal()" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500" />
+              <input type="number" id="f_vat_amount" min="0" step="any" value="0" oninput="autoCalcTotal(); refreshCreateRiskAlert();" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500" />
               <button type="button" onclick="applyVatRate(0.08)" class="px-2.5 py-1 text-xs font-semibold bg-slate-100 hover:bg-slate-200 rounded-lg text-slate-700">8%</button>
               <button type="button" onclick="applyVatRate(0.10)" class="px-2.5 py-1 text-xs font-semibold bg-slate-100 hover:bg-slate-200 rounded-lg text-slate-700">10%</button>
             </div>
@@ -262,6 +263,9 @@
             <span id="f_total_display" class="text-lg font-bold text-indigo-700">0 ₫</span>
           </div>
         </div>
+
+        <!-- Cảnh báo rủi ro hóa đơn / trùng HĐ / trạng thái NCC -->
+        <div id="createRiskAlert" class="hidden p-3.5 rounded-xl border text-xs"></div>
 
         <div class="pt-4 border-t border-slate-200 flex items-center justify-end gap-3">
           <button type="button" onclick="closeCreateModal()" data-i18n="common.cancel" class="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50">Hủy</button>
@@ -275,11 +279,11 @@
 
   <!-- Modal: Import Excel -->
   <div id="importModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
-    <div class="bg-white rounded-2xl max-w-3xl w-full shadow-2xl border border-slate-200 overflow-hidden">
+    <div class="bg-white rounded-2xl max-w-4xl w-full shadow-2xl border border-slate-200 overflow-hidden">
       <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50/70">
         <div>
           <h3 class="text-lg font-bold text-slate-900" data-i18n="inv.imp.title">Import Hóa đơn Đầu vào từ Excel / CSV</h3>
-          <p class="text-xs text-slate-500 mt-0.5" data-i18n="inv.imp.sub">Hỗ trợ file .xlsx, .xls, .csv theo cột chuẩn: vendor_id, invoice_no, invoice_date, due_date, po_number, description, subtotal, vat_amount</p>
+          <p class="text-xs text-slate-500 mt-0.5" data-i18n="inv.imp.sub">Hỗ trợ file .xlsx, .xls, .csv theo cột chuẩn: vendor_id, invoice_no, invoice_date, due_date, po_number, description, subtotal, vat_amount (tùy chọn: seller_tax_code)</p>
         </div>
         <button onclick="closeImportModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -296,6 +300,8 @@
           </button>
         </div>
 
+        <div id="importRiskSummary" class="hidden p-3 rounded-xl border text-xs"></div>
+
         <div id="importPreviewWrap" class="hidden">
           <p class="text-xs font-semibold text-slate-700 mb-2" id="importPreviewTitle">Xem trước dữ liệu (0 dòng hợp lệ):</p>
           <div class="max-h-60 overflow-auto border border-slate-200 rounded-lg">
@@ -307,6 +313,7 @@
                   <th class="p-2" data-i18n="inv.modal.invDate">Ngày HĐ</th>
                   <th class="p-2" data-i18n="inv.modal.dueDate">Hạn TT</th>
                   <th class="p-2 text-right" data-i18n="inv.th.total">Tổng tiền</th>
+                  <th class="p-2">Kiểm tra rủi ro</th>
                 </tr>
               </thead>
               <tbody id="importPreviewBody" class="divide-y divide-slate-100"></tbody>
@@ -333,7 +340,7 @@
             <h3 class="text-lg font-bold text-slate-900">Import Hóa đơn PDF bằng Gemini AI</h3>
             <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 border border-indigo-200">✨ Gemini 2.5 Flash</span>
           </div>
-          <p class="text-xs text-slate-500 mt-0.5">Kéo thả nhiều file PDF bất kỳ mẫu nào. Nếu MST nhà cung cấp chưa có trong danh sách, bấm <strong>+ Tạo NCC</strong> ngay trên dòng để thêm mới.</p>
+          <p class="text-xs text-slate-500 mt-0.5">Kéo thả nhiều file PDF bất kỳ mẫu nào. Hệ thống tự động cảnh báo lệch MST, trùng số hóa đơn hoặc lệch VAT.</p>
         </div>
         <button onclick="closePdfModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -365,6 +372,9 @@
           <span id="pdfParsingCounter" class="font-mono text-indigo-900">0/0</span>
         </div>
 
+        <!-- Tổng hợp cảnh báo lô PDF -->
+        <div id="pdfBatchRiskBanner" class="hidden p-3.5 rounded-xl border text-xs"></div>
+
         <!-- Editable Preview Table -->
         <div id="pdfPreviewWrap" class="hidden space-y-2">
           <div class="flex items-center justify-between">
@@ -393,7 +403,7 @@
         </div>
 
         <div class="pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
-          <span class="text-[11px] text-slate-400">* Kiểm tra lại các ô số liệu trước khi đẩy lên Google Sheet AP_invoices.</span>
+          <span class="text-[11px] text-slate-400">* Kiểm tra kỹ các dòng có cảnh báo đỏ/vàng trước khi đẩy lên Google Sheet AP_invoices.</span>
           <div class="flex items-center gap-3">
             <button type="button" onclick="closePdfModal()" data-i18n="common.close" class="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50">Đóng</button>
             <button type="button" id="confirmPdfImportBtn" disabled onclick="submitPdfImport()" class="px-5 py-2 text-sm font-semibold text-white bg-rose-600 disabled:bg-slate-300 rounded-lg hover:bg-rose-700 transition shadow-sm">
@@ -426,13 +436,14 @@
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Mã số thuế (MST) <span class="text-rose-500">*</span></label>
-            <input type="text" id="qv_tax_code" required class="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500" />
+            <input type="text" id="qv_tax_code" required oninput="checkQuickVendorDuplicate()" class="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Hạn thanh toán (ngày)</label>
             <input type="number" id="qv_payment_terms" value="30" min="0" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500" />
           </div>
         </div>
+        <div id="qvDupWarning" class="hidden p-2.5 rounded-lg bg-amber-50 border border-amber-300 text-amber-800 text-xs"></div>
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Địa chỉ</label>
           <input type="text" id="qv_address" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500" />
@@ -508,8 +519,20 @@
       return new Intl.NumberFormat('vi-VN').format(Math.round(Number(num) || 0)) + ' ₫';
     }
 
+    function normalizeTaxCode(tax) {
+      return String(tax || '').replace(/^'/, '').replace(/\s+/g, '').trim().toUpperCase();
+    }
+
+    function normalizeInvoiceNo(invNo) {
+      return String(invNo || '').trim().toLowerCase();
+    }
+
+    function getVendorById(vendorId) {
+      return vendors.find(item => String(item.vendor_id) === String(vendorId));
+    }
+
     function getVendorName(vendorId) {
-      const v = vendors.find(item => item.vendor_id === vendorId);
+      const v = getVendorById(vendorId);
       return v ? v.vendor_name : vendorId;
     }
 
@@ -520,6 +543,136 @@
       const due = new Date(dueDateStr);
       due.setHours(0, 0, 0, 0);
       return Math.floor((today - due) / (1000 * 60 * 60 * 24));
+    }
+
+    // ==========================================
+    // BỘ ĐÁNH GIÁ RỦI RO HÓA ĐƠN & LỆCH MST / TRÙNG HĐ
+    // ==========================================
+    function evaluateInvoiceRisks(draft, opts = {}) {
+      const alerts = [];
+      const ignoreApId = opts.ignoreApId || '';
+      const batchRows = opts.batchRows || [];
+      const currentBatchIdx = typeof opts.currentBatchIdx === 'number' ? opts.currentBatchIdx : -1;
+
+      const selectedVendor = getVendorById(draft.vendor_id);
+      const vendorTax = selectedVendor ? normalizeTaxCode(selectedVendor.tax_code) : '';
+      const draftTax = normalizeTaxCode(draft.seller_tax_code || draft.ai_tax_code);
+      const draftInvNo = normalizeInvoiceNo(draft.invoice_no);
+
+      // 1. Kiểm tra nhà cung cấp & trạng thái hoạt động
+      if (!selectedVendor) {
+        alerts.push({
+          level: 'danger',
+          short: 'Thiếu NCC',
+          text: `Mã nhà cung cấp "${draft.vendor_id || 'trống'}" chưa tồn tại trong danh mục.`
+        });
+      } else if (String(selectedVendor.status || '').toLowerCase() === 'inactive') {
+        alerts.push({
+          level: 'danger',
+          short: 'NCC ngừng HĐ',
+          text: `Nhà cung cấp "${selectedVendor.vendor_name}" đang ở trạng thái Ngừng hoạt động (inactive).`
+        });
+      }
+
+      // 2. Kiểm tra lệch MST người bán với MST nhà cung cấp đã chọn
+      if (selectedVendor && draftTax) {
+        if (!vendorTax) {
+          alerts.push({
+            level: 'warn',
+            short: 'NCC thiếu MST',
+            text: `Hóa đơn ghi MST "${draftTax}" nhưng hồ sơ nhà cung cấp "${selectedVendor.vendor_name}" chưa lưu MST.`
+          });
+        } else if (draftTax !== vendorTax) {
+          alerts.push({
+            level: 'danger',
+            short: 'Lệch MST',
+            text: `Lệch mã số thuế: Hóa đơn ghi MST "${draftTax}" nhưng nhà cung cấp "${selectedVendor.vendor_name}" có MST "${vendorTax}".`
+          });
+        }
+      }
+
+      // 3. Kiểm tra trùng số hóa đơn với dữ liệu đã có trên Google Sheet
+      if (draftInvNo) {
+        const dupSameVendor = invoices.find(inv => {
+          if (ignoreApId && String(inv.ap_id) === String(ignoreApId)) return false;
+          if (normalizeInvoiceNo(inv.invoice_no) !== draftInvNo) return false;
+          return String(inv.vendor_id) === String(draft.vendor_id);
+        });
+
+        const dupOtherVendor = !dupSameVendor
+          ? invoices.find(inv => {
+              if (ignoreApId && String(inv.ap_id) === String(ignoreApId)) return false;
+              return normalizeInvoiceNo(inv.invoice_no) === draftInvNo;
+            })
+          : null;
+
+        if (dupSameVendor) {
+          alerts.push({
+            level: 'danger',
+            short: 'Trùng HĐ',
+            text: `Trùng hóa đơn: Số "${draft.invoice_no}" đã tồn tại ở mã ${dupSameVendor.ap_id} (ngày ${dupSameVendor.invoice_date}, ${formatVND(dupSameVendor.total_amount)}) của cùng nhà cung cấp.`
+          });
+        } else if (dupOtherVendor) {
+          alerts.push({
+            level: 'warn',
+            short: 'Trùng số HĐ',
+            text: `Trùng số hóa đơn "${draft.invoice_no}" với mã ${dupOtherVendor.ap_id} (${getVendorName(dupOtherVendor.vendor_id)}). Kiểm tra lại ký hiệu hóa đơn.`
+          });
+        }
+
+        // 4. Kiểm tra trùng ngay trong cùng lô Excel / PDF đang import
+        if (batchRows.length && currentBatchIdx >= 0) {
+          const dupInBatch = batchRows.find((r, idx) => {
+            if (idx === currentBatchIdx) return false;
+            return normalizeInvoiceNo(r.invoice_no) === draftInvNo &&
+              String(r.vendor_id || '') === String(draft.vendor_id || '');
+          });
+          if (dupInBatch) {
+            alerts.push({
+              level: 'danger',
+              short: 'Trùng trong lô',
+              text: `Số hóa đơn "${draft.invoice_no}" bị lặp lại nhiều lần trong cùng danh sách đang import.`
+            });
+          }
+        }
+      }
+
+      // 5. Kiểm tra lệch số tiền & VAT
+      const sub = Number(draft.subtotal || 0);
+      const vat = Number(draft.vat_amount || 0);
+      const total = Number(draft.total_amount || 0);
+      if (sub > 0 && total > 0 && Math.abs((sub + vat) - total) > 1) {
+        alerts.push({
+          level: 'warn',
+          short: 'Lệch VAT',
+          text: `Tiền hàng (${formatVND(sub)}) + VAT (${formatVND(vat)}) lệch với Tổng thanh toán (${formatVND(total)}).`
+        });
+      }
+
+      // 6. Kiểm tra ngày hóa đơn / hạn thanh toán bất thường
+      if (draft.invoice_date && draft.due_date && draft.due_date < draft.invoice_date) {
+        alerts.push({
+          level: 'warn',
+          short: 'Sai hạn TT',
+          text: `Hạn thanh toán (${draft.due_date}) đang sớm hơn ngày lập hóa đơn (${draft.invoice_date}).`
+        });
+      }
+
+      return alerts;
+    }
+
+    function renderRiskBannerHtml(alerts, titleOverride) {
+      if (!alerts || !alerts.length) return '';
+      const hasDanger = alerts.some(a => a.level === 'danger');
+      const title = titleOverride || (hasDanger
+        ? '🚨 Phát hiện rủi ro hóa đơn cần kiểm tra kỹ:'
+        : '⚠️ Cảnh báo đối chiếu hóa đơn:');
+      return `
+        <div class="font-bold mb-1">${title}</div>
+        <ul class="list-disc pl-5 space-y-1">
+          ${alerts.map(a => `<li>${a.text}</li>`).join('')}
+        </ul>
+      `;
     }
 
     window.onLanguageChanged = function() {
@@ -575,10 +728,10 @@
         const opt1 = new Option(`${v.vendor_id} - ${v.vendor_name}`, v.vendor_id);
         filterSel.add(opt1);
 
-        if (v.status !== 'inactive') {
-          const opt2 = new Option(`${v.vendor_id} - ${v.vendor_name} (${v.payment_terms || 0} ${t('common.days')})`, v.vendor_id);
-          formSel.add(opt2);
-        }
+        const taxHint = v.tax_code ? ` • MST: ${String(v.tax_code).replace(/^'/, '')}` : '';
+        const statusHint = v.status === 'inactive' ? ' [NGỪNG HĐ]' : '';
+        const opt2 = new Option(`${v.vendor_id} - ${v.vendor_name}${taxHint} (${v.payment_terms || 0} ${t('common.days')})${statusHint}`, v.vendor_id);
+        formSel.add(opt2);
       });
 
       filterSel.value = prevFilter;
@@ -684,6 +837,7 @@
         const bal = Number(inv.balance_due) || 0;
         const diff = getDaysDiff(inv.due_date);
         const isChecked = selectedApIds.has(inv.ap_id);
+        const rowRisks = evaluateInvoiceRisks(inv, { ignoreApId: inv.ap_id });
 
         let dueBadge = `<span class="text-xs text-slate-600">${inv.due_date || '—'}</span>`;
         if (bal > 0 && diff !== null) {
@@ -700,6 +854,10 @@
           }
         }
 
+        const riskBadgeHtml = rowRisks.length
+          ? `<div class="mt-1 flex flex-wrap gap-1">${rowRisks.map(r => `<span title="${r.text}" class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold ${r.level === 'danger' ? 'bg-rose-100 text-rose-700 border border-rose-200' : 'bg-amber-100 text-amber-800 border border-amber-200'}">⚠️ ${r.short}</span>`).join('')}</div>`
+          : '';
+
         return `
           <tr class="hover:bg-slate-50/80 transition ${isChecked ? 'bg-indigo-50/40' : ''}">
             <td class="py-3.5 px-3 text-center">
@@ -708,6 +866,7 @@
             <td class="py-3.5 px-3 whitespace-nowrap">
               <div class="font-mono text-xs font-bold text-indigo-600">${inv.ap_id}</div>
               <div class="text-xs text-slate-500 mt-0.5">#<strong>${inv.invoice_no}</strong> (${inv.invoice_date})</div>
+              ${riskBadgeHtml}
             </td>
             <td class="py-3.5 px-3">
               <div class="font-semibold text-slate-900 line-clamp-1">${getVendorName(inv.vendor_id)}</div>
@@ -852,10 +1011,15 @@
       window.location.href = 'payments.html';
     }
 
+    // ==========================================
+    // CREATE SINGLE INVOICE + REAL-TIME RISK CHECK
+    // ==========================================
     function openCreateModal() {
       document.getElementById('createInvoiceForm').reset();
       document.getElementById('f_invoice_date').value = new Date().toISOString().split('T')[0];
       document.getElementById('f_total_display').textContent = '0 ₫';
+      document.getElementById('f_vendor_meta').classList.add('hidden');
+      document.getElementById('createRiskAlert').classList.add('hidden');
       const modal = document.getElementById('createModal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
@@ -869,6 +1033,53 @@
 
     function onCreateVendorChange() {
       autoCalcDueDate();
+      const v = getVendorById(document.getElementById('f_vendor_id').value);
+      const metaEl = document.getElementById('f_vendor_meta');
+      if (v) {
+        const cleanTax = String(v.tax_code || '').replace(/^'/, '') || 'Chưa cập nhật';
+        const stBadge = v.status === 'inactive'
+          ? '<span class="px-2 py-0.5 rounded bg-rose-100 text-rose-700 font-bold">Ngừng hoạt động</span>'
+          : '<span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-semibold">Đang hoạt động</span>';
+        metaEl.innerHTML = `<span>MST chuẩn: <strong class="font-mono text-slate-800">${cleanTax}</strong></span><span>Kỳ hạn: <strong>${v.payment_terms || 0} ngày</strong></span>${stBadge}`;
+        metaEl.classList.remove('hidden');
+      } else {
+        metaEl.classList.add('hidden');
+      }
+      refreshCreateRiskAlert();
+    }
+
+    function getCreateDraftPayload() {
+      const sub = Number(document.getElementById('f_subtotal').value) || 0;
+      const vat = Number(document.getElementById('f_vat_amount').value) || 0;
+      return {
+        vendor_id: document.getElementById('f_vendor_id').value,
+        invoice_no: document.getElementById('f_invoice_no').value.trim(),
+        po_number: document.getElementById('f_po_number').value.trim(),
+        invoice_date: document.getElementById('f_invoice_date').value,
+        due_date: document.getElementById('f_due_date').value,
+        description: document.getElementById('f_description').value.trim(),
+        subtotal: sub,
+        vat_amount: vat,
+        total_amount: sub + vat
+      };
+    }
+
+    function refreshCreateRiskAlert() {
+      const box = document.getElementById('createRiskAlert');
+      if (!box) return;
+      const draft = getCreateDraftPayload();
+      const alerts = evaluateInvoiceRisks(draft);
+      if (!alerts.length) {
+        box.classList.add('hidden');
+        box.innerHTML = '';
+        return;
+      }
+      const hasDanger = alerts.some(a => a.level === 'danger');
+      box.classList.remove('hidden');
+      box.className = hasDanger
+        ? 'p-3.5 rounded-xl border bg-rose-50 border-rose-300 text-rose-900 text-xs'
+        : 'p-3.5 rounded-xl border bg-amber-50 border-amber-300 text-amber-900 text-xs';
+      box.innerHTML = renderRiskBannerHtml(alerts);
     }
 
     function autoCalcDueDate() {
@@ -876,7 +1087,7 @@
       const invDateStr = document.getElementById('f_invoice_date').value;
       if (!vId || !invDateStr) return;
 
-      const v = vendors.find(item => item.vendor_id === vId);
+      const v = getVendorById(vId);
       const terms = v ? (Number(v.payment_terms) || 0) : 30;
       const d = new Date(invDateStr);
       d.setDate(d.getDate() + terms);
@@ -887,6 +1098,7 @@
       const sub = Number(document.getElementById('f_subtotal').value) || 0;
       document.getElementById('f_vat_amount').value = Math.round(sub * rate);
       autoCalcTotal();
+      refreshCreateRiskAlert();
     }
 
     function autoCalcTotal() {
@@ -902,24 +1114,17 @@
         return;
       }
 
+      const payload = getCreateDraftPayload();
+      const alerts = evaluateInvoiceRisks(payload);
+      if (alerts.some(a => a.level === 'danger')) {
+        const msg = alerts.map(a => '• ' + a.text).join('\n');
+        const ok = confirm(`Phát hiện cảnh báo nghiêm trọng:\n\n${msg}\n\nBạn vẫn chắc chắn muốn lưu hóa đơn này chứ?`);
+        if (!ok) return;
+      }
+
       const btn = document.getElementById('createSubmitBtn');
       btn.disabled = true;
       btn.textContent = t('common.saving');
-
-      const sub = Number(document.getElementById('f_subtotal').value) || 0;
-      const vat = Number(document.getElementById('f_vat_amount').value) || 0;
-
-      const payload = {
-        vendor_id: document.getElementById('f_vendor_id').value,
-        invoice_no: document.getElementById('f_invoice_no').value.trim(),
-        po_number: document.getElementById('f_po_number').value.trim(),
-        invoice_date: document.getElementById('f_invoice_date').value,
-        due_date: document.getElementById('f_due_date').value,
-        description: document.getElementById('f_description').value.trim(),
-        subtotal: sub,
-        vat_amount: vat,
-        total_amount: sub + vat
-      };
 
       try {
         const res = await fetch(AP_API_URL, {
@@ -949,12 +1154,13 @@
     }
 
     // ==========================================
-    // IMPORT EXCEL
+    // IMPORT EXCEL + RISK CHECK
     // ==========================================
     function openImportModal() {
       parsedImportRows = [];
       document.getElementById('excelFileInput').value = '';
       document.getElementById('importPreviewWrap').classList.add('hidden');
+      document.getElementById('importRiskSummary').classList.add('hidden');
       document.getElementById('confirmImportBtn').disabled = true;
       const modal = document.getElementById('importModal');
       modal.classList.remove('hidden');
@@ -971,6 +1177,7 @@
       const sample = [
         {
           vendor_id: 'VEN-2026-0001',
+          seller_tax_code: '0301234567',
           invoice_no: '0000991',
           invoice_date: '2026-12-13',
           due_date: '2027-01-27',
@@ -1001,6 +1208,7 @@
           const vat = Number(String(r.vat_amount || 0).replace(/,/g, '')) || 0;
           return {
             vendor_id: String(r.vendor_id).trim(),
+            seller_tax_code: String(r.seller_tax_code || r.tax_code || '').trim(),
             invoice_no: String(r.invoice_no).trim(),
             invoice_date: String(r.invoice_date || '').trim(),
             due_date: String(r.due_date || '').trim(),
@@ -1012,16 +1220,34 @@
           };
         });
 
+        let riskyRowCount = 0;
         document.getElementById('importPreviewTitle').textContent = t('inv.imp.preview', { n: parsedImportRows.length });
-        document.getElementById('importPreviewBody').innerHTML = parsedImportRows.slice(0, 20).map(r => `
-          <tr>
-            <td class="p-2 font-mono">${r.vendor_id}</td>
-            <td class="p-2">${r.invoice_no}</td>
-            <td class="p-2">${r.invoice_date}</td>
-            <td class="p-2">${r.due_date}</td>
-            <td class="p-2 text-right font-semibold">${formatVND(r.total_amount)}</td>
-          </tr>
-        `).join('');
+        document.getElementById('importPreviewBody').innerHTML = parsedImportRows.map((r, idx) => {
+          const rowAlerts = evaluateInvoiceRisks(r, { batchRows: parsedImportRows, currentBatchIdx: idx });
+          if (rowAlerts.length) riskyRowCount++;
+          const badge = rowAlerts.length
+            ? rowAlerts.map(a => `<span title="${a.text}" class="inline-block mr-1 px-1.5 py-0.5 rounded text-[10px] font-bold ${a.level === 'danger' ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-800'}">⚠️ ${a.short}</span>`).join('')
+            : '<span class="text-emerald-600 font-semibold">✅ Hợp lệ</span>';
+          return `
+            <tr class="${rowAlerts.some(a => a.level === 'danger') ? 'bg-rose-50/50' : ''}">
+              <td class="p-2 font-mono">${r.vendor_id}</td>
+              <td class="p-2">${r.invoice_no}</td>
+              <td class="p-2">${r.invoice_date}</td>
+              <td class="p-2">${r.due_date}</td>
+              <td class="p-2 text-right font-semibold">${formatVND(r.total_amount)}</td>
+              <td class="p-2">${badge}</td>
+            </tr>
+          `;
+        }).join('');
+
+        const sumEl = document.getElementById('importRiskSummary');
+        if (riskyRowCount > 0) {
+          sumEl.classList.remove('hidden');
+          sumEl.className = 'p-3 rounded-xl border bg-amber-50 border-amber-300 text-amber-900 text-xs font-medium';
+          sumEl.innerHTML = `⚠️ Phát hiện <strong>${riskyRowCount}</strong> dòng có cảnh báo (trùng số HĐ, lệch MST hoặc sai mã NCC). Di chuột vào nhãn cảnh báo trên từng dòng để xem chi tiết.`;
+        } else {
+          sumEl.classList.add('hidden');
+        }
 
         document.getElementById('importPreviewWrap').classList.remove('hidden');
         document.getElementById('confirmImportBtn').disabled = parsedImportRows.length === 0;
@@ -1036,6 +1262,15 @@
         return;
       }
 
+      const hasDanger = parsedImportRows.some((r, idx) =>
+        evaluateInvoiceRisks(r, { batchRows: parsedImportRows, currentBatchIdx: idx }).some(a => a.level === 'danger')
+      );
+      if (hasDanger && !confirm('Danh sách Excel đang có dòng bị cảnh báo đỏ (trùng hóa đơn hoặc lệch MST). Bạn vẫn muốn tiếp tục import chứ?')) {
+        return;
+      }
+
+      const cleanRows = parsedImportRows.map(({ seller_tax_code, ...rest }) => rest);
+
       const btn = document.getElementById('confirmImportBtn');
       btn.disabled = true;
       btn.textContent = t('common.saving');
@@ -1048,7 +1283,7 @@
             action: 'importInvoices',
             sheet_id: ACTIVE_SHEET_ID,
             user: ACTIVE_USERNAME,
-            data: parsedImportRows
+            data: cleanRows
           })
         });
         const json = await res.json();
@@ -1068,13 +1303,14 @@
     }
 
     // ==========================================
-    // IMPORT MULTIPLE PDF INVOICES VIA GEMINI AI + QUICK CREATE VENDOR
+    // IMPORT MULTIPLE PDF INVOICES VIA GEMINI AI + RISK ALERTS
     // ==========================================
     function openPdfModal() {
       parsedPdfRows = [];
       document.getElementById('pdfFileInput').value = '';
       document.getElementById('pdfPreviewWrap').classList.add('hidden');
       document.getElementById('pdfParsingStatus').classList.add('hidden');
+      document.getElementById('pdfBatchRiskBanner').classList.add('hidden');
       document.getElementById('confirmPdfImportBtn').disabled = true;
       const modal = document.getElementById('pdfModal');
       modal.classList.remove('hidden');
@@ -1135,8 +1371,8 @@
 
     function findVendorByTaxOrName(taxCode, vendorName) {
       if (taxCode) {
-        const cleanTax = String(taxCode).replace(/\s+/g, '');
-        const byTax = vendors.find(v => String(v.tax_code || '').replace(/\s+/g, '') === cleanTax);
+        const cleanTax = normalizeTaxCode(taxCode);
+        const byTax = vendors.find(v => normalizeTaxCode(v.tax_code) === cleanTax);
         if (byTax) return { vendor: byTax, isNewVendor: false };
       }
       if (vendorName) {
@@ -1223,7 +1459,7 @@
       let matchedVendor = null;
       let detectedTax = taxMatches[0] || '';
       for (const tax of taxMatches) {
-        const found = vendors.find(v => String(v.tax_code || '').replace(/\s+/g, '') === tax);
+        const found = vendors.find(v => normalizeTaxCode(v.tax_code) === tax);
         if (found) { matchedVendor = found; detectedTax = tax; break; }
       }
       const isNewVendor = !matchedVendor;
@@ -1308,10 +1544,13 @@
       } else {
         parsedPdfRows[idx][field] = val;
         if (field === 'vendor_id') {
-          parsedPdfRows[idx].is_new_vendor = false;
+          const chosen = getVendorById(val);
+          const aiTax = normalizeTaxCode(parsedPdfRows[idx].ai_tax_code);
+          const chosenTax = chosen ? normalizeTaxCode(chosen.tax_code) : '';
+          parsedPdfRows[idx].is_new_vendor = Boolean(aiTax && chosenTax && aiTax !== chosenTax);
         }
         if (field === 'vendor_id' || field === 'invoice_date') {
-          const v = vendors.find(item => item.vendor_id === parsedPdfRows[idx].vendor_id);
+          const v = getVendorById(parsedPdfRows[idx].vendor_id);
           parsedPdfRows[idx].due_date = calcDueDateByVendor(v, parsedPdfRows[idx].invoice_date);
         }
       }
@@ -1327,9 +1566,11 @@
       const wrap = document.getElementById('pdfPreviewWrap');
       const tbody = document.getElementById('pdfPreviewBody');
       const btn = document.getElementById('confirmPdfImportBtn');
+      const banner = document.getElementById('pdfBatchRiskBanner');
 
       if (!parsedPdfRows.length) {
         wrap.classList.add('hidden');
+        banner.classList.add('hidden');
         btn.disabled = true;
         return;
       }
@@ -1342,9 +1583,22 @@
         `<option value="${v.vendor_id}" ${v.vendor_id === selectedId ? 'selected' : ''}>${v.vendor_id} - ${v.vendor_name}</option>`
       ).join('');
 
-      tbody.innerHTML = parsedPdfRows.map((r, idx) => `
-        <tr class="hover:bg-slate-50 ${r.is_new_vendor ? 'bg-amber-50/40' : ''}">
-          <td class="p-2 max-w-[165px]">
+      const allBannerAlerts = [];
+
+      tbody.innerHTML = parsedPdfRows.map((r, idx) => {
+        const rowAlerts = evaluateInvoiceRisks(r, { batchRows: parsedPdfRows, currentBatchIdx: idx });
+        rowAlerts.forEach(a => allBannerAlerts.push({ ...a, text: `[${r.file_name}] ${a.text}` }));
+
+        const hasDanger = rowAlerts.some(a => a.level === 'danger');
+        const rowBg = hasDanger ? 'bg-rose-50/60' : (r.is_new_vendor || rowAlerts.length ? 'bg-amber-50/40' : '');
+
+        const rowAlertBadges = rowAlerts.length
+          ? `<div class="mt-1 flex flex-wrap gap-1">${rowAlerts.map(a => `<span title="${a.text}" class="inline-block px-1.5 py-0.5 rounded text-[10px] font-bold ${a.level === 'danger' ? 'bg-rose-100 text-rose-700 border border-rose-200' : 'bg-amber-100 text-amber-800 border border-amber-200'}">⚠️ ${a.short}</span>`).join('')}</div>`
+          : '';
+
+        return `
+        <tr class="hover:bg-slate-50 ${rowBg}">
+          <td class="p-2 max-w-[185px]">
             <div class="flex items-center gap-1.5">
               <span class="px-1.5 py-0.5 text-[10px] font-bold rounded ${r.source === 'AI' ? 'bg-indigo-100 text-indigo-700' : 'bg-amber-100 text-amber-700'}">
                 ${r.source === 'AI' ? '✨ AI' : r.source}
@@ -1352,10 +1606,11 @@
               <span class="truncate text-slate-600 font-medium" title="${r.file_name}">${r.file_name}</span>
             </div>
             ${(r.ai_vendor_name || r.ai_tax_code) ? `<div class="text-[10px] text-slate-500 truncate mt-0.5" title="${r.ai_vendor_name} (${r.ai_tax_code})">${r.ai_vendor_name} • MST: ${r.ai_tax_code || 'N/A'}</div>` : ''}
+            ${rowAlertBadges}
           </td>
           <td class="p-2">
             <div class="flex items-center gap-1.5">
-              <select onchange="updatePdfRowField(${idx}, 'vendor_id', this.value)" class="w-40 px-2 py-1 text-xs border ${r.is_new_vendor ? 'border-amber-400 bg-amber-50/60' : 'border-slate-200 bg-white'} rounded focus:border-indigo-500">
+              <select onchange="updatePdfRowField(${idx}, 'vendor_id', this.value)" class="w-40 px-2 py-1 text-xs border ${hasDanger ? 'border-rose-400 bg-rose-50/60' : (r.is_new_vendor ? 'border-amber-400 bg-amber-50/60' : 'border-slate-200 bg-white')} rounded focus:border-indigo-500">
                 ${vendorOptionsHtml(r.vendor_id)}
               </select>
               <button type="button" onclick="openQuickVendorModal(${idx})" title="Tạo nhanh Nhà cung cấp mới từ hóa đơn này"
@@ -1363,7 +1618,7 @@
                 + Tạo NCC
               </button>
             </div>
-            ${r.is_new_vendor ? `<div class="text-[10px] font-semibold text-amber-700 mt-0.5">⚠️ MST chưa có trong hệ thống</div>` : ''}
+            ${r.is_new_vendor ? `<div class="text-[10px] font-semibold text-amber-700 mt-0.5">⚠️ MST chưa khớp danh mục</div>` : ''}
           </td>
           <td class="p-2">
             <input type="text" value="${r.invoice_no}" onchange="updatePdfRowField(${idx}, 'invoice_no', this.value)" class="w-24 px-2 py-1 text-xs font-mono border border-slate-200 rounded" />
@@ -1388,7 +1643,19 @@
             <button type="button" onclick="removePdfRow(${idx})" class="text-rose-500 hover:text-rose-700 font-bold px-1.5">✕</button>
           </td>
         </tr>
-      `).join('');
+      `;
+      }).join('');
+
+      if (allBannerAlerts.length) {
+        const hasAnyDanger = allBannerAlerts.some(a => a.level === 'danger');
+        banner.classList.remove('hidden');
+        banner.className = hasAnyDanger
+          ? 'p-3.5 rounded-xl border bg-rose-50 border-rose-300 text-rose-900 text-xs'
+          : 'p-3.5 rounded-xl border bg-amber-50 border-amber-300 text-amber-900 text-xs';
+        banner.innerHTML = renderRiskBannerHtml(allBannerAlerts, `🚨 Phát hiện ${allBannerAlerts.length} cảnh báo trong lô hóa đơn PDF:`);
+      } else {
+        banner.classList.add('hidden');
+      }
     }
 
     // Quick Create Vendor Modal Handlers
@@ -1400,9 +1667,27 @@
       document.getElementById('qv_tax_code').value = row.ai_tax_code || '';
       document.getElementById('qv_address').value = row.ai_address || '';
       document.getElementById('qv_payment_terms').value = 30;
+      checkQuickVendorDuplicate();
       const modal = document.getElementById('quickVendorModal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
+    }
+
+    function checkQuickVendorDuplicate() {
+      const warnEl = document.getElementById('qvDupWarning');
+      if (!warnEl) return;
+      const tax = normalizeTaxCode(document.getElementById('qv_tax_code').value);
+      if (!tax) {
+        warnEl.classList.add('hidden');
+        return;
+      }
+      const existing = vendors.find(v => normalizeTaxCode(v.tax_code) === tax);
+      if (existing) {
+        warnEl.classList.remove('hidden');
+        warnEl.innerHTML = `⚠️ MST <strong>${tax}</strong> đã tồn tại trên hệ thống: <strong>${existing.vendor_id} - ${existing.vendor_name}</strong>. Bạn có thể chọn trực tiếp nhà cung cấp này thay vì tạo trùng.`;
+      } else {
+        warnEl.classList.add('hidden');
+      }
     }
 
     function closeQuickVendorModal() {
@@ -1449,7 +1734,7 @@
 
           // Tự động gắn Vendor vừa tạo cho tất cả các dòng PDF có cùng MST
           parsedPdfRows.forEach((r, i) => {
-            if (i === rowIdx || (newVendorPayload.tax_code && r.ai_tax_code === newVendorPayload.tax_code)) {
+            if (i === rowIdx || (newVendorPayload.tax_code && normalizeTaxCode(r.ai_tax_code) === normalizeTaxCode(newVendorPayload.tax_code))) {
               r.vendor_id = createdVendor.vendor_id;
               r.is_new_vendor = false;
               r.due_date = calcDueDateByVendor(createdVendor, r.invoice_date);
@@ -1475,6 +1760,13 @@
       if (!validRows.length) return;
       if (!ACTIVE_SHEET_ID) {
         logoutCompany();
+        return;
+      }
+
+      const hasDanger = validRows.some((r, idx) =>
+        evaluateInvoiceRisks(r, { batchRows: validRows, currentBatchIdx: idx }).some(a => a.level === 'danger')
+      );
+      if (hasDanger && !confirm('Lô hóa đơn PDF đang có cảnh báo đỏ (Lệch MST hoặc Trùng hóa đơn). Bạn vẫn chắc chắn muốn đẩy lên Google Sheet chứ?')) {
         return;
       }
 
