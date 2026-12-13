@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AP-Smart | Quản lý Nhà cung cấp (Vendors)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; background-color: #f8fafc; color: #0f172a; }
+    .card-shadow { box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.05), 0 1px 2px -1px rgba(15, 23, 42, 0.05); }
+    .modal-backdrop { background-color: rgba(15, 23, 42, 0.45); backdrop-filter: blur(2px); }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navigation Bar -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-6">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-lg bg-indigo-600 flex items-center justify-center text-white font-bold text-lg shadow-sm">
+            AP
+          </div>
+          <div>
+            <span class="font-bold text-slate-900 text-lg tracking-tight">AP-Smart</span>
+            <span class="hidden sm:inline-block ml-2 text-xs font-medium px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100">Accounts Payable</span>
+          </div>
+        </div>
+
+        <!-- Navigation Links -->
+        <nav class="hidden md:flex items-center gap-1 text-sm font-medium">
+          <a href="ap-dashboard.html" class="px-3 py-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition">Tổng quan</a>
+          <a href="vendors.html" class="px-3 py-2 rounded-lg bg-indigo-50 text-indigo-700 font-semibold">Nhà cung cấp</a>
+          <a href="ap-invoices.html" class="px-3 py-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition">Hóa đơn đầu vào</a>
+          <a href="payments.html" class="px-3 py-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition">Thanh toán & UNC</a>
+        </nav>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <button onclick="openConfigModal()" title="Cấu hình API URL" class="p-2 text-slate-500 hover:text-indigo-600 hover:bg-slate-100 rounded-lg transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        </button>
+        <div id="connectionBadge" class="hidden sm:flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
+          <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+          <span>Chế độ Demo</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+    <!-- Page Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+      <div>
+        <h1 class="text-2xl font-bold text-slate-900">Danh mục Nhà cung cấp</h1>
+        <p class="text-sm text-slate-500 mt-1">Quản lý thông tin đối tác, điều khoản công nợ và tài khoản ngân hàng thụ hưởng chuẩn VietQR.</p>
+      </div>
+      <div class="flex items-center gap-3">
+        <button onclick="fetchVendors()" class="inline-flex items-center gap-2 px-3.5 py-2.5 bg-white border border-slate-300 text-slate-700 text-sm font-medium rounded-lg hover:bg-slate-50 transition shadow-xs">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          Làm mới
+        </button>
+        <button onclick="openVendorModal()" class="inline-flex items-center gap-2 px-4 py-2.5 bg-indigo-600 text-white text-sm font-semibold rounded-lg hover:bg-indigo-700 transition shadow-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+          Thêm Nhà cung cấp
+        </button>
+      </div>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+      <div class="bg-white p-5 rounded-xl border border-slate-200 card-shadow">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Tổng Nhà cung cấp</p>
+        <p id="kpiTotal" class="text-2xl font-bold text-slate-900 mt-1.5">0</p>
+        <p class="text-xs text-slate-500 mt-1">Đối tác trong hệ thống</p>
+      </div>
+      <div class="bg-white p-5 rounded-xl border border-slate-200 card-shadow">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Đang hoạt động</p>
+        <p id="kpiActive" class="text-2xl font-bold text-emerald-600 mt-1.5">0</p>
+        <p class="text-xs text-slate-500 mt-1">Trạng thái Active</p>
+      </div>
+      <div class="bg-white p-5 rounded-xl border border-slate-200 card-shadow">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Đã cấu hình VietQR</p>
+        <p id="kpiBankReady" class="text-2xl font-bold text-indigo-600 mt-1.5">0</p>
+        <p class="text-xs text-slate-500 mt-1">Đủ số TK & mã BIN ngân hàng</p>
+      </div>
+      <div class="bg-white p-5 rounded-xl border border-slate-200 card-shadow">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Kỳ hạn nợ TB</p>
+        <p id="kpiAvgTerms" class="text-2xl font-bold text-slate-900 mt-1.5">0 ngày</p>
+        <p class="text-xs text-slate-500 mt-1">Payment Terms trung bình</p>
+      </div>
+    </div>
+
+    <!-- Filter & Search Bar -->
+    <div class="bg-white p-4 rounded-xl border border-slate-200 card-shadow mb-6">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+        <div class="md:col-span-5 relative">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          <input type="text" id="searchInput" oninput="applyFilters()" placeholder="Tìm theo mã NCC, tên công ty, MST, số tài khoản..." class="w-full pl-10 pr-4 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 transition" />
+        </div>
+        <div class="md:col-span-3">
+          <select id="categoryFilter" onchange="applyFilters()" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:bg-white focus:border-indigo-500">
+            <option value="">Tất cả nhóm NCC</option>
+            <option value="raw_material">Nguyên vật liệu (Raw Material)</option>
+            <option value="logistics">Vận tải & Kho bãi (Logistics)</option>
+            <option value="service">Dịch vụ & Tư vấn (Service)</option>
+            <option value="overhead">Chi phí vận hành (Overhead)</option>
+          </select>
+        </div>
+        <div class="md:col-span-2">
+          <select id="statusFilter" onchange="applyFilters()" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:bg-white focus:border-indigo-500">
+            <option value="">Tất cả trạng thái</option>
+            <option value="active">Đang hoạt động</option>
+            <option value="inactive">Ngừng giao dịch</option>
+          </select>
+        </div>
+        <div class="md:col-span-2 flex justify-end">
+          <button onclick="resetFilters()" class="w-full px-3 py-2 text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition">
+            Xóa bộ lọc
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Vendors Table -->
+    <div class="bg-white rounded-xl border border-slate-200 card-shadow overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold uppercase tracking-wider text-slate-500">
+              <th class="py-3.5 px-4">Mã NCC</th>
+              <th class="py-3.5 px-4">Nhà cung cấp & MST</th>
+              <th class="py-3.5 px-4">Phân loại</th>
+              <th class="py-3.5 px-4">Tài khoản thụ hưởng</th>
+              <th class="py-3.5 px-4 text-center">Hạn nợ</th>
+              <th class="py-3.5 px-4">Liên hệ</th>
+              <th class="py-3.5 px-4 text-center">Trạng thái</th>
+              <th class="py-3.5 px-4 text-right">Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="vendorTableBody" class="divide-y divide-slate-100 text-sm">
+            <!-- Rendered by JS -->
+          </tbody>
+        </table>
+      </div>
+      <div id="emptyState" class="hidden py-14 text-center">
+        <p class="text-slate-500 font-medium">Không tìm thấy nhà cung cấp nào phù hợp</p>
+        <p class="text-xs text-slate-400 mt-1">Thử thay đổi từ khóa tìm kiếm hoặc thêm nhà cung cấp mới.</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- Modal: Add / Edit Vendor -->
+  <div id="vendorModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden animate-fadeIn">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50/70">
+        <h3 id="modalTitle" class="text-lg font-bold text-slate-900">Thêm Nhà cung cấp mới</h3>
+        <button onclick="closeVendorModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="vendorForm" onsubmit="handleFormSubmit(event)" class="p-6 max-h-[82vh] overflow-y-auto space-y-5">
+        <input type="hidden" id="vendor_id" />
+
+        <!-- Section 1: General Info -->
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-indigo-600 mb-3">1. Thông tin chung</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Tên Nhà cung cấp <span class="text-rose-500">*</span></label>
+              <input type="text" id="vendor_name" required placeholder="VD: Công ty TNHH Bao Bì Sài Gòn" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Mã số thuế (Tax Code)</label>
+              <input type="text" id="tax_code" placeholder="VD: 0312345678" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Nhóm Nhà cung cấp</label>
+              <select id="category" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500 bg-white">
+                <option value="raw_material">Nguyên vật liệu (raw_material)</option>
+                <option value="logistics">Vận tải & Kho bãi (logistics)</option>
+                <option value="service">Dịch vụ & Tư vấn (service)</option>
+                <option value="overhead">Chi phí vận hành (overhead)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Số ngày nợ chuẩn (Payment Terms)</label>
+              <input type="number" id="payment_terms" value="30" min="0" max="365" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Trạng thái</label>
+              <select id="status" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500 bg-white">
+                <option value="active">Đang hoạt động (active)</option>
+                <option value="inactive">Ngừng giao dịch (inactive)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 2: Bank Info -->
+        <div class="pt-2 border-t border-slate-100">
+          <div class="flex items-center justify-between mb-3">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-indigo-600">2. Tài khoản ngân hàng thụ hưởng (Chuẩn VietQR)</h4>
+            <span class="text-[11px] text-slate-400">Tự động điền mã BIN khi chọn ngân hàng</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Ngân hàng thụ hưởng</label>
+              <select id="bankSelector" onchange="onBankSelect()" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500 bg-white">
+                <option value="">-- Chọn ngân hàng --</option>
+                <option value="VCB|970436">Vietcombank (VCB) - 970436</option>
+                <option value="TCB|970407">Techcombank (TCB) - 970407</option>
+                <option value="ACB|970416">ACB - 970416</option>
+                <option value="BIDV|970418">BIDV - 970418</option>
+                <option value="CTG|970415">VietinBank (CTG) - 970415</option>
+                <option value="MB|970422">MB Bank - 970422</option>
+                <option value="VPB|970432">VPBank - 970432</option>
+                <option value="TPB|970423">TPBank - 970423</option>
+                <option value="STB|970403">Sacombank (STB) - 970403</option>
+                <option value="HDB|970437">HDBank - 970437</option>
+                <option value="VIB|970441">VIB - 970441</option>
+                <option value="SHB|970443">SHB - 970443</option>
+                <option value="OCB|970448">OCB - 970448</option>
+                <option value="MSB|970426">MSB - 970426</option>
+                <option value="EXB|970431">Eximbank - 970431</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Mã BIN Napas</label>
+              <input type="text" id="bank_bin" placeholder="970436" class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Số tài khoản nhận tiền</label>
+              <input type="text" id="bank_account" placeholder="VD: 0071001234567" class="w-full px-3.5 py-2 text-sm font-mono border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Tên viết tắt NH</label>
+              <input type="text" id="bank_name" placeholder="VCB" class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 3: Contact Info -->
+        <div class="pt-2 border-t border-slate-100">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-indigo-600 mb-3">3. Đầu mối liên hệ đối chiếu công nợ</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Người liên hệ</label>
+              <input type="text" id="contact_person" placeholder="VD: Chị Lan - Kế toán" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Số điện thoại</label>
+              <input type="text" id="phone" placeholder="0909123456" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Email nhận UNC</label>
+              <input type="email" id="email" placeholder="ketoan@ncc.vn" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500" />
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-4 border-t border-slate-200 flex items-center justify-end gap-3">
+          <button type="button" onclick="closeVendorModal()" class="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50">Hủy</button>
+          <button type="submit" id="saveBtn" class="px-5 py-2 text-sm font-semibold text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 shadow-sm flex items-center gap-2">
+            <span>Lưu Nhà cung cấp</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Quick VietQR Preview -->
+  <div id="qrModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 text-center">
+      <h3 class="text-base font-bold text-slate-900">Mã VietQR Thụ Hưởng</h3>
+      <p id="qrVendorName" class="text-xs text-slate-500 mt-1"></p>
+      <div class="my-4 p-3 bg-slate-50 rounded-xl border border-slate-200 flex justify-center">
+        <img id="qrImage" src="" alt="VietQR" class="w-56 h-56 object-contain rounded-lg" />
+      </div>
+      <div class="text-xs text-slate-600 space-y-1 mb-5 bg-indigo-50/60 p-3 rounded-lg">
+        <p><span class="text-slate-400">Ngân hàng:</span> <strong id="qrBankInfo"></strong></p>
+        <p><span class="text-slate-400">Số TK:</span> <strong id="qrAccountInfo" class="font-mono text-indigo-700"></strong></p>
+      </div>
+      <button onclick="closeQrModal()" class="w-full py-2 text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg">Đóng</button>
+    </div>
+  </div>
+
+  <!-- Modal: API Config -->
+  <div id="configModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200">
+      <h3 class="text-lg font-bold text-slate-900">Cấu hình Google Apps Script URL</h3>
+      <p class="text-xs text-slate-500 mt-1">Dán Web App URL sau khi deploy file Apps Script của sheet AP-Smart.</p>
+      <div class="mt-4">
+        <label class="block text-xs font-semibold text-slate-700 mb-1">Web App URL</label>
+        <input type="url" id="apiUrlInput" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500" />
+      </div>
+      <div class="mt-5 flex justify-end gap-2">
+        <button onclick="closeConfigModal()" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-lg">Đóng</button>
+        <button onclick="saveApiConfig()" class="px-4 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg">Lưu cấu hình</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-xl bg-slate-900 text-white text-sm font-medium shadow-lg">
+    <span id="toastMsg"></span>
+  </div>
+
+  <script>
+    // ==========================================
+    // CẤU HÌNH API & DỮ LIỆU MẪU (DEMO FALLBACK)
+    // ==========================================
+    let AP_API_URL = localStorage.getItem('AP_SMART_API_URL') || '';
+
+    const DEMO_VENDORS = [
+      {
+        vendor_id: 'VEN-2026-0001',
+        vendor_name: 'Công ty TNHH Hóa Chất & Nông Dược Miền Nam',
+        tax_code: '0309876543',
+        category: 'raw_material',
+        payment_terms: 45,
+        bank_account: '0071000889922',
+        bank_bin: '970436',
+        bank_name: 'VCB',
+        contact_person: 'Nguyễn Thị Mai',
+        phone: '0903888999',
+        email: 'ketoan@hoachatmn.vn',
+        status: 'active'
+      },
+      {
+        vendor_id: 'VEN-2026-0002',
+        vendor_name: 'Công ty CP Vận Tải Biển & Logistics Á Châu',
+        tax_code: '0311223344',
+        category: 'logistics',
+        payment_terms: 30,
+        bank_account: '19034567890012',
+        bank_bin: '970407',
+        bank_name: 'TCB',
+        contact_person: 'Trần Văn Hùng',
+        phone: '0918222333',
+        email: 'billing@achaulogistics.com',
+        status: 'active'
+      },
+      {
+        vendor_id: 'VEN-2026-0003',
+        vendor_name: 'Công ty TNHH Bao Bì Nhựa Tân Tiến',
+        tax_code: '0305566778',
+        category: 'raw_material',
+        payment_terms: 30,
+        bank_account: '88992211',
+        bank_bin: '970416',
+        bank_name: 'ACB',
+        contact_person: 'Lê Thu Hà',
+        phone: '0989444555',
+        email: 'congno@baobitantien.vn',
+        status: 'active'
+      }
+    ];
+
+    let allVendors = [];
+
+    const CATEGORY_LABELS = {
+      raw_material: { label: 'Nguyên vật liệu', cls: 'bg-blue-50 text-blue-700 border-blue-100' },
+      logistics: { label: 'Vận tải & Kho bãi', cls: 'bg-purple-50 text-purple-700 border-purple-100' },
+      service: { label: 'Dịch vụ', cls: 'bg-amber-50 text-amber-700 border-amber-100' },
+      overhead: { label: 'Chi phí vận hành', cls: 'bg-slate-100 text-slate-700 border-slate-200' }
+    };
+
+    // ==========================================
+    // KHỞI TẠO & GỌI API
+    // ==========================================
+    document.addEventListener('DOMContentLoaded', () => {
+      updateConnectionBadge();
+      fetchVendors();
+    });
+
+    function updateConnectionBadge() {
+      const badge = document.getElementById('connectionBadge');
+      if (AP_API_URL) {
+        badge.className = 'hidden sm:flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
+        badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>Đã kết nối Sheet</span>';
+      } else {
+        badge.className = 'hidden sm:flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200';
+        badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500"></span><span>Chế độ Demo (Chưa gắn URL)</span>';
+      }
+    }
+
+    async function fetchVendors() {
+      if (!AP_API_URL) {
+        allVendors = [...DEMO_VENDORS];
+        renderAll();
+        return;
+      }
+
+      try {
+        showToast('Đang tải dữ liệu từ Google Sheets...');
+        const res = await fetch(`${AP_API_URL}?action=getVendors`);
+        const json = await res.json();
+        if (json.status === 'success') {
+          allVendors = json.data.map(v => ({
+            ...v,
+            bank_account: String(v.bank_account || '').replace(/^'/, ''),
+            tax_code: String(v.tax_code || '').replace(/^'/, '')
+          }));
+          renderAll();
+          showToast('Đã cập nhật danh sách nhà cung cấp!');
+        } else {
+          throw new Error(json.message);
+        }
+      } catch (err) {
+        console.error(err);
+        showToast('Lỗi tải dữ liệu: ' + err.message);
+      }
+    }
+
+    function renderAll() {
+      updateKPIs();
+      applyFilters();
+    }
+
+    function updateKPIs() {
+      document.getElementById('kpiTotal').textContent = allVendors.length;
+      const activeCount = allVendors.filter(v => v.status === 'active').length;
+      document.getElementById('kpiActive').textContent = activeCount;
+      const qrReady = allVendors.filter(v => v.bank_account && v.bank_bin).length;
+      document.getElementById('kpiBankReady').textContent = qrReady;
+
+      const avgTerms = allVendors.length
+        ? Math.round(allVendors.reduce((sum, v) => sum + (Number(v.payment_terms) || 0), 0) / allVendors.length)
+        : 0;
+      document.getElementById('kpiAvgTerms').textContent = `${avgTerms} ngày`;
+    }
+
+    function applyFilters() {
+      const q = document.getElementById('searchInput').value.toLowerCase().trim();
+      const cat = document.getElementById('categoryFilter').value;
+      const st = document.getElementById('statusFilter').value;
+
+      const filtered = allVendors.filter(v => {
+        const matchQuery = !q ||
+          String(v.vendor_id).toLowerCase().includes(q) ||
+          String(v.vendor_name).toLowerCase().includes(q) ||
+          String(v.tax_code).toLowerCase().includes(q) ||
+          String(v.bank_account).toLowerCase().includes(q);
+        const matchCat = !cat || v.category === cat;
+        const matchSt = !st || v.status === st;
+        return matchQuery && matchCat && matchSt;
+      });
+
+      renderTable(filtered);
+    }
+
+    function resetFilters() {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('categoryFilter').value = '';
+      document.getElementById('statusFilter').value = '';
+      applyFilters();
+    }
+
+    function renderTable(list) {
+      const tbody = document.getElementById('vendorTableBody');
+      const empty = document.getElementById('emptyState');
+
+      if (!list.length) {
+        tbody.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      tbody.innerHTML = list.map(v => {
+        const catObj = CATEGORY_LABELS[v.category] || { label: v.category || 'Khác', cls: 'bg-slate-100 text-slate-700 border-slate-200' };
+        const isActive = v.status === 'active';
+        const hasQR = v.bank_account && v.bank_bin;
+
+        return `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="py-3.5 px-4 font-mono text-xs font-semibold text-indigo-600 whitespace-nowrap">${v.vendor_id}</td>
+            <td class="py-3.5 px-4">
+              <div class="font-semibold text-slate-900">${v.vendor_name}</div>
+              <div class="text-xs text-slate-400 mt-0.5">MST: ${v.tax_code || '—'}</div>
+            </td>
+            <td class="py-3.5 px-4 whitespace-nowrap">
+              <span class="text-xs font-medium px-2.5 py-1 rounded-full border ${catObj.cls}">${catObj.label}</span>
+            </td>
+            <td class="py-3.5 px-4">
+              ${v.bank_account ? `
+                <div class="flex items-center gap-2">
+                  <div>
+                    <div class="font-mono text-xs font-semibold text-slate-800">${v.bank_account}</div>
+                    <div class="text-xs text-slate-500">${v.bank_name || ''} ${v.bank_bin ? `(${v.bank_bin})` : ''}</div>
+                  </div>
+                  ${hasQR ? `
+                    <button onclick="openQrModal('${v.vendor_id}')" title="Xem mã VietQR" class="p-1.5 text-indigo-600 hover:bg-indigo-50 rounded-lg transition">
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/></svg>
+                    </button>
+                  ` : ''}
+                </div>
+              ` : '<span class="text-xs text-slate-400 italic">Chưa cập nhật TK</span>'}
+            </td>
+            <td class="py-3.5 px-4 text-center whitespace-nowrap">
+              <span class="text-xs font-semibold text-slate-700 bg-slate-100 px-2.5 py-1 rounded-md">${v.payment_terms || 0} ngày</span>
+            </td>
+            <td class="py-3.5 px-4">
+              <div class="text-xs font-medium text-slate-800">${v.contact_person || '—'}</div>
+              <div class="text-xs text-slate-400">${v.phone || ''} ${v.email ? `• ${v.email}` : ''}</div>
+            </td>
+            <td class="py-3.5 px-4 text-center whitespace-nowrap">
+              <span class="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full ${isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}">
+                <span class="w-1.5 h-1.5 rounded-full ${isActive ? 'bg-emerald-500' : 'bg-slate-400'}"></span>
+                ${isActive ? 'Active' : 'Inactive'}
+              </span>
+            </td>
+            <td class="py-3.5 px-4 text-right whitespace-nowrap">
+              <button onclick="openVendorModal('${v.vendor_id}')" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 px-2.5 py-1.5 rounded-lg hover:bg-indigo-50 transition">
+                Chỉnh sửa
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // ==========================================
+    // XỬ LÝ MODAL THÊM / SỬA VENDOR
+    // ==========================================
+    function openVendorModal(vendorId = null) {
+      const form = document.getElementById('vendorForm');
+      form.reset();
+      document.getElementById('vendor_id').value = '';
+      document.getElementById('bankSelector').value = '';
+
+      if (vendorId) {
+        const v = allVendors.find(item => item.vendor_id === vendorId);
+        if (v) {
+          document.getElementById('modalTitle').textContent = `Cập nhật NCC (${v.vendor_id})`;
+          document.getElementById('vendor_id').value = v.vendor_id;
+          document.getElementById('vendor_name').value = v.vendor_name || '';
+          document.getElementById('tax_code').value = v.tax_code || '';
+          document.getElementById('category').value = v.category || 'raw_material';
+          document.getElementById('payment_terms').value = v.payment_terms ?? 30;
+          document.getElementById('status').value = v.status || 'active';
+          document.getElementById('bank_account').value = v.bank_account || '';
+          document.getElementById('bank_bin').value = v.bank_bin || '';
+          document.getElementById('bank_name').value = v.bank_name || '';
+          document.getElementById('contact_person').value = v.contact_person || '';
+          document.getElementById('phone').value = v.phone || '';
+          document.getElementById('email').value = v.email || '';
+
+          if (v.bank_name && v.bank_bin) {
+            document.getElementById('bankSelector').value = `${v.bank_name}|${v.bank_bin}`;
+          }
+        }
+      } else {
+        document.getElementById('modalTitle').textContent = 'Thêm Nhà cung cấp mới';
+      }
+
+      const modal = document.getElementById('vendorModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeVendorModal() {
+      const modal = document.getElementById('vendorModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function onBankSelect() {
+      const val = document.getElementById('bankSelector').value;
+      if (!val) return;
+      const [name, bin] = val.split('|');
+      document.getElementById('bank_name').value = name;
+      document.getElementById('bank_bin').value = bin;
+    }
+
+    async function handleFormSubmit(e) {
+      e.preventDefault();
+      const saveBtn = document.getElementById('saveBtn');
+      saveBtn.disabled = true;
+      saveBtn.textContent = 'Đang lưu...';
+
+      const payloadData = {
+        vendor_id: document.getElementById('vendor_id').value.trim(),
+        vendor_name: document.getElementById('vendor_name').value.trim(),
+        tax_code: document.getElementById('tax_code').value.trim(),
+        category: document.getElementById('category').value,
+        payment_terms: Number(document.getElementById('payment_terms').value) || 0,
+        status: document.getElementById('status').value,
+        bank_account: document.getElementById('bank_account').value.trim(),
+        bank_bin: document.getElementById('bank_bin').value.trim(),
+        bank_name: document.getElementById('bank_name').value.trim(),
+        contact_person: document.getElementById('contact_person').value.trim(),
+        phone: document.getElementById('phone').value.trim(),
+        email: document.getElementById('email').value.trim()
+      };
+
+      try {
+        if (!AP_API_URL) {
+          // Chế độ Demo cục bộ
+          if (payloadData.vendor_id) {
+            const idx = allVendors.findIndex(v => v.vendor_id === payloadData.vendor_id);
+            if (idx > -1) allVendors[idx] = payloadData;
+          } else {
+            payloadData.vendor_id = `VEN-2026-${String(allVendors.length + 1).padStart(4, '0')}`;
+            allVendors.unshift(payloadData);
+          }
+          renderAll();
+          closeVendorModal();
+          showToast('Đã lưu thành công (Chế độ Demo)');
+        } else {
+          const currentUser = localStorage.getItem('ar_smart_user') || 'admin';
+          const res = await fetch(AP_API_URL, {
+            method: 'POST',
+            body: JSON.stringify({
+              action: 'saveVendor',
+              user: currentUser,
+              data: payloadData
+            })
+          });
+          const json = await res.json();
+          if (json.status === 'success') {
+            closeVendorModal();
+            await fetchVendors();
+            showToast('Đã lưu Nhà cung cấp vào Google Sheets!');
+          } else {
+            throw new Error(json.message);
+          }
+        }
+      } catch (err) {
+        alert('Lỗi khi lưu: ' + err.message);
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = 'Lưu Nhà cung cấp';
+      }
+    }
+
+    // ==========================================
+    // VIETQR & CẤU HÌNH
+    // ==========================================
+    function openQrModal(vendorId) {
+      const v = allVendors.find(item => item.vendor_id === vendorId);
+      if (!v) return;
+      document.getElementById('qrVendorName').textContent = v.vendor_name;
+      document.getElementById('qrBankInfo').textContent = `${v.bank_name} (BIN: ${v.bank_bin})`;
+      document.getElementById('qrAccountInfo').textContent = v.bank_account;
+
+      // Sử dụng API ảnh VietQR công khai chuẩn Napas
+      const qrUrl = `https://img.vietqr.io/image/${v.bank_bin}-${v.bank_account}-compact2.png?accountName=${encodeURIComponent(v.vendor_name)}`;
+      document.getElementById('qrImage').src = qrUrl;
+
+      const modal = document.getElementById('qrModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeQrModal() {
+      const modal = document.getElementById('qrModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function openConfigModal() {
+      document.getElementById('apiUrlInput').value = AP_API_URL;
+      const modal = document.getElementById('configModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfigModal() {
+      const modal = document.getElementById('configModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveApiConfig() {
+      AP_API_URL = document.getElementById('apiUrlInput').value.trim();
+      localStorage.setItem('AP_SMART_API_URL', AP_API_URL);
+      updateConnectionBadge();
+      closeConfigModal();
+      fetchVendors();
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 3200);
+    }
+  </script>
+</body>
+</html>
