@@ -60,6 +60,79 @@
     }
   };
 
+  const TRIAL_TEXT = {
+    vi: {
+      normal: (d, n) => `⏳ Bạn đang dùng thử đến hết ngày <strong>${d}</strong> — còn <strong>${n} ngày</strong> dùng thử.`,
+      warn: (d, n) => `⚠️ Sắp hết hạn dùng thử! Gói của bạn dùng thử đến ngày <strong>${d}</strong> — chỉ còn <strong>${n} ngày</strong>.`,
+      lastDay: (d) => `🚨 Hôm nay (<strong>${d}</strong>) là ngày dùng thử cuối cùng (còn <strong>0 ngày</strong>). Vui lòng liên hệ gia hạn để không gián đoạn dữ liệu.`,
+      expired: (d, n) => `⛔ Thời gian dùng thử đã kết thúc vào ngày <strong>${d}</strong> (quá hạn <strong>${n} ngày</strong>). Vui lòng liên hệ để nâng cấp/gia hạn.`,
+      limitNote: (m) => ` (≤ ${m}tr)`,
+      waitApproval: 'Chờ sếp duyệt',
+      noPayAlert: '🔒 Tài khoản <strong>Kế toán viên</strong> chỉ được lập bảng kê & xuất Excel UNC. Cần Giám đốc hoặc Kế toán trưởng xác nhận chi.',
+      titleInfo: (u, rText, rCode) => `Tài khoản: ${u} | Vai trò: ${rText} (${rCode})`
+    },
+    en: {
+      normal: (d, n) => `⏳ Trial valid until <strong>${d}</strong> — <strong>${n} days</strong> remaining.`,
+      warn: (d, n) => `⚠️ Trial expiring soon! Valid until <strong>${d}</strong> — only <strong>${n} days</strong> left.`,
+      lastDay: (d) => `🚨 Today (<strong>${d}</strong>) is your last trial day (<strong>0 days</strong> left). Please contact us to renew.`,
+      expired: (d, n) => `⛔ Your trial ended on <strong>${d}</strong> (<strong>${n} days</strong> overdue). Please contact us to upgrade or renew.`,
+      limitNote: (m) => ` (≤ ${m}M)`,
+      waitApproval: 'Pending approval',
+      noPayAlert: '🔒 <strong>Accountant</strong> accounts can only prepare payment runs & export bank Excel. Director or Chief Accountant approval is required to confirm payment.',
+      titleInfo: (u, rText, rCode) => `Account: ${u} | Role: ${rText} (${rCode})`
+    },
+    fr: {
+      normal: (d, n) => `⏳ Essai valable jusqu'au <strong>${d}</strong> — <strong>${n} jours</strong> restants.`,
+      warn: (d, n) => `⚠️ L'essai expire bientôt ! Valable jusqu'au <strong>${d}</strong> — plus que <strong>${n} jours</strong>.`,
+      lastDay: (d) => `🚨 Aujourd'hui (<strong>${d}</strong>) est le dernier jour d'essai (<strong>0 jour</strong> restant). Contactez-nous pour renouveler.`,
+      expired: (d, n) => `⛔ Votre essai a pris fin le <strong>${d}</strong> (<strong>${n} jours</strong> de retard). Contactez-nous pour prolonger.`,
+      limitNote: (m) => ` (≤ ${m}M)`,
+      waitApproval: 'En attente',
+      noPayAlert: '🔒 Le rôle <strong>Comptable</strong> permet uniquement de préparer les paiements et exporter Excel. Validation du Directeur ou Chef comptable requise.',
+      titleInfo: (u, rText, rCode) => `Compte : ${u} | Rôle : ${rText} (${rCode})`
+    },
+    ja: {
+      normal: (d, n) => `⏳ 試用期限は <strong>${d}</strong> までです — 残り <strong>${n} 日</strong>。`,
+      warn: (d, n) => `⚠️ 試用期限が近づいています！期限 <strong>${d}</strong> — 残り <strong>${n} 日</strong>。`,
+      lastDay: (d) => `🚨 本日（<strong>${d}</strong>）が試用最終日です（残り <strong>0 日</strong>）。継続利用はお問い合わせください。`,
+      expired: (d, n) => `⛔ 試用期間は <strong>${d}</strong> に終了しました（<strong>${n} 日</strong>経過）。更新・アップグレードはお問い合わせください。`,
+      limitNote: (m) => ` (≤ ${m}M)`,
+      waitApproval: '承認待ち',
+      noPayAlert: '🔒 <strong>経理担当</strong>は支払バッチ作成と振込Excel出力のみ可能です。支払確定には取締役または経理部長の承認が必要です。',
+      titleInfo: (u, rText, rCode) => `アカウント: ${u} | 権限: ${rText} (${rCode})`
+    },
+    ko: {
+      normal: (d, n) => `⏳ 체험판 만료일: <strong>${d}</strong> — <strong>${n}일</strong> 남음.`,
+      warn: (d, n) => `⚠️ 체험판 만료 임박! 만료일 <strong>${d}</strong> — <strong>${n}일</strong> 남음.`,
+      lastDay: (d) => `🚨 오늘(<strong>${d}</strong>)이 체험 마지막 날입니다(<strong>0일</strong> 남음). 연장하려면 문의해 주세요.`,
+      expired: (d, n) => `⛔ 체험 기간이 <strong>${d}</strong>에 종료되었습니다(<strong>${n}일</strong> 경과). 업그레이드/연장을 문의해 주세요.`,
+      limitNote: (m) => ` (≤ ${m}M)`,
+      waitApproval: '결재 대기',
+      noPayAlert: '🔒 <strong>회계담당자</strong>는 지급 내역 작성 및 이체 Excel 내보내기만 가능합니다. 지급 확정은 대표이사 또는 회계팀장 승인이 필요합니다.',
+      titleInfo: (u, rText, rCode) => `계정: ${u} | 역할: ${rText} (${rCode})`
+    },
+    zh: {
+      normal: (d, n) => `⏳ 试用有效期至 <strong>${d}</strong> — 剩余 <strong>${n} 天</strong>。`,
+      warn: (d, n) => `⚠️ 试用期即将结束！有效期至 <strong>${d}</strong> — 仅剩 <strong>${n} 天</strong>。`,
+      lastDay: (d) => `🚨 今天（<strong>${d}</strong>）是试用的最后一天（剩余 <strong>0 天</strong>）。请联系续费以免影响使用。`,
+      expired: (d, n) => `⛔ 试用期已于 <strong>${d}</strong> 结束（已超期 <strong>${n} 天</strong>）。请联系升级或续费。`,
+      limitNote: (m) => ` (≤ ${m}M)`,
+      waitApproval: '待审批',
+      noPayAlert: '🔒 <strong>会计专员</strong>仅可编制付款批次与导出银行 Excel，确认付款需经总经理或财务主管审批。',
+      titleInfo: (u, rText, rCode) => `账号：${u} | 角色：${rText} (${rCode})`
+    }
+  };
+
+  function getActiveLang() {
+    const lang = window.getCurrentLang ? window.getCurrentLang() : (localStorage.getItem('AP_SMART_LANG') || 'vi');
+    return TRIAL_TEXT[lang] ? lang : 'vi';
+  }
+
+  function getI18nBundle() {
+    const lang = getActiveLang();
+    return TRIAL_TEXT[lang] || TRIAL_TEXT.vi;
+  }
+
   function normalizeRole(rawRole) {
     const r = (rawRole || '').trim().toLowerCase();
     if (r === 'chief_acc') return 'chief_account';
@@ -67,7 +140,7 @@
   }
 
   function getRoleText(roleKey) {
-    const lang = window.getCurrentLang ? window.getCurrentLang() : 'vi';
+    const lang = getActiveLang();
     const meta = ROLE_LABELS[roleKey] || ROLE_LABELS.director;
     return meta[lang] || meta.vi;
   }
@@ -159,6 +232,8 @@
     const trial = getTrialStatus();
     if (!trial) return;
 
+    const tpl = getI18nBundle();
+
     let banner = document.getElementById('apTrialCountdownBanner');
     if (!banner) {
       banner = document.createElement('div');
@@ -175,16 +250,16 @@
     let message = '';
 
     if (trial.daysLeft > 7) {
-      message = `⏳ Bạn đang dùng thử đến hết ngày <strong>${trial.formattedDate}</strong> — còn <strong>${trial.daysLeft} ngày</strong> dùng thử.`;
+      message = tpl.normal(trial.formattedDate, trial.daysLeft);
     } else if (trial.daysLeft > 0) {
       styleClass = 'bg-amber-50 border-amber-300 text-amber-900';
-      message = `⚠️ Sắp hết hạn dùng thử! Gói của bạn dùng thử đến ngày <strong>${trial.formattedDate}</strong> — chỉ còn <strong>${trial.daysLeft} ngày</strong>.`;
+      message = tpl.warn(trial.formattedDate, trial.daysLeft);
     } else if (trial.daysLeft === 0) {
       styleClass = 'bg-rose-50 border-rose-300 text-rose-900';
-      message = `🚨 Hôm nay (<strong>${trial.formattedDate}</strong>) là ngày dùng thử cuối cùng (còn <strong>0 ngày</strong>). Vui lòng liên hệ gia hạn để không gián đoạn dữ liệu.`;
+      message = tpl.lastDay(trial.formattedDate);
     } else {
       styleClass = 'bg-rose-100 border-rose-300 text-rose-950';
-      message = `⛔ Thời gian dùng thử đã kết thúc vào ngày <strong>${trial.formattedDate}</strong> (quá hạn <strong>${Math.abs(trial.daysLeft)} ngày</strong>). Vui lòng liên hệ để nâng cấp/gia hạn.`;
+      message = tpl.expired(trial.formattedDate, Math.abs(trial.daysLeft));
     }
 
     banner.className = `w-full border-b px-4 py-2 text-xs sm:text-sm flex flex-wrap items-center justify-center gap-2 text-center ${styleClass}`;
@@ -194,6 +269,7 @@
   function applyRolePermissionsToDOM() {
     if (isLoginPage) return;
     const auth = window.AP_AUTH;
+    const tpl = getI18nBundle();
     const roleMeta = ROLE_LABELS[auth.role] || ROLE_LABELS.director;
     const roleText = getRoleText(auth.role);
 
@@ -203,7 +279,7 @@
     const badgeEl = findCompanyBadgeElement(auth.companyName);
     if (badgeEl) {
       const limitNote = (auth.role === 'chief_account' && auth.approveLimit > 0)
-        ? ` (≤ ${(auth.approveLimit / 1e6).toFixed(0)}tr)`
+        ? tpl.limitNote((auth.approveLimit / 1e6).toFixed(0))
         : '';
       const hasDot = (badgeEl.textContent || '').trim().startsWith('●');
       const dotPrefix = hasDot ? '● ' : '';
@@ -211,7 +287,7 @@
       if (badgeEl.innerHTML !== nextHtml) {
         badgeEl.innerHTML = nextHtml;
       }
-      badgeEl.title = `Tài khoản: ${auth.username} | Vai trò: ${roleText} (${auth.role})`;
+      badgeEl.title = tpl.titleInfo(auth.username, roleText, auth.role);
     }
 
     // 2. Ẩn nút cấu hình API URL với Kế toán viên & Viewer
@@ -232,7 +308,7 @@
       if (batchApproveBtn) batchApproveBtn.classList.add('hidden');
 
       document.querySelectorAll('button[onclick*="approveSingle"]').forEach(btn => {
-        btn.outerHTML = '<span class="text-[11px] font-medium text-amber-600 bg-amber-50 px-2 py-1 rounded">Chờ sếp duyệt</span>';
+        btn.outerHTML = `<span class="text-[11px] font-medium text-amber-600 bg-amber-50 px-2 py-1 rounded">${tpl.waitApproval}</span>`;
       });
     }
 
@@ -246,21 +322,53 @@
           const note = document.createElement('div');
           note.id = 'noPayPermAlert';
           note.className = 'p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800 font-medium text-center';
-          note.innerHTML = '🔒 Tài khoản <strong>Kế toán viên</strong> chỉ được lập bảng kê & xuất Excel UNC. Cần Giám đốc hoặc Kế toán trưởng xác nhận chi.';
           submitPayBtn.parentNode.appendChild(note);
+        }
+        const alertEl = document.getElementById('noPayPermAlert');
+        if (alertEl && alertEl.innerHTML !== tpl.noPayAlert) {
+          alertEl.innerHTML = tpl.noPayAlert;
         }
       }
       document.querySelectorAll('button[onclick*="openPayImportModal"]').forEach(el => el.classList.add('hidden'));
     }
   }
 
-  document.addEventListener('DOMContentLoaded', () => {
+  let lastSeenLang = getActiveLang();
+
+  function syncOnLanguageChange() {
+    const curLang = getActiveLang();
+    if (curLang !== lastSeenLang) {
+      lastSeenLang = curLang;
+      const badgeEl = findCompanyBadgeElement(window.AP_AUTH?.companyName);
+      if (badgeEl) delete badgeEl.dataset.roleRendered;
+    }
     applyRolePermissionsToDOM();
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    syncOnLanguageChange();
+
     const prevLangCb = window.onLanguageChanged;
     window.onLanguageChanged = function (lang) {
       if (typeof prevLangCb === 'function') prevLangCb(lang);
-      applyRolePermissionsToDOM();
+      syncOnLanguageChange();
     };
+
+    document.addEventListener('change', (e) => {
+      if (e.target && e.target.closest('[data-lang-mount], .ap-lang-select, select[id*="lang"], select[class*="lang"]')) {
+        setTimeout(syncOnLanguageChange, 0);
+      }
+    });
+
+    window.addEventListener('i18n:change', syncOnLanguageChange);
+    window.addEventListener('languagechange', syncOnLanguageChange);
+
+    setInterval(() => {
+      const curLang = getActiveLang();
+      if (curLang !== lastSeenLang) {
+        syncOnLanguageChange();
+      }
+    }, 300);
 
     let scheduled = false;
     const observer = new MutationObserver(() => {
