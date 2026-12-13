@@ -882,6 +882,8 @@ function logoutCompany() {
   sessionStorage.removeItem("ap_sheet_id");
   sessionStorage.removeItem("ap_company_name");
   sessionStorage.removeItem("ap_username");
+  sessionStorage.removeItem("ap_role");
+  sessionStorage.removeItem("ap_approve_limit");
   localStorage.removeItem("ar_smart_user");
   window.location.reload();
 }
@@ -946,16 +948,15 @@ document.addEventListener("DOMContentLoaded", function () {
       const resJson = await response.json();
 
       if (resJson.status === "success" && resJson.data && resJson.data.sheet_id) {
-  // Lưu phiên làm việc riêng cho công ty vừa đăng nhập (VD: Công ty Sao Vàng)
-      sessionStorage.setItem("ap_username", resJson.data.username);
-      sessionStorage.setItem("ap_company_name", resJson.data.company_name);
-      sessionStorage.setItem("ap_sheet_id", resJson.data.sheet_id);
-      sessionStorage.setItem("ap_role", resJson.data.role || "director");
-      sessionStorage.setItem("ap_approve_limit", resJson.data.approve_limit || 0);
-      localStorage.setItem("ar_smart_user", resJson.data.username);
+        // Lưu phiên làm việc riêng cho công ty vừa đăng nhập (VD: Công ty Sao Vàng)
+        sessionStorage.setItem("ap_username", resJson.data.username);
+        sessionStorage.setItem("ap_company_name", resJson.data.company_name);
+        sessionStorage.setItem("ap_sheet_id", resJson.data.sheet_id);
+        sessionStorage.setItem("ap_role", resJson.data.role || "director");
+        sessionStorage.setItem("ap_approve_limit", resJson.data.approve_limit || 0);
+        localStorage.setItem("ar_smart_user", resJson.data.username);
 
-      window.location.href = targetRedirectUrl;
-        }
+        window.location.href = targetRedirectUrl;
       } else {
         errBox.innerText = "❌ " + (resJson.message || "Sai tên đăng nhập hoặc mật khẩu!");
         errBox.style.display = "block";
