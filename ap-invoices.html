@@ -318,14 +318,12 @@
   <div id="pdfModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
     <div class="bg-white rounded-2xl max-w-6xl w-full shadow-2xl border border-slate-200 overflow-hidden">
       <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50/70">
-        <div class="flex items-center gap-3">
-          <div>
-            <div class="flex items-center gap-2">
-              <h3 class="text-lg font-bold text-slate-900">Import Hóa đơn PDF bằng Gemini AI</h3>
-              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 border border-indigo-200">✨ Gemini 2.5 Flash</span>
-            </div>
-            <p class="text-xs text-slate-500 mt-0.5">Kéo thả nhiều file PDF bất kỳ mẫu nào (VN, nước ngoài, file scan). AI tự nhận diện Bên bán, Số HĐ, Ngày, PO, Tiền hàng & VAT.</p>
+        <div>
+          <div class="flex items-center gap-2">
+            <h3 class="text-lg font-bold text-slate-900">Import Hóa đơn PDF bằng Gemini AI</h3>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 border border-indigo-200">✨ Gemini 2.5 Flash</span>
           </div>
+          <p class="text-xs text-slate-500 mt-0.5">Kéo thả nhiều file PDF bất kỳ mẫu nào. Nếu MST nhà cung cấp chưa có trong danh sách, bấm <strong>+ Tạo NCC</strong> ngay trên dòng để thêm mới.</p>
         </div>
         <button onclick="closePdfModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -339,13 +337,13 @@
           ondragover="handlePdfDragOver(event)"
           ondragleave="handlePdfDragLeave(event)"
           ondrop="handlePdfDrop(event)"
-          class="cursor-pointer bg-slate-50 hover:bg-indigo-50/50 p-7 rounded-2xl border-2 border-dashed border-slate-300 hover:border-indigo-400 transition text-center">
+          class="cursor-pointer bg-slate-50 hover:bg-indigo-50/50 p-6 rounded-2xl border-2 border-dashed border-slate-300 hover:border-indigo-400 transition text-center">
           <input type="file" id="pdfFileInput" accept=".pdf,application/pdf" multiple onchange="handlePdfFilesSelect(event)" class="hidden" />
-          <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-2.5">
+          <div class="w-11 h-11 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-2">
             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
           </div>
           <p class="text-sm font-bold text-slate-800">Kéo thả nhiều file hóa đơn PDF vào đây, hoặc bấm để chọn file</p>
-          <p class="text-xs text-slate-500 mt-1">Gửi trực tiếp sang Apps Script + Gemini AI để bóc tách chuẩn mọi định dạng hóa đơn.</p>
+          <p class="text-xs text-slate-500 mt-1">Tự động nhận diện Bên bán, MST, Số HĐ, Ngày, PO, Tiền hàng & VAT.</p>
         </div>
 
         <!-- AI Parsing Progress -->
@@ -385,7 +383,7 @@
         </div>
 
         <div class="pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
-          <span class="text-[11px] text-slate-400">* Kiểm tra lại các ô số liệu (có thể bấm sửa trực tiếp) trước khi đẩy lên Google Sheet AP_invoices.</span>
+          <span class="text-[11px] text-slate-400">* Kiểm tra lại các ô số liệu trước khi đẩy lên Google Sheet AP_invoices.</span>
           <div class="flex items-center gap-3">
             <button type="button" onclick="closePdfModal()" data-i18n="common.close" class="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50">Đóng</button>
             <button type="button" id="confirmPdfImportBtn" disabled onclick="submitPdfImport()" class="px-5 py-2 text-sm font-semibold text-white bg-rose-600 disabled:bg-slate-300 rounded-lg hover:bg-rose-700 transition shadow-sm">
@@ -394,6 +392,48 @@
           </div>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- Modal: Quick Create Vendor from PDF -->
+  <div id="quickVendorModal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 modal-backdrop">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between bg-amber-50/80">
+        <div class="flex items-center gap-2">
+          <span class="text-base">🏢</span>
+          <h3 class="text-base font-bold text-slate-900">Tạo nhanh Nhà cung cấp mới</h3>
+        </div>
+        <button onclick="closeQuickVendorModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form onsubmit="submitQuickVendor(event)" class="p-5 space-y-3.5">
+        <input type="hidden" id="qv_row_idx" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Tên Nhà cung cấp <span class="text-rose-500">*</span></label>
+          <input type="text" id="qv_vendor_name" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Mã số thuế (MST) <span class="text-rose-500">*</span></label>
+            <input type="text" id="qv_tax_code" required class="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Hạn thanh toán (ngày)</label>
+            <input type="number" id="qv_payment_terms" value="30" min="0" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Địa chỉ</label>
+          <input type="text" id="qv_address" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500" />
+        </div>
+        <div class="pt-3 border-t border-slate-200 flex justify-end gap-2.5">
+          <button type="button" onclick="closeQuickVendorModal()" class="px-3.5 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50">Hủy</button>
+          <button type="submit" id="qvSubmitBtn" class="px-4 py-2 text-xs font-semibold text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 shadow-sm">
+            Lưu & Gắn vào Hóa đơn
+          </button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -981,7 +1021,7 @@
     }
 
     // ==========================================
-    // IMPORT MULTIPLE PDF INVOICES VIA GEMINI AI
+    // IMPORT MULTIPLE PDF INVOICES VIA GEMINI AI + QUICK CREATE VENDOR
     // ==========================================
     function openPdfModal() {
       parsedPdfRows = [];
@@ -1046,11 +1086,12 @@
       });
     }
 
-    function matchVendorByTaxOrName(taxCode, vendorName) {
+    // Trả về { vendor, isNewVendor } để biết MST đã tồn tại hay chưa
+    function findVendorByTaxOrName(taxCode, vendorName) {
       if (taxCode) {
         const cleanTax = String(taxCode).replace(/\s+/g, '');
         const byTax = vendors.find(v => String(v.tax_code || '').replace(/\s+/g, '') === cleanTax);
-        if (byTax) return byTax;
+        if (byTax) return { vendor: byTax, isNewVendor: false };
       }
       if (vendorName) {
         const q = String(vendorName).toLowerCase().trim();
@@ -1058,9 +1099,9 @@
           String(v.vendor_name || '').toLowerCase().includes(q) ||
           q.includes(String(v.vendor_name || '').toLowerCase())
         );
-        if (byName) return byName;
+        if (byName) return { vendor: byName, isNewVendor: false };
       }
-      return vendors[0] || null;
+      return { vendor: vendors[0] || null, isNewVendor: true };
     }
 
     function calcDueDateByVendor(vendor, invDateStr) {
@@ -1088,7 +1129,7 @@
         throw new Error(json.message || 'AI parse error');
       }
       const ai = json.data || {};
-      const matchedVendor = matchVendorByTaxOrName(ai.seller_tax_code, ai.vendor_name);
+      const { vendor: matchedVendor, isNewVendor } = findVendorByTaxOrName(ai.seller_tax_code, ai.vendor_name);
       const todayIso = new Date().toISOString().split('T')[0];
       const invDate = (ai.invoice_date && /^\d{4}-\d{2}-\d{2}$/.test(ai.invoice_date)) ? ai.invoice_date : todayIso;
       const sub = Math.round(Number(ai.subtotal) || 0);
@@ -1098,7 +1139,10 @@
       return {
         source: 'AI',
         file_name: file.name,
-        ai_vendor_hint: ai.vendor_name ? `${ai.vendor_name} (${ai.seller_tax_code || 'N/A'})` : '',
+        ai_vendor_name: String(ai.vendor_name || '').trim(),
+        ai_tax_code: String(ai.seller_tax_code || '').trim(),
+        ai_address: String(ai.vendor_address || '').trim(),
+        is_new_vendor: isNewVendor && Boolean(ai.seller_tax_code || ai.vendor_name),
         vendor_id: matchedVendor ? matchedVendor.vendor_id : '',
         invoice_no: String(ai.invoice_no || file.name.replace(/\.pdf$/i, '')).trim(),
         invoice_date: invDate,
@@ -1111,7 +1155,6 @@
       };
     }
 
-    // Fallback đọc nội bộ trên trình duyệt nếu Apps Script chưa gắn GEMINI_API_KEY
     async function parsePdfFallbackBrowser(file) {
       const arrayBuffer = await file.arrayBuffer();
       const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
@@ -1126,10 +1169,12 @@
 
       const taxMatches = text.match(/\b\d{10}(?:-\d{3})?\b/g) || [];
       let matchedVendor = null;
+      let detectedTax = taxMatches[0] || '';
       for (const tax of taxMatches) {
         const found = vendors.find(v => String(v.tax_code || '').replace(/\s+/g, '') === tax);
-        if (found) { matchedVendor = found; break; }
+        if (found) { matchedVendor = found; detectedTax = tax; break; }
       }
+      const isNewVendor = !matchedVendor;
       if (!matchedVendor) matchedVendor = vendors[0] || null;
 
       const invMatch = text.match(/(?:Số\s*(?:hóa\s*đơn|HĐ)|Invoice\s*No\.?)\s*[:.]?\s*(\d{5,8})/i);
@@ -1144,7 +1189,10 @@
       return {
         source: 'Regex',
         file_name: file.name,
-        ai_vendor_hint: '',
+        ai_vendor_name: '',
+        ai_tax_code: detectedTax,
+        ai_address: '',
+        is_new_vendor: isNewVendor,
         vendor_id: matchedVendor ? matchedVendor.vendor_id : '',
         invoice_no: invoiceNo,
         invoice_date: invoiceDate,
@@ -1178,7 +1226,10 @@
             parsedPdfRows.push({
               source: 'Manual',
               file_name: files[i].name,
-              ai_vendor_hint: '',
+              ai_vendor_name: '',
+              ai_tax_code: '',
+              ai_address: '',
+              is_new_vendor: true,
               vendor_id: vendors[0]?.vendor_id || '',
               invoice_no: files[i].name.replace(/\.pdf$/i, ''),
               invoice_date: new Date().toISOString().split('T')[0],
@@ -1204,6 +1255,9 @@
         parsedPdfRows[idx].total_amount = parsedPdfRows[idx].subtotal + parsedPdfRows[idx].vat_amount;
       } else {
         parsedPdfRows[idx][field] = val;
+        if (field === 'vendor_id') {
+          parsedPdfRows[idx].is_new_vendor = false;
+        }
         if (field === 'vendor_id' || field === 'invoice_date') {
           const v = vendors.find(item => item.vendor_id === parsedPdfRows[idx].vendor_id);
           parsedPdfRows[idx].due_date = calcDueDateByVendor(v, parsedPdfRows[idx].invoice_date);
@@ -1237,20 +1291,27 @@
       ).join('');
 
       tbody.innerHTML = parsedPdfRows.map((r, idx) => `
-        <tr class="hover:bg-slate-50">
-          <td class="p-2 max-w-[160px]">
+        <tr class="hover:bg-slate-50 ${r.is_new_vendor ? 'bg-amber-50/40' : ''}">
+          <td class="p-2 max-w-[165px]">
             <div class="flex items-center gap-1.5">
               <span class="px-1.5 py-0.5 text-[10px] font-bold rounded ${r.source === 'AI' ? 'bg-indigo-100 text-indigo-700' : 'bg-amber-100 text-amber-700'}">
                 ${r.source === 'AI' ? '✨ AI' : r.source}
               </span>
               <span class="truncate text-slate-600 font-medium" title="${r.file_name}">${r.file_name}</span>
             </div>
-            ${r.ai_vendor_hint ? `<div class="text-[10px] text-slate-400 truncate mt-0.5" title="${r.ai_vendor_hint}">AI đọc: ${r.ai_vendor_hint}</div>` : ''}
+            ${(r.ai_vendor_name || r.ai_tax_code) ? `<div class="text-[10px] text-slate-500 truncate mt-0.5" title="${r.ai_vendor_name} (${r.ai_tax_code})">${r.ai_vendor_name} • MST: ${r.ai_tax_code || 'N/A'}</div>` : ''}
           </td>
           <td class="p-2">
-            <select onchange="updatePdfRowField(${idx}, 'vendor_id', this.value)" class="w-44 px-2 py-1 text-xs border border-slate-200 rounded bg-white focus:border-indigo-500">
-              ${vendorOptionsHtml(r.vendor_id)}
-            </select>
+            <div class="flex items-center gap-1.5">
+              <select onchange="updatePdfRowField(${idx}, 'vendor_id', this.value)" class="w-40 px-2 py-1 text-xs border ${r.is_new_vendor ? 'border-amber-400 bg-amber-50/60' : 'border-slate-200 bg-white'} rounded focus:border-indigo-500">
+                ${vendorOptionsHtml(r.vendor_id)}
+              </select>
+              <button type="button" onclick="openQuickVendorModal(${idx})" title="Tạo nhanh Nhà cung cấp mới từ hóa đơn này"
+                class="shrink-0 px-2 py-1 text-[11px] font-bold rounded ${r.is_new_vendor ? 'bg-amber-500 hover:bg-amber-600 text-white shadow-sm animate-pulse' : 'bg-slate-100 hover:bg-indigo-100 text-slate-700 hover:text-indigo-700'} transition">
+                + Tạo NCC
+              </button>
+            </div>
+            ${r.is_new_vendor ? `<div class="text-[10px] font-semibold text-amber-700 mt-0.5">⚠️ MST chưa có trong hệ thống</div>` : ''}
           </td>
           <td class="p-2">
             <input type="text" value="${r.invoice_no}" onchange="updatePdfRowField(${idx}, 'invoice_no', this.value)" class="w-24 px-2 py-1 text-xs font-mono border border-slate-200 rounded" />
@@ -1278,6 +1339,79 @@
       `).join('');
     }
 
+    // Quick Create Vendor Modal Handlers
+    function openQuickVendorModal(rowIdx) {
+      const row = parsedPdfRows[rowIdx];
+      if (!row) return;
+      document.getElementById('qv_row_idx').value = rowIdx;
+      document.getElementById('qv_vendor_name').value = row.ai_vendor_name || '';
+      document.getElementById('qv_tax_code').value = row.ai_tax_code || '';
+      document.getElementById('qv_address').value = row.ai_address || '';
+      document.getElementById('qv_payment_terms').value = 30;
+      const modal = document.getElementById('quickVendorModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeQuickVendorModal() {
+      const modal = document.getElementById('quickVendorModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function submitQuickVendor(e) {
+      e.preventDefault();
+      const btn = document.getElementById('qvSubmitBtn');
+      btn.disabled = true;
+      btn.textContent = 'Đang tạo NCC...';
+
+      const rowIdx = Number(document.getElementById('qv_row_idx').value);
+      const newVendorPayload = {
+        vendor_name: document.getElementById('qv_vendor_name').value.trim(),
+        tax_code: document.getElementById('qv_tax_code').value.trim(),
+        payment_terms: Number(document.getElementById('qv_payment_terms').value) || 30,
+        address: document.getElementById('qv_address').value.trim()
+      };
+
+      try {
+        const user = sessionStorage.getItem('ap_smart_demo_user') || localStorage.getItem('ar_smart_user') || 'sonca';
+        const res = await fetch(AP_API_URL, {
+          method: 'POST',
+          body: JSON.stringify({
+            action: 'createVendor',
+            user: user,
+            data: newVendorPayload
+          })
+        });
+        const json = await res.json();
+        if (json.status === 'success' && json.data) {
+          const createdVendor = json.data;
+          vendors.push(createdVendor);
+          populateVendorDropdowns();
+
+          // Tự động gắn Vendor vừa tạo cho tất cả các dòng PDF có cùng MST
+          parsedPdfRows.forEach((r, i) => {
+            if (i === rowIdx || (newVendorPayload.tax_code && r.ai_tax_code === newVendorPayload.tax_code)) {
+              r.vendor_id = createdVendor.vendor_id;
+              r.is_new_vendor = false;
+              r.due_date = calcDueDateByVendor(createdVendor, r.invoice_date);
+            }
+          });
+
+          closeQuickVendorModal();
+          renderPdfPreviewTable();
+          showToast(`✅ Đã tạo NCC ${createdVendor.vendor_id} - ${createdVendor.vendor_name}!`);
+        } else {
+          throw new Error(json.message || 'Không thể tạo nhà cung cấp');
+        }
+      } catch (err) {
+        alert('Lỗi tạo NCC: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Lưu & Gắn vào Hóa đơn';
+      }
+    }
+
     async function submitPdfImport() {
       const validRows = parsedPdfRows.filter(r => r.vendor_id && r.invoice_no);
       if (!validRows.length) return;
@@ -1286,7 +1420,7 @@
       btn.disabled = true;
       btn.textContent = t('common.saving');
 
-      const payloadRows = validRows.map(({ file_name, source, ai_vendor_hint, ...rest }) => rest);
+      const payloadRows = validRows.map(({ file_name, source, ai_vendor_name, ai_tax_code, ai_address, is_new_vendor, ...rest }) => rest);
 
       try {
         const user = sessionStorage.getItem('ap_smart_demo_user') || localStorage.getItem('ar_smart_user') || 'sonca';
