@@ -6,6 +6,7 @@
   <title>AP-Smart | Tổng quan Dòng tiền Chi & Tuổi nợ (AP Dashboard)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="i18n.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -18,7 +19,7 @@
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col" data-title-key="dash.title">
 
   <!-- Top Navigation Bar -->
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
@@ -36,20 +37,21 @@
 
         <!-- Navigation Links -->
         <nav class="hidden md:flex items-center gap-1 text-sm font-medium">
-          <a href="ap-dashboard.html" class="px-3 py-2 rounded-lg bg-indigo-50 text-indigo-700 font-semibold">Tổng quan</a>
-          <a href="vendors.html" class="px-3 py-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition">Nhà cung cấp</a>
-          <a href="ap-invoices.html" class="px-3 py-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition">Hóa đơn đầu vào</a>
-          <a href="payments.html" class="px-3 py-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition">Thanh toán & UNC</a>
+          <a href="ap-dashboard.html" data-i18n="nav.dashboard" class="px-3 py-2 rounded-lg bg-indigo-50 text-indigo-700 font-semibold">Tổng quan</a>
+          <a href="vendors.html" data-i18n="nav.vendors" class="px-3 py-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition">Nhà cung cấp</a>
+          <a href="ap-invoices.html" data-i18n="nav.invoices" class="px-3 py-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition">Hóa đơn đầu vào</a>
+          <a href="payments.html" data-i18n="nav.payments" class="px-3 py-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition">Thanh toán & UNC</a>
         </nav>
       </div>
 
       <div class="flex items-center gap-3">
-        <button onclick="openConfigModal()" title="Cấu hình API URL" class="p-2 text-slate-500 hover:text-indigo-600 hover:bg-slate-100 rounded-lg transition">
+        <div data-lang-mount="light"></div>
+        <button onclick="openConfigModal()" data-i18n-title="common.configTitle" title="Cấu hình API URL" class="p-2 text-slate-500 hover:text-indigo-600 hover:bg-slate-100 rounded-lg transition">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
         </button>
         <div id="connectionBadge" class="hidden sm:flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
           <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-          <span>Đã kết nối Sheet</span>
+          <span data-i18n="common.connectedSheet">Đã kết nối Sheet</span>
         </div>
       </div>
     </div>
@@ -61,15 +63,15 @@
     <!-- Page Header -->
     <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-6">
       <div>
-        <h1 class="text-2xl font-bold text-slate-900">Dashboard Quản trị Công nợ Phải trả</h1>
-        <p class="text-sm text-slate-500 mt-1">Theo dõi bức tranh dòng tiền chi, cơ cấu tuổi nợ nhà cung cấp và lịch thanh toán ưu tiên.</p>
+        <h1 data-i18n="dash.h1" class="text-2xl font-bold text-slate-900">Dashboard Quản trị Công nợ Phải trả</h1>
+        <p data-i18n="dash.sub" class="text-sm text-slate-500 mt-1">Theo dõi bức tranh dòng tiền chi, cơ cấu tuổi nợ nhà cung cấp và lịch thanh toán ưu tiên.</p>
       </div>
       <div class="flex flex-wrap items-center gap-2.5">
         <button onclick="loadDashboard()" class="inline-flex items-center gap-2 px-3.5 py-2.5 bg-white border border-slate-300 text-slate-700 text-sm font-medium rounded-lg hover:bg-slate-50 transition">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-          Đồng bộ dữ liệu
+          <span data-i18n="common.syncData">Đồng bộ dữ liệu</span>
         </button>
-        <a href="payments.html" class="inline-flex items-center gap-2 px-4 py-2.5 bg-indigo-600 text-white text-sm font-semibold rounded-lg hover:bg-indigo-700 transition shadow-sm">
+        <a href="payments.html" data-i18n="dash.ctaPay" class="inline-flex items-center gap-2 px-4 py-2.5 bg-indigo-600 text-white text-sm font-semibold rounded-lg hover:bg-indigo-700 transition shadow-sm">
           💸 Lập đợt thanh toán
         </a>
       </div>
@@ -79,7 +81,7 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
       <div class="bg-white p-5 rounded-xl border border-slate-200 card-shadow">
         <div class="flex items-center justify-between">
-          <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Tổng Nợ Phải Trả</p>
+          <p data-i18n="dash.kpi1" class="text-xs font-semibold uppercase tracking-wider text-slate-400">Tổng Nợ Phải Trả</p>
           <span class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold text-sm">₫</span>
         </div>
         <p id="kpiTotalAP" class="text-2xl font-bold text-slate-900 mt-2">0 ₫</p>
@@ -88,7 +90,7 @@
 
       <div class="bg-white p-5 rounded-xl border border-slate-200 card-shadow">
         <div class="flex items-center justify-between">
-          <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Nợ Đã Quá Hạn</p>
+          <p data-i18n="dash.kpi2" class="text-xs font-semibold uppercase tracking-wider text-slate-400">Nợ Đã Quá Hạn</p>
           <span class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center font-bold text-sm">!</span>
         </div>
         <p id="kpiOverdue" class="text-2xl font-bold text-rose-600 mt-2">0 ₫</p>
@@ -97,16 +99,16 @@
 
       <div class="bg-white p-5 rounded-xl border border-slate-200 card-shadow">
         <div class="flex items-center justify-between">
-          <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Dự Chi 7 Ngày Tới</p>
+          <p data-i18n="dash.kpi3" class="text-xs font-semibold uppercase tracking-wider text-slate-400">Dự Chi 7 Ngày Tới</p>
           <span class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center font-bold text-sm">7d</span>
         </div>
         <p id="kpiDue7Days" class="text-2xl font-bold text-amber-600 mt-2">0 ₫</p>
-        <p id="kpiDue7Meta" class="text-xs text-slate-500 mt-1">Bao gồm nợ quá hạn + sắp tới hạn</p>
+        <p id="kpiDue7Meta" data-i18n="dash.kpi3Sub" class="text-xs text-slate-500 mt-1">Bao gồm nợ quá hạn + sắp tới hạn</p>
       </div>
 
       <div class="bg-white p-5 rounded-xl border border-slate-200 card-shadow">
         <div class="flex items-center justify-between">
-          <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Đã Thanh Toán Lũy Kế</p>
+          <p data-i18n="dash.kpi4" class="text-xs font-semibold uppercase tracking-wider text-slate-400">Đã Thanh Toán Lũy Kế</p>
           <span class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold text-sm">✓</span>
         </div>
         <p id="kpiTotalPaid" class="text-2xl font-bold text-emerald-600 mt-2">0 ₫</p>
@@ -120,10 +122,10 @@
       <div class="lg:col-span-7 bg-white p-6 rounded-xl border border-slate-200 card-shadow flex flex-col">
         <div class="flex items-center justify-between mb-4">
           <div>
-            <h3 class="text-base font-bold text-slate-900">Phân bổ Tuổi nợ Phải trả (AP Aging)</h3>
-            <p class="text-xs text-slate-500">Đơn vị tính: Triệu VNĐ</p>
+            <h3 data-i18n="dash.chart1.title" class="text-base font-bold text-slate-900">Phân bổ Tuổi nợ Phải trả (AP Aging)</h3>
+            <p data-i18n="dash.chart1.sub" class="text-xs text-slate-500">Đơn vị tính: Triệu VNĐ</p>
           </div>
-          <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">Theo ngày đến hạn</span>
+          <span data-i18n="dash.chart1.badge" class="text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">Theo ngày đến hạn</span>
         </div>
         <div class="relative flex-1 min-h-[260px]">
           <canvas id="agingChart"></canvas>
@@ -133,8 +135,8 @@
       <!-- Spend by Vendor Category (5 cols) -->
       <div class="lg:col-span-5 bg-white p-6 rounded-xl border border-slate-200 card-shadow flex flex-col">
         <div class="mb-4">
-          <h3 class="text-base font-bold text-slate-900">Cơ cấu Dư nợ theo Nhóm NCC</h3>
-          <p class="text-xs text-slate-500">Tỷ trọng công nợ theo từng loại chi phí mua vào</p>
+          <h3 data-i18n="dash.chart2.title" class="text-base font-bold text-slate-900">Cơ cấu Dư nợ theo Nhóm NCC</h3>
+          <p data-i18n="dash.chart2.sub" class="text-xs text-slate-500">Tỷ trọng công nợ theo từng loại chi phí mua vào</p>
         </div>
         <div class="relative flex-1 min-h-[260px] flex items-center justify-center">
           <canvas id="categoryChart"></canvas>
@@ -148,10 +150,10 @@
       <div class="lg:col-span-5 bg-white p-6 rounded-xl border border-slate-200 card-shadow">
         <div class="flex items-center justify-between mb-4">
           <div>
-            <h3 class="text-base font-bold text-slate-900">Top Nhà cung cấp Dư nợ cao</h3>
-            <p class="text-xs text-slate-500">Xếp hạng theo số tiền còn phải thanh toán</p>
+            <h3 data-i18n="dash.top.title" class="text-base font-bold text-slate-900">Top Nhà cung cấp Dư nợ cao</h3>
+            <p data-i18n="dash.top.sub" class="text-xs text-slate-500">Xếp hạng theo số tiền còn phải thanh toán</p>
           </div>
-          <a href="vendors.html" class="text-xs font-semibold text-indigo-600 hover:underline">Xem tất cả →</a>
+          <a href="vendors.html" data-i18n="dash.top.all" class="text-xs font-semibold text-indigo-600 hover:underline">Xem tất cả →</a>
         </div>
         <div id="topVendorsList" class="space-y-4">
           <!-- Rendered by JS -->
@@ -162,20 +164,20 @@
       <div class="lg:col-span-7 bg-white rounded-xl border border-slate-200 card-shadow overflow-hidden flex flex-col">
         <div class="p-6 pb-4 flex items-center justify-between border-b border-slate-100">
           <div>
-            <h3 class="text-base font-bold text-slate-900">Hóa đơn Ưu tiên Thanh toán</h3>
-            <p class="text-xs text-slate-500">Các khoản quá hạn hoặc sắp đến hạn gần nhất</p>
+            <h3 data-i18n="dash.prio.title" class="text-base font-bold text-slate-900">Hóa đơn Ưu tiên Thanh toán</h3>
+            <p data-i18n="dash.prio.sub" class="text-xs text-slate-500">Các khoản quá hạn hoặc sắp đến hạn gần nhất</p>
           </div>
-          <a href="ap-invoices.html" class="text-xs font-semibold text-indigo-600 hover:underline">Quản lý HĐ →</a>
+          <a href="ap-invoices.html" data-i18n="dash.prio.manage" class="text-xs font-semibold text-indigo-600 hover:underline">Quản lý HĐ →</a>
         </div>
         <div class="overflow-x-auto flex-1">
           <table class="w-full text-left border-collapse">
             <thead>
               <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                <th class="py-3 px-4">Số HĐ / NCC</th>
-                <th class="py-3 px-4">Hạn TT</th>
-                <th class="py-3 px-4 text-right">Còn nợ</th>
-                <th class="py-3 px-4 text-center">Trạng thái</th>
-                <th class="py-3 px-4 text-right">Xử lý</th>
+                <th data-i18n="dash.prio.thInv" class="py-3 px-4">Số HĐ / NCC</th>
+                <th data-i18n="dash.prio.thDue" class="py-3 px-4">Hạn TT</th>
+                <th data-i18n="dash.prio.thBal" class="py-3 px-4 text-right">Còn nợ</th>
+                <th data-i18n="dash.prio.thStatus" class="py-3 px-4 text-center">Trạng thái</th>
+                <th data-i18n="dash.prio.thAct" class="py-3 px-4 text-right">Xử lý</th>
               </tr>
             </thead>
             <tbody id="priorityTableBody" class="divide-y divide-slate-100 text-xs">
@@ -191,13 +193,14 @@
   <!-- Modal: API Config -->
   <div id="configModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
     <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200">
-      <h3 class="text-lg font-bold text-slate-900">Cấu hình Google Apps Script URL</h3>
+      <h3 data-i18n="common.configTitle" class="text-lg font-bold text-slate-900">Cấu hình Google Apps Script URL</h3>
+      <p data-i18n="common.configDesc" class="text-xs text-slate-500 mt-1">Dán Web App URL sau khi deploy file Apps Script của sheet AP-Smart.</p>
       <div class="mt-4">
         <input type="url" id="apiUrlInput" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500" />
       </div>
       <div class="mt-5 flex justify-end gap-2">
-        <button onclick="closeConfigModal()" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-lg">Đóng</button>
-        <button onclick="saveApiConfig()" class="px-4 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg">Lưu</button>
+        <button onclick="closeConfigModal()" data-i18n="common.close" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-lg">Đóng</button>
+        <button onclick="saveApiConfig()" data-i18n="common.save" class="px-4 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg">Lưu</button>
       </div>
     </div>
   </div>
@@ -218,19 +221,25 @@
     let agingChartInstance = null;
     let categoryChartInstance = null;
 
-    const CATEGORY_NAMES = {
-      raw_material: 'Nguyên vật liệu',
-      logistics: 'Vận tải & Kho bãi',
-      service: 'Dịch vụ & Tư vấn',
-      overhead: 'Chi phí vận hành'
+    const STATUS_BADGE_CLASSES = {
+      pending: 'bg-amber-50 text-amber-700',
+      approved: 'bg-indigo-50 text-indigo-700',
+      partial: 'bg-sky-50 text-sky-700',
+      paid: 'bg-emerald-50 text-emerald-700',
+      disputed: 'bg-rose-50 text-rose-700'
     };
 
-    const STATUS_BADGES = {
-      pending: { label: 'Chờ duyệt', cls: 'bg-amber-50 text-amber-700' },
-      approved: { label: 'Đã duyệt chi', cls: 'bg-indigo-50 text-indigo-700' },
-      partial: { label: 'Trả 1 phần', cls: 'bg-sky-50 text-sky-700' },
-      paid: { label: 'Hoàn tất', cls: 'bg-emerald-50 text-emerald-700' }
-    };
+    function getStatusLabel(status) {
+      const key = 'inv.badge.' + status;
+      const translated = t(key);
+      return translated !== key ? translated : status;
+    }
+
+    function getCategoryLabel(catKey) {
+      const key = 'ven.catShort.' + catKey;
+      const translated = t(key);
+      return translated !== key ? translated : catKey;
+    }
 
     function formatVND(num) {
       return new Intl.NumberFormat('vi-VN').format(Math.round(Number(num) || 0)) + ' ₫';
@@ -249,13 +258,18 @@
       return Math.floor((today - due) / (1000 * 60 * 60 * 24)); // > 0 là quá hạn
     }
 
+    // Re-render KPIs, charts & tables immediately when language changes
+    window.onLanguageChanged = function() {
+      renderDashboard();
+    };
+
     document.addEventListener('DOMContentLoaded', () => {
       loadDashboard();
     });
 
     async function loadDashboard() {
       try {
-        showToast('Đang tải dữ liệu tổng quan...');
+        showToast(t('inv.toast.syncing'));
         const res = await fetch(`${AP_API_URL}?action=getAll`);
         const json = await res.json();
         if (json.status === 'success') {
@@ -264,13 +278,13 @@
           payments = json.data.payments || [];
 
           renderDashboard();
-          showToast('Đã cập nhật số liệu mới nhất!');
+          showToast(t('inv.toast.synced'));
         } else {
           throw new Error(json.message);
         }
       } catch (err) {
         console.error(err);
-        showToast('Lỗi tải dữ liệu: ' + err.message);
+        showToast('Error: ' + err.message);
       }
     }
 
@@ -315,15 +329,15 @@
 
       // Update KPI Cards
       document.getElementById('kpiTotalAP').textContent = formatVND(totalAP);
-      document.getElementById('kpiTotalMeta').textContent = `${openInvoices.length} hóa đơn đang mở`;
+      document.getElementById('kpiTotalMeta').textContent = t('dash.kpi1Sub', { n: openInvoices.length });
 
       document.getElementById('kpiOverdue').textContent = formatVND(overdueAP);
       const overduePct = totalAP > 0 ? Math.round((overdueAP / totalAP) * 100) : 0;
-      document.getElementById('kpiOverdueMeta').textContent = `Chiếm ${overduePct}% tổng dư nợ`;
+      document.getElementById('kpiOverdueMeta').textContent = t('dash.kpi2Sub', { p: overduePct });
 
       document.getElementById('kpiDue7Days').textContent = formatVND(due7DaysAP);
       document.getElementById('kpiTotalPaid').textContent = formatVND(totalPaid);
-      document.getElementById('kpiPaidMeta').textContent = `${payments.length} chứng từ chi tiền`;
+      document.getElementById('kpiPaidMeta').textContent = t('dash.kpi4Sub', { n: payments.length });
 
       // Render Charts & Tables
       renderAgingChart(agingBuckets);
@@ -337,13 +351,19 @@
       if (agingChartInstance) agingChartInstance.destroy();
 
       const dataInMillions = buckets.map(v => +(v / 1000000).toFixed(2));
+      const millionUnit = t('common.million');
 
       agingChartInstance = new Chart(ctx, {
         type: 'bar',
         data: {
-          labels: ['Chưa đến hạn', 'Quá hạn 1 - 30 ngày', 'Quá hạn 31 - 60 ngày', 'Quá hạn > 60 ngày'],
+          labels: [
+            t('dash.chart1.l1'),
+            t('dash.chart1.l2'),
+            t('dash.chart1.l3'),
+            t('dash.chart1.l4')
+          ],
           datasets: [{
-            label: 'Dư nợ (Triệu VNĐ)',
+            label: t('dash.chart1.ds'),
             data: dataInMillions,
             backgroundColor: ['#10b981', '#f59e0b', '#f97316', '#ef4444'],
             borderRadius: 8,
@@ -357,7 +377,7 @@
             legend: { display: false },
             tooltip: {
               callbacks: {
-                label: (c) => ` ${c.parsed.y.toLocaleString('vi-VN')} Triệu ₫`
+                label: (c) => ` ${c.parsed.y.toLocaleString('vi-VN')} ${millionUnit} ₫`
               }
             }
           },
@@ -381,13 +401,14 @@
       if (categoryChartInstance) categoryChartInstance.destroy();
 
       const keys = Object.keys(categoryTotals);
-      const labels = keys.map(k => CATEGORY_NAMES[k] || k);
+      const labels = keys.map(k => getCategoryLabel(k));
       const values = keys.map(k => +(categoryTotals[k] / 1000000).toFixed(2));
+      const millionUnit = t('common.million');
 
       categoryChartInstance = new Chart(ctx, {
         type: 'doughnut',
         data: {
-          labels: labels.length ? labels : ['Chưa có dư nợ'],
+          labels: labels.length ? labels : [t('dash.chart2.empty')],
           datasets: [{
             data: values.length ? values : [1],
             backgroundColor: values.length ? ['#4f46e5', '#0ea5e9', '#10b981', '#f59e0b', '#8b5cf6'] : ['#e2e8f0'],
@@ -406,7 +427,7 @@
             },
             tooltip: {
               callbacks: {
-                label: (c) => values.length ? ` ${c.label}: ${c.parsed.toLocaleString('vi-VN')} Tr ₫` : ' Không có dữ liệu'
+                label: (c) => values.length ? ` ${c.label}: ${c.parsed.toLocaleString('vi-VN')} ${millionUnit} ₫` : ` ${t('dash.chart2.empty')}`
               }
             }
           }
@@ -422,7 +443,7 @@
         .slice(0, 5);
 
       if (!sorted.length) {
-        container.innerHTML = '<p class="text-xs text-slate-400 text-center py-8">Hiện không có công nợ phải trả nào.</p>';
+        container.innerHTML = `<p class="text-xs text-slate-400 text-center py-8">${t('dash.top.empty')}</p>`;
         return;
       }
 
@@ -442,7 +463,7 @@
             </div>
             <div class="flex justify-between text-[11px] text-slate-400 mt-1">
               <span>${item.vendor.bank_name || ''} ${item.vendor.bank_account ? '• ' + item.vendor.bank_account : ''}</span>
-              <span>${pct}% tổng nợ</span>
+              <span>${t('dash.top.pct', { p: pct })}</span>
             </div>
           </div>
         `;
@@ -458,37 +479,38 @@
       }).slice(0, 6);
 
       if (!sorted.length) {
-        tbody.innerHTML = '<tr><td colspan="5" class="py-10 text-center text-slate-400">Không có hóa đơn cần thanh toán.</td></tr>';
+        tbody.innerHTML = `<tr><td colspan="5" class="py-10 text-center text-slate-400">${t('dash.prio.empty')}</td></tr>`;
         return;
       }
 
       tbody.innerHTML = sorted.map(inv => {
         const v = getVendor(inv.vendor_id);
         const diff = getDaysOverdue(inv.due_date);
-        const stObj = STATUS_BADGES[inv.status] || { label: inv.status, cls: 'bg-slate-100 text-slate-700' };
+        const cls = STATUS_BADGE_CLASSES[inv.status] || 'bg-slate-100 text-slate-700';
+        const label = getStatusLabel(inv.status);
 
         let dueHtml = `<span class="text-slate-600">${inv.due_date || '—'}</span>`;
         if (diff > 0) {
-          dueHtml = `<span class="font-bold text-rose-600">${inv.due_date}</span><div class="text-[10px] text-rose-500 font-semibold">Trễ ${diff} ngày</div>`;
+          dueHtml = `<span class="font-bold text-rose-600">${inv.due_date}</span><div class="text-[10px] text-rose-500 font-semibold">${t('dash.prio.late', { n: diff })}</div>`;
         } else if (diff >= -7 && inv.due_date) {
-          dueHtml = `<span class="font-semibold text-amber-600">${inv.due_date}</span><div class="text-[10px] text-amber-600">Còn ${Math.abs(diff)} ngày</div>`;
+          dueHtml = `<span class="font-semibold text-amber-600">${inv.due_date}</span><div class="text-[10px] text-amber-600">${t('dash.prio.left', { n: Math.abs(diff) })}</div>`;
         }
 
         return `
           <tr class="hover:bg-slate-50/80 transition">
             <td class="py-3 px-4">
               <div class="font-bold text-slate-900 truncate max-w-[200px]">${v.vendor_name}</div>
-              <div class="text-[11px] font-mono text-indigo-600">${inv.ap_id} • HĐ ${inv.invoice_no}</div>
+              <div class="text-[11px] font-mono text-indigo-600">${inv.ap_id} • ${inv.invoice_no}</div>
             </td>
             <td class="py-3 px-4 whitespace-nowrap">${dueHtml}</td>
             <td class="py-3 px-4 text-right font-bold text-slate-900 whitespace-nowrap">${formatVND(inv.balance_due)}</td>
             <td class="py-3 px-4 text-center whitespace-nowrap">
-              <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${stObj.cls}">${stObj.label}</span>
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${cls}">${label}</span>
             </td>
             <td class="py-3 px-4 text-right whitespace-nowrap">
               ${inv.status === 'pending'
-                ? `<a href="ap-invoices.html" class="text-amber-700 font-semibold hover:underline">Duyệt →</a>`
-                : `<button onclick="quickPay('${inv.ap_id}')" class="text-indigo-600 font-semibold hover:underline">Chi ngay →</button>`}
+                ? `<a href="ap-invoices.html" class="text-amber-700 font-semibold hover:underline">${t('dash.prio.approve')}</a>`
+                : `<button onclick="quickPay('${inv.ap_id}')" class="text-indigo-600 font-semibold hover:underline">${t('dash.prio.payNow')}</button>`}
             </td>
           </tr>
         `;
