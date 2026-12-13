@@ -74,7 +74,7 @@
         </button>
         <button onclick="openPdfModal()" class="inline-flex items-center gap-2 px-3.5 py-2.5 bg-rose-600 text-white text-sm font-semibold rounded-lg hover:bg-rose-700 transition shadow-sm">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
-          <span>Import PDF</span>
+          <span>Import PDF (AI)</span>
         </button>
         <button onclick="openImportModal()" class="inline-flex items-center gap-2 px-3.5 py-2.5 bg-emerald-600 text-white text-sm font-semibold rounded-lg hover:bg-emerald-700 transition shadow-sm">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
@@ -314,13 +314,18 @@
     </div>
   </div>
 
-  <!-- Modal: Import Multiple PDF Invoices (Drag & Drop) -->
+  <!-- Modal: Import Multiple PDF Invoices via Gemini AI -->
   <div id="pdfModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
-    <div class="bg-white rounded-2xl max-w-5xl w-full shadow-2xl border border-slate-200 overflow-hidden">
+    <div class="bg-white rounded-2xl max-w-6xl w-full shadow-2xl border border-slate-200 overflow-hidden">
       <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50/70">
-        <div>
-          <h3 class="text-lg font-bold text-slate-900">Import Hóa đơn Điện tử PDF (Hỗ trợ kéo thả nhiều file)</h3>
-          <p class="text-xs text-slate-500 mt-0.5">Tự động đọc nội dung PDF, nhận diện MST Nhà cung cấp, Số hóa đơn, Ngày HĐ, Tiền trước thuế & Thuế VAT.</p>
+        <div class="flex items-center gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <h3 class="text-lg font-bold text-slate-900">Import Hóa đơn PDF bằng Gemini AI</h3>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 border border-indigo-200">✨ Gemini 2.5 Flash</span>
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5">Kéo thả nhiều file PDF bất kỳ mẫu nào (VN, nước ngoài, file scan). AI tự nhận diện Bên bán, Số HĐ, Ngày, PO, Tiền hàng & VAT.</p>
+          </div>
         </div>
         <button onclick="closePdfModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -340,29 +345,34 @@
             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
           </div>
           <p class="text-sm font-bold text-slate-800">Kéo thả nhiều file hóa đơn PDF vào đây, hoặc bấm để chọn file</p>
-          <p class="text-xs text-slate-500 mt-1">Hỗ trợ chọn cùng lúc 10–30 file hóa đơn điện tử (.pdf). Bạn có thể chỉnh sửa lại số liệu trước khi đẩy lên Sheet.</p>
+          <p class="text-xs text-slate-500 mt-1">Gửi trực tiếp sang Apps Script + Gemini AI để bóc tách chuẩn mọi định dạng hóa đơn.</p>
         </div>
 
-        <div id="pdfParsingStatus" class="hidden text-xs font-semibold text-indigo-600 flex items-center gap-2">
-          <svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
-          <span id="pdfParsingText">Đang đọc dữ liệu từ các file PDF...</span>
+        <!-- AI Parsing Progress -->
+        <div id="pdfParsingStatus" class="hidden bg-indigo-50 border border-indigo-100 px-4 py-3 rounded-xl text-xs font-semibold text-indigo-700 flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <svg class="w-4 h-4 animate-spin text-indigo-600" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
+            <span id="pdfParsingText">Gemini AI đang phân tích hóa đơn PDF...</span>
+          </div>
+          <span id="pdfParsingCounter" class="font-mono text-indigo-900">0/0</span>
         </div>
 
         <!-- Editable Preview Table -->
         <div id="pdfPreviewWrap" class="hidden space-y-2">
           <div class="flex items-center justify-between">
-            <p class="text-xs font-bold text-slate-700" id="pdfPreviewTitle">Đã bóc tách 0 hóa đơn PDF (Có thể bấm vào ô để sửa trực tiếp):</p>
+            <p class="text-xs font-bold text-slate-700" id="pdfPreviewTitle">Đã bóc tách 0 hóa đơn PDF:</p>
             <button type="button" onclick="clearPdfRows()" class="text-xs text-rose-600 hover:underline font-medium">Xóa danh sách</button>
           </div>
-          <div class="max-h-72 overflow-auto border border-slate-200 rounded-xl">
+          <div class="max-h-80 overflow-auto border border-slate-200 rounded-xl">
             <table class="w-full text-xs text-left border-collapse">
-              <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 sticky top-0">
+              <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 sticky top-0 z-10">
                 <tr>
-                  <th class="p-2.5">File PDF</th>
+                  <th class="p-2.5">Nguồn / File PDF</th>
                   <th class="p-2.5">Nhà cung cấp (Vendor ID)</th>
                   <th class="p-2.5">Số HĐ</th>
                   <th class="p-2.5">Ngày HĐ</th>
                   <th class="p-2.5">Hạn TT</th>
+                  <th class="p-2.5">Số PO</th>
                   <th class="p-2.5 text-right">Tiền trước thuế</th>
                   <th class="p-2.5 text-right">Thuế VAT</th>
                   <th class="p-2.5 text-right">Tổng cộng</th>
@@ -374,8 +384,8 @@
           </div>
         </div>
 
-        <div class="pt-3 border-t border-slate-200 flex items-center justify-between gap-3">
-          <span class="text-[11px] text-slate-400">* Hệ thống tự khớp Nhà cung cấp theo Mã số thuế trên hóa đơn PDF.</span>
+        <div class="pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <span class="text-[11px] text-slate-400">* Kiểm tra lại các ô số liệu (có thể bấm sửa trực tiếp) trước khi đẩy lên Google Sheet AP_invoices.</span>
           <div class="flex items-center gap-3">
             <button type="button" onclick="closePdfModal()" data-i18n="common.close" class="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50">Đóng</button>
             <button type="button" id="confirmPdfImportBtn" disabled onclick="submitPdfImport()" class="px-5 py-2 text-sm font-semibold text-white bg-rose-600 disabled:bg-slate-300 rounded-lg hover:bg-rose-700 transition shadow-sm">
@@ -971,7 +981,7 @@
     }
 
     // ==========================================
-    // IMPORT MULTIPLE PDF INVOICES (DRAG & DROP)
+    // IMPORT MULTIPLE PDF INVOICES VIA GEMINI AI
     // ==========================================
     function openPdfModal() {
       parsedPdfRows = [];
@@ -1024,153 +1034,167 @@
       if (files.length) processPdfFiles(files);
     }
 
-    async function extractTextFromPdfFile(file) {
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const base64 = String(reader.result).split(',')[1];
+          resolve(base64);
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function matchVendorByTaxOrName(taxCode, vendorName) {
+      if (taxCode) {
+        const cleanTax = String(taxCode).replace(/\s+/g, '');
+        const byTax = vendors.find(v => String(v.tax_code || '').replace(/\s+/g, '') === cleanTax);
+        if (byTax) return byTax;
+      }
+      if (vendorName) {
+        const q = String(vendorName).toLowerCase().trim();
+        const byName = vendors.find(v =>
+          String(v.vendor_name || '').toLowerCase().includes(q) ||
+          q.includes(String(v.vendor_name || '').toLowerCase())
+        );
+        if (byName) return byName;
+      }
+      return vendors[0] || null;
+    }
+
+    function calcDueDateByVendor(vendor, invDateStr) {
+      const terms = vendor ? (Number(vendor.payment_terms) || 30) : 30;
+      const d = new Date(invDateStr);
+      if (!isNaN(d.getTime())) {
+        d.setDate(d.getDate() + terms);
+        return d.toISOString().split('T')[0];
+      }
+      return invDateStr;
+    }
+
+    async function parsePdfViaGeminiAppsScript(file) {
+      const base64Pdf = await fileToBase64(file);
+      const res = await fetch(AP_API_URL, {
+        method: 'POST',
+        body: JSON.stringify({
+          action: 'parsePdfInvoice',
+          file_name: file.name,
+          file_base64: base64Pdf
+        })
+      });
+      const json = await res.json();
+      if (json.status !== 'success') {
+        throw new Error(json.message || 'AI parse error');
+      }
+      const ai = json.data || {};
+      const matchedVendor = matchVendorByTaxOrName(ai.seller_tax_code, ai.vendor_name);
+      const todayIso = new Date().toISOString().split('T')[0];
+      const invDate = (ai.invoice_date && /^\d{4}-\d{2}-\d{2}$/.test(ai.invoice_date)) ? ai.invoice_date : todayIso;
+      const sub = Math.round(Number(ai.subtotal) || 0);
+      const vat = Math.round(Number(ai.vat_amount) || 0);
+      const tot = Math.round(Number(ai.total_amount) || (sub + vat));
+
+      return {
+        source: 'AI',
+        file_name: file.name,
+        ai_vendor_hint: ai.vendor_name ? `${ai.vendor_name} (${ai.seller_tax_code || 'N/A'})` : '',
+        vendor_id: matchedVendor ? matchedVendor.vendor_id : '',
+        invoice_no: String(ai.invoice_no || file.name.replace(/\.pdf$/i, '')).trim(),
+        invoice_date: invDate,
+        due_date: calcDueDateByVendor(matchedVendor, invDate),
+        po_number: String(ai.po_number || '').trim(),
+        description: String(ai.description || `HĐ PDF: ${file.name.replace(/\.pdf$/i, '')}`).trim(),
+        subtotal: sub || Math.max(0, tot - vat),
+        vat_amount: vat,
+        total_amount: tot || (sub + vat)
+      };
+    }
+
+    // Fallback đọc nội bộ trên trình duyệt nếu Apps Script chưa gắn GEMINI_API_KEY
+    async function parsePdfFallbackBrowser(file) {
       const arrayBuffer = await file.arrayBuffer();
       const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-      let fullText = '';
+      let rawText = '';
       for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
         const page = await pdf.getPage(pageNum);
         const textContent = await page.getTextContent();
-        const pageStr = textContent.items.map(item => item.str).join(' ');
-        fullText += '\n' + pageStr;
+        rawText += '\n' + textContent.items.map(item => item.str).join(' ');
       }
-      return fullText;
-    }
-
-    function parseMoneyValue(raw) {
-      if (!raw) return 0;
-      let cleaned = String(raw).trim().replace(/[^\d.,]/g, '');
-      if (!cleaned) return 0;
-      // Chuẩn hóa định dạng số tiền VN (12.500.000 hoặc 12,500,000 hoặc 12,500,000.00)
-      if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(cleaned)) {
-        cleaned = cleaned.replace(/\./g, '').replace(',', '.');
-      } else if (/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(cleaned)) {
-        cleaned = cleaned.replace(/,/g, '');
-      } else {
-        cleaned = cleaned.replace(/[.,]/g, '');
-      }
-      return Math.round(Number(cleaned)) || 0;
-    }
-
-    function parseVietnameseInvoiceText(rawText, fileName) {
       const text = rawText.replace(/\s+/g, ' ').trim();
       const todayIso = new Date().toISOString().split('T')[0];
 
-      // 1. Tìm tất cả Mã số thuế (10 chữ số hoặc 10-3 chữ số) & khớp với danh sách Vendors
       const taxMatches = text.match(/\b\d{10}(?:-\d{3})?\b/g) || [];
       let matchedVendor = null;
       for (const tax of taxMatches) {
-        const cleanTax = tax.replace(/\s+/g, '');
-        const found = vendors.find(v => String(v.tax_code || '').replace(/\s+/g, '') === cleanTax);
-        if (found) {
-          matchedVendor = found;
-          break;
-        }
+        const found = vendors.find(v => String(v.tax_code || '').replace(/\s+/g, '') === tax);
+        if (found) { matchedVendor = found; break; }
       }
-      if (!matchedVendor && vendors.length > 0) {
-        matchedVendor = vendors[0];
-      }
+      if (!matchedVendor) matchedVendor = vendors[0] || null;
 
-      const vendorId = matchedVendor ? matchedVendor.vendor_id : '';
-      const terms = matchedVendor ? (Number(matchedVendor.payment_terms) || 30) : 30;
+      const invMatch = text.match(/(?:Số\s*(?:hóa\s*đơn|HĐ)|Invoice\s*No\.?)\s*[:.]?\s*(\d{5,8})/i);
+      const invoiceNo = invMatch ? invMatch[1] : file.name.replace(/\.pdf$/i, '').slice(0, 20);
 
-      // 2. Số hóa đơn (Invoice No)
-      let invoiceNo = '';
-      const invMatch = text.match(/(?:Số\s*(?:hóa\s*đơn|HĐ)|Invoice\s*No\.?|No\.?)\s*[:.]?\s*(\d{5,8})/i);
-      if (invMatch) {
-        invoiceNo = invMatch[1];
-      } else {
-        const fileNumMatch = fileName.match(/(\d{6,8})/);
-        invoiceNo = fileNumMatch ? fileNumMatch[1] : fileName.replace(/\.pdf$/i, '').slice(0, 20);
-      }
-
-      // 3. Ngày hóa đơn (Invoice Date)
       let invoiceDate = todayIso;
       const vnDateMatch = text.match(/Ngày\s*(\d{1,2})\s*tháng\s*(\d{1,2})\s*năm\s*(20\d{2})/i);
-      const slashDateMatch = text.match(/(?:Ngày\s*(?:lập|HĐ|hóa\s*đơn)|Date)\s*[:.]?\s*(\d{1,2})[\/\-](\d{1,2})[\/\-](20\d{2})/i)
-        || text.match(/\b(\d{1,2})[\/\-](\d{1,2})[\/\-](20\d{2})\b/);
-
       if (vnDateMatch) {
-        const dd = vnDateMatch[1].padStart(2, '0');
-        const mm = vnDateMatch[2].padStart(2, '0');
-        invoiceDate = `${vnDateMatch[3]}-${mm}-${dd}`;
-      } else if (slashDateMatch) {
-        const dd = slashDateMatch[1].padStart(2, '0');
-        const mm = slashDateMatch[2].padStart(2, '0');
-        invoiceDate = `${slashDateMatch[3]}-${mm}-${dd}`;
-      }
-
-      // Tính Due Date theo Payment Terms của NCC
-      const dObj = new Date(invoiceDate);
-      if (!isNaN(dObj.getTime())) {
-        dObj.setDate(dObj.getDate() + terms);
-      }
-      const dueDate = !isNaN(dObj.getTime()) ? dObj.toISOString().split('T')[0] : invoiceDate;
-
-      // 4. Số PO (nếu có)
-      const poMatch = text.match(/\b(PO[-\s]?\d{2,4}[-\s]?\d+)\b/i);
-      const poNumber = poMatch ? poMatch[1].replace(/\s+/g, '') : '';
-
-      // 5. Tiền hàng trước thuế, Thuế VAT & Tổng tiền thanh toán
-      const subMatch = text.match(/(?:Cộng\s*tiền\s*hàng(?:\s*hóa,?\s*dịch\s*vụ)?|Tiền\s*trước\s*thuế|Sub\s*total|Total\s*amount\s*without\s*VAT)[^0-9]{0,25}([\d.,]{4,})/i);
-      const vatMatch = text.match(/(?:Tiền\s*thuế\s*GTGT|Tiền\s*thuế\s*VAT|VAT\s*amount)[^0-9]{0,25}([\d.,]{3,})/i);
-      const totalMatch = text.match(/(?:Tổng\s*cộng\s*tiền\s*thanh\s*toán|Tổng\s*tiền\s*thanh\s*toán|Total\s*payment)[^0-9]{0,25}([\d.,]{4,})/i);
-
-      let subtotal = subMatch ? parseMoneyValue(subMatch[1]) : 0;
-      let vatAmount = vatMatch ? parseMoneyValue(vatMatch[1]) : 0;
-      let totalAmount = totalMatch ? parseMoneyValue(totalMatch[1]) : 0;
-
-      if (!subtotal && totalAmount > 0) {
-        subtotal = Math.max(0, totalAmount - vatAmount);
-      }
-      if (!totalAmount) {
-        totalAmount = subtotal + vatAmount;
+        invoiceDate = `${vnDateMatch[3]}-${vnDateMatch[2].padStart(2, '0')}-${vnDateMatch[1].padStart(2, '0')}`;
       }
 
       return {
-        file_name: fileName,
-        vendor_id: vendorId,
+        source: 'Regex',
+        file_name: file.name,
+        ai_vendor_hint: '',
+        vendor_id: matchedVendor ? matchedVendor.vendor_id : '',
         invoice_no: invoiceNo,
         invoice_date: invoiceDate,
-        due_date: dueDate,
-        po_number: poNumber,
-        description: `HĐ PDF: ${fileName.replace(/\.pdf$/i, '')}`,
-        subtotal: subtotal,
-        vat_amount: vatAmount,
-        total_amount: totalAmount
+        due_date: calcDueDateByVendor(matchedVendor, invoiceDate),
+        po_number: '',
+        description: `HĐ PDF: ${file.name.replace(/\.pdf$/i, '')}`,
+        subtotal: 0,
+        vat_amount: 0,
+        total_amount: 0
       };
     }
 
     async function processPdfFiles(files) {
       const statusEl = document.getElementById('pdfParsingStatus');
       const statusText = document.getElementById('pdfParsingText');
+      const statusCounter = document.getElementById('pdfParsingCounter');
       statusEl.classList.remove('hidden');
 
       for (let i = 0; i < files.length; i++) {
-        statusText.textContent = `Đang đọc file (${i + 1}/${files.length}): ${files[i].name}...`;
+        statusText.textContent = `Gemini AI đang đọc & bóc tách: ${files[i].name}...`;
+        statusCounter.textContent = `${i + 1}/${files.length}`;
         try {
-          const text = await extractTextFromPdfFile(files[i]);
-          const parsed = parseVietnameseInvoiceText(text, files[i].name);
+          const parsed = await parsePdfViaGeminiAppsScript(files[i]);
           parsedPdfRows.push(parsed);
-        } catch (err) {
-          console.error('Lỗi đọc PDF:', files[i].name, err);
-          parsedPdfRows.push({
-            file_name: files[i].name,
-            vendor_id: vendors[0]?.vendor_id || '',
-            invoice_no: files[i].name.replace(/\.pdf$/i, ''),
-            invoice_date: new Date().toISOString().split('T')[0],
-            due_date: new Date().toISOString().split('T')[0],
-            po_number: '',
-            description: `HĐ PDF: ${files[i].name}`,
-            subtotal: 0,
-            vat_amount: 0,
-            total_amount: 0
-          });
+        } catch (aiErr) {
+          console.warn('Gemini AI fallback sang trình duyệt:', aiErr.message);
+          try {
+            const fallbackRow = await parsePdfFallbackBrowser(files[i]);
+            parsedPdfRows.push(fallbackRow);
+          } catch (fbErr) {
+            parsedPdfRows.push({
+              source: 'Manual',
+              file_name: files[i].name,
+              ai_vendor_hint: '',
+              vendor_id: vendors[0]?.vendor_id || '',
+              invoice_no: files[i].name.replace(/\.pdf$/i, ''),
+              invoice_date: new Date().toISOString().split('T')[0],
+              due_date: new Date().toISOString().split('T')[0],
+              po_number: '',
+              description: `HĐ PDF: ${files[i].name}`,
+              subtotal: 0,
+              vat_amount: 0,
+              total_amount: 0
+            });
+          }
         }
+        renderPdfPreviewTable();
       }
 
       statusEl.classList.add('hidden');
-      renderPdfPreviewTable();
     }
 
     function updatePdfRowField(idx, field, val) {
@@ -1182,12 +1206,7 @@
         parsedPdfRows[idx][field] = val;
         if (field === 'vendor_id' || field === 'invoice_date') {
           const v = vendors.find(item => item.vendor_id === parsedPdfRows[idx].vendor_id);
-          const terms = v ? (Number(v.payment_terms) || 30) : 30;
-          const d = new Date(parsedPdfRows[idx].invoice_date);
-          if (!isNaN(d.getTime())) {
-            d.setDate(d.getDate() + terms);
-            parsedPdfRows[idx].due_date = d.toISOString().split('T')[0];
-          }
+          parsedPdfRows[idx].due_date = calcDueDateByVendor(v, parsedPdfRows[idx].invoice_date);
         }
       }
       renderPdfPreviewTable();
@@ -1211,7 +1230,7 @@
 
       wrap.classList.remove('hidden');
       btn.disabled = false;
-      document.getElementById('pdfPreviewTitle').textContent = `Đã bóc tách ${parsedPdfRows.length} hóa đơn PDF (Có thể bấm vào ô để chỉnh sửa trước khi lưu):`;
+      document.getElementById('pdfPreviewTitle').textContent = `Đã bóc tách ${parsedPdfRows.length} hóa đơn PDF (Kiểm tra & sửa trực tiếp nếu cần):`;
 
       const vendorOptionsHtml = (selectedId) => vendors.map(v =>
         `<option value="${v.vendor_id}" ${v.vendor_id === selectedId ? 'selected' : ''}>${v.vendor_id} - ${v.vendor_name}</option>`
@@ -1219,7 +1238,15 @@
 
       tbody.innerHTML = parsedPdfRows.map((r, idx) => `
         <tr class="hover:bg-slate-50">
-          <td class="p-2 max-w-[140px] truncate text-slate-500 font-medium" title="${r.file_name}">${r.file_name}</td>
+          <td class="p-2 max-w-[160px]">
+            <div class="flex items-center gap-1.5">
+              <span class="px-1.5 py-0.5 text-[10px] font-bold rounded ${r.source === 'AI' ? 'bg-indigo-100 text-indigo-700' : 'bg-amber-100 text-amber-700'}">
+                ${r.source === 'AI' ? '✨ AI' : r.source}
+              </span>
+              <span class="truncate text-slate-600 font-medium" title="${r.file_name}">${r.file_name}</span>
+            </div>
+            ${r.ai_vendor_hint ? `<div class="text-[10px] text-slate-400 truncate mt-0.5" title="${r.ai_vendor_hint}">AI đọc: ${r.ai_vendor_hint}</div>` : ''}
+          </td>
           <td class="p-2">
             <select onchange="updatePdfRowField(${idx}, 'vendor_id', this.value)" class="w-44 px-2 py-1 text-xs border border-slate-200 rounded bg-white focus:border-indigo-500">
               ${vendorOptionsHtml(r.vendor_id)}
@@ -1233,6 +1260,9 @@
           </td>
           <td class="p-2">
             <input type="date" value="${r.due_date}" onchange="updatePdfRowField(${idx}, 'due_date', this.value)" class="px-1.5 py-1 text-xs border border-slate-200 rounded" />
+          </td>
+          <td class="p-2">
+            <input type="text" value="${r.po_number}" onchange="updatePdfRowField(${idx}, 'po_number', this.value)" placeholder="PO..." class="w-20 px-2 py-1 text-xs font-mono border border-slate-200 rounded" />
           </td>
           <td class="p-2 text-right">
             <input type="number" value="${r.subtotal}" onchange="updatePdfRowField(${idx}, 'subtotal', this.value)" class="w-28 px-2 py-1 text-xs text-right border border-slate-200 rounded" />
@@ -1256,7 +1286,7 @@
       btn.disabled = true;
       btn.textContent = t('common.saving');
 
-      const payloadRows = validRows.map(({ file_name, ...rest }) => rest);
+      const payloadRows = validRows.map(({ file_name, source, ai_vendor_hint, ...rest }) => rest);
 
       try {
         const user = sessionStorage.getItem('ap_smart_demo_user') || localStorage.getItem('ar_smart_user') || 'sonca';
