@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>AP-Smart — Thanh toán &amp; Lập UNC</title>
+    <title>AP-Smart | Thanh toán &amp; Lập UNC</title>
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <style>
         :root {
@@ -15,7 +15,6 @@
             --primary: #2563eb;
             --primary-soft: #eff6ff;
             --success: #16a34a;
-            --warning: #d97706;
             --danger: #dc2626;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -35,241 +34,151 @@
             position: sticky;
             top: 0;
             z-index: 100;
+            gap: 12px;
+            flex-wrap: wrap;
         }
         .brand { font-size: 18px; font-weight: 700; color: var(--primary); display: flex; align-items: center; gap: 10px; }
         .nav { display: flex; gap: 8px; flex-wrap: wrap; }
-        .nav a {
-            text-decoration: none;
-            color: var(--muted);
-            font-size: 14px;
-            font-weight: 500;
-            padding: 6px 12px;
-            border-radius: 6px;
-        }
+        .nav a { text-decoration: none; color: var(--muted); font-size: 14px; font-weight: 500; padding: 6px 12px; border-radius: 6px; }
         .nav a:hover, .nav a.active { background: var(--primary-soft); color: var(--primary); }
-        .user-box { display: flex; align-items: center; gap: 12px; font-size: 13px; }
-        .user-role {
-            background: #f1f5f9;
-            padding: 2px 8px;
-            border-radius: 999px;
-            font-weight: 600;
-            font-size: 11px;
-            text-transform: uppercase;
-            color: #334155;
-        }
-        .btn-logout {
-            border: 1px solid var(--border);
-            background: #fff;
-            padding: 5px 10px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 13px;
-        }
+        .user-box { display: flex; align-items: center; gap: 10px; font-size: 13px; flex-wrap: wrap; }
+        .user-role { background: #f1f5f9; padding: 2px 8px; border-radius: 999px; font-weight: 600; font-size: 11px; text-transform: uppercase; color: #334155; }
+        .ap-lang-select { background: #f8fafc; border: 1px solid var(--border); border-radius: 6px; padding: 5px 8px; font-size: 12px; font-weight: 600; color: #334155; cursor: pointer; }
+        .btn-logout { border: 1px solid var(--border); background: #fff; padding: 5px 10px; border-radius: 6px; cursor: pointer; font-size: 13px; }
 
         .container { max-width: 1400px; margin: 0 auto; padding: 20px 24px; }
-        .header-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 16px;
-            flex-wrap: wrap;
-            gap: 12px;
-        }
+        .header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 12px; }
         .header-row h1 { font-size: 22px; font-weight: 700; }
         .actions { display: flex; gap: 8px; flex-wrap: wrap; }
 
-        .btn {
-            border: none;
-            padding: 8px 14px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-weight: 500;
-            font-size: 13px;
-        }
+        .btn { border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-weight: 500; font-size: 13px; }
         .btn-primary { background: var(--primary); color: #fff; }
-        .btn-primary:hover { background: #1d4ed8; }
         .btn-success { background: var(--success); color: #fff; }
         .btn-danger { background: var(--danger); color: #fff; }
         .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
         .btn-sm { padding: 4px 8px; font-size: 12px; }
 
-        .card {
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            overflow: hidden;
-            margin-bottom: 18px;
-        }
-        .card-header {
-            padding: 12px 16px;
-            border-bottom: 1px solid var(--border);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: #f8fafc;
-        }
+        .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; margin-bottom: 18px; }
+        .card-header { padding: 12px 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; background: #f8fafc; }
         .card-header h2 { font-size: 15px; font-weight: 700; }
         .table-wrap { overflow-x: auto; }
         table { width: 100%; border-collapse: collapse; font-size: 13px; }
         th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
         th { background: #f8fafc; color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; }
         td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
-        .badge {
-            display: inline-block;
-            padding: 2px 8px;
-            border-radius: 999px;
-            font-size: 11px;
-            font-weight: 600;
-        }
+        .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
         .b-pending { background: #fef3c7; color: #92400e; }
         .b-paid { background: #dcfce7; color: #166534; }
         .empty { text-align: center; color: var(--muted); padding: 24px; }
 
-        /* Modal */
-        .modal-backdrop {
-            position: fixed;
-            inset: 0;
-            background: rgba(15, 23, 42, 0.45);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            z-index: 1000;
-            padding: 16px;
-        }
+        .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); display: none; align-items: center; justify-content: center; z-index: 1000; padding: 16px; }
         .modal-backdrop.open { display: flex; }
-        .modal {
-            background: #fff;
-            border-radius: 12px;
-            width: 100%;
-            max-width: 520px;
-            padding: 20px;
-            box-shadow: 0 20px 50px rgba(0,0,0,0.15);
-        }
-        .modal-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 14px;
-            border-bottom: 1px solid var(--border);
-            padding-bottom: 10px;
-        }
+        .modal { background: #fff; border-radius: 12px; width: 100%; max-width: 520px; padding: 20px; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
         .field { margin-bottom: 12px; }
         .field label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
-        .field input, .field select {
-            width: 100%;
-            padding: 8px 10px;
-            border: 1px solid var(--border);
-            border-radius: 6px;
-            font-size: 13px;
-        }
-        .qr-box {
-            text-align: center;
-            padding: 12px;
-            background: #f8fafc;
-            border: 1px solid var(--border);
-            border-radius: 8px;
-        }
+        .field input, .field select { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; }
+        .qr-box { text-align: center; padding: 12px; background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; }
         .qr-box img { max-width: 240px; width: 100%; border-radius: 8px; }
     </style>
 </head>
-<body>
+<body data-title-key="pay.title">
     <header class="topbar">
         <div class="brand">
             <span>AP-Smart</span>
             <span id="companyName" style="font-size:13px;font-weight:500;color:#64748b;"></span>
         </div>
         <nav class="nav">
-            <a href="ap-dashboard.html">Dashboard</a>
-            <a href="vendors.html">Nhà cung cấp</a>
-            <a href="ap-invoices.html">Hóa đơn đầu vào</a>
-            <a href="payments.html" class="active">Thanh toán &amp; UNC</a>
+            <a href="ap-dashboard.html" data-i18n="nav.dashboard">Tổng quan</a>
+            <a href="vendors.html" data-i18n="nav.vendors">Nhà cung cấp</a>
+            <a href="ap-invoices.html" data-i18n="nav.invoices">Hóa đơn đầu vào</a>
+            <a href="payments.html" class="active" data-i18n="nav.payments">Thanh toán &amp; UNC</a>
         </nav>
         <div class="user-box">
+            <div data-lang-mount="light"></div>
             <span id="userFullName" class="user-name">...</span>
             <span id="userRole" class="user-role">...</span>
-            <button class="btn-logout" onclick="apAuth.signOut()">Đăng xuất</button>
+            <button class="btn-logout" onclick="apAuth.signOut()">Logout</button>
         </div>
     </header>
 
     <main class="container">
         <div class="header-row">
-            <h1>Quản lý Thanh toán &amp; Đợt chi (UNC)</h1>
+            <h1 data-i18n="pay.h1">Thanh toán &amp; Lập Ủy nhiệm chi</h1>
             <div class="actions">
-                <button class="btn btn-outline" onclick="exportPaymentsExcel()">Xuất Excel UNC</button>
-                <button class="btn btn-primary btn-create" onclick="openCreateModal()">+ Lập phiếu chi mới</button>
+                <button class="btn btn-outline" onclick="exportPaymentsExcel()" data-i18n="pay.exportUnc">⬇ Xuất Excel UNC</button>
+                <button class="btn btn-primary btn-create" onclick="openCreateModal()" data-i18n="pay.tab.run">+ Lập phiếu chi</button>
             </div>
         </div>
 
         <div class="card">
             <div class="card-header">
-                <h2>Danh sách đợt thanh toán (ap_payments)</h2>
-                <button class="btn btn-outline btn-sm" onclick="loadData()">Tải lại</button>
+                <h2 data-i18n="pay.tab.history">Lịch sử Chi tiền (ap_payments)</h2>
+                <button class="btn btn-outline btn-sm" onclick="loadData()" data-i18n="common.refresh">Làm mới</button>
             </div>
             <div class="table-wrap">
                 <table>
                     <thead>
                         <tr>
-                            <th>Mã đợt</th>
-                            <th>Ngày chi</th>
-                            <th>Số HĐ</th>
-                            <th>Nhà cung cấp</th>
-                            <th>Tài khoản nhận</th>
-                            <th class="num">Số tiền chi</th>
-                            <th>Nội dung CK</th>
-                            <th>Trạng thái</th>
-                            <th>Thao tác</th>
+                            <th data-i18n="pay.hist.thId">Mã đợt</th>
+                            <th data-i18n="pay.hist.thDate">Ngày chi</th>
+                            <th data-i18n="pay.hist.thAp">Số HĐ</th>
+                            <th data-i18n="pay.hist.thVendor">Nhà cung cấp</th>
+                            <th data-i18n="pay.hist.thAcc">TK nhận</th>
+                            <th class="num" data-i18n="pay.hist.thAmt">Số tiền chi</th>
+                            <th data-i18n="pay.hist.thNotes">Nội dung CK</th>
+                            <th data-i18n="inv.th.status">Trạng thái</th>
+                            <th data-i18n="inv.th.action">Thao tác</th>
                         </tr>
                     </thead>
                     <tbody id="paymentsBody">
-                        <tr><td colspan="9" class="empty">Đang tải dữ liệu...</td></tr>
+                        <tr><td colspan="9" class="empty">...</td></tr>
                     </tbody>
                 </table>
             </div>
         </div>
     </main>
 
-    <!-- Modal Lập phiếu chi -->
     <div class="modal-backdrop" id="payModal">
         <div class="modal">
             <div class="modal-header">
-                <h2 style="font-size:17px;">Lập phiếu chi / UNC mới</h2>
-                <button class="btn btn-outline btn-sm" onclick="closeModal('payModal')">Đóng</button>
+                <h2 style="font-size:17px;" data-i18n="pay.formTitle">Ghi nhận Lệnh chi vào hệ thống</h2>
+                <button class="btn btn-outline btn-sm" onclick="closeModal('payModal')" data-i18n="common.close">Đóng</button>
             </div>
             <form id="payForm" onsubmit="savePayment(event)">
                 <div class="field">
-                    <label>Chọn hóa đơn đã duyệt còn dư nợ *</label>
+                    <label data-i18n="pay.listHeader">Hóa đơn đã duyệt chi *</label>
                     <select id="invoiceSelect" required onchange="onInvoiceSelect()"></select>
                 </div>
                 <div class="field">
-                    <label>Mã đợt chi (Batch Code) *</label>
-                    <input type="text" id="batchCode" required placeholder="VD: UNC-202612-01" />
+                    <label data-i18n="pay.hist.thId">Mã đợt chi *</label>
+                    <input type="text" id="batchCode" required placeholder="UNC-202612-01" />
                 </div>
                 <div class="field">
-                    <label>Ngày thanh toán *</label>
+                    <label data-i18n="pay.dateLabel">Ngày chi tiền *</label>
                     <input type="date" id="paymentDate" required />
                 </div>
                 <div class="field">
-                    <label>Số tiền chi (VNĐ) *</label>
+                    <label data-i18n="pay.payThisRun">Số tiền chi *</label>
                     <input type="number" id="payAmount" step="1" min="1" required />
                 </div>
                 <div class="field">
-                    <label>Nội dung chuyển khoản</label>
+                    <label data-i18n="pay.notes">Nội dung chuyển khoản</label>
                     <input type="text" id="transferContent" />
                 </div>
                 <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;">
-                    <button type="button" class="btn btn-outline" onclick="closeModal('payModal')">Hủy</button>
-                    <button type="submit" class="btn btn-primary">Lưu phiếu chi</button>
+                    <button type="button" class="btn btn-outline" onclick="closeModal('payModal')" data-i18n="common.cancel">Hủy</button>
+                    <button type="submit" class="btn btn-primary" data-i18n="common.save">Lưu</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- Modal VietQR -->
     <div class="modal-backdrop" id="qrModal">
         <div class="modal" style="max-width:380px;">
             <div class="modal-header">
-                <h2 style="font-size:16px;">Quét mã VietQR</h2>
-                <button class="btn btn-outline btn-sm" onclick="closeModal('qrModal')">Đóng</button>
+                <h2 style="font-size:16px;" data-i18n="pay.qr.badge">VietQR</h2>
+                <button class="btn btn-outline btn-sm" onclick="closeModal('qrModal')" data-i18n="pay.qr.close">Đóng</button>
             </div>
             <div class="qr-box">
                 <img id="qrImg" src="" alt="VietQR" />
@@ -278,10 +187,10 @@
         </div>
     </div>
 
-    <!-- Đúng thứ tự 3 script bắt buộc -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="supabase-config.js"></script>
     <script src="auth.js"></script>
+    <script src="i18n_2.js"></script>
 
     <script>
         let allPayments = [];
@@ -310,11 +219,7 @@
 
             allPayments = payRes.data || [];
             allVendors = venRes.data || [];
-            approvedInvoices = (invRes.data || []).filter(inv => {
-                const rem = Number(inv.remaining_amount ?? (inv.total_amount - inv.paid_amount));
-                return rem > 0;
-            });
-
+            approvedInvoices = (invRes.data || []).filter(inv => Number(inv.remaining_amount ?? (inv.total_amount - inv.paid_amount)) > 0);
             renderPayments();
         }
 
@@ -323,7 +228,7 @@
             const canEdit = window.apAuth.canEdit();
 
             if (!allPayments.length) {
-                body.innerHTML = '<tr><td colspan="9" class="empty">Chưa có đợt thanh toán nào.</td></tr>';
+                body.innerHTML = `<tr><td colspan="9" class="empty">${window.t('pay.emptyTitle')}</td></tr>`;
                 return;
             }
 
@@ -335,14 +240,14 @@
                         <td>${p.payment_date || ''}</td>
                         <td>${p.invoice_no || ''}</td>
                         <td>${p.vendor_name}</td>
-                        <td>${p.bank_account ? `${p.bank_account} (${p.bank_bin || 'QR'})` : '<span style="color:#94a3b8;">Chưa có</span>'}</td>
+                        <td>${p.bank_account ? `${p.bank_account} (${p.bank_bin || 'QR'})` : window.t('pay.missingBank')}</td>
                         <td class="num"><strong>${fmtMoney(p.amount)}</strong></td>
                         <td>${p.transfer_content || ''}</td>
-                        <td><span class="badge ${isPaid ? 'b-paid' : 'b-pending'}">${p.status}</span></td>
+                        <td><span class="badge ${isPaid ? 'b-paid' : 'b-pending'}">${isPaid ? window.t('inv.badge.paid') : window.t('inv.badge.pending')}</span></td>
                         <td>
-                            ${p.bank_bin && p.bank_account ? `<button class="btn btn-outline btn-sm" onclick="showQR('${p.id}')">VietQR</button>` : ''}
-                            ${!isPaid && canEdit ? `<button class="btn btn-success btn-sm" onclick="confirmPaid('${p.id}')">Xác nhận đã chi</button>` : ''}
-                            ${!isPaid && canEdit ? `<button class="btn btn-danger btn-sm" onclick="deletePayment('${p.id}')">Xóa</button>` : ''}
+                            ${p.bank_bin && p.bank_account ? `<button class="btn btn-outline btn-sm" onclick="showQR('${p.id}')">${window.t('pay.scanQr')}</button>` : ''}
+                            ${!isPaid && canEdit ? `<button class="btn btn-success btn-sm" onclick="confirmPaid('${p.id}')">✓</button>` : ''}
+                            ${!isPaid && canEdit ? `<button class="btn btn-danger btn-sm" onclick="deletePayment('${p.id}')">${window.t('common.clear')}</button>` : ''}
                         </td>
                     </tr>
                 `;
@@ -351,14 +256,13 @@
 
         function openCreateModal() {
             const sel = document.getElementById('invoiceSelect');
-            sel.innerHTML = '<option value="">-- Chọn hóa đơn --</option>' +
+            sel.innerHTML = `<option value="">${window.t('inv.modal.selectVendor')}</option>` +
                 approvedInvoices.map(inv => {
                     const rem = Number(inv.remaining_amount ?? (inv.total_amount - inv.paid_amount));
-                    return `<option value="${inv.id}">${inv.invoice_no} — ${inv.vendor_name} (Còn: ${fmtMoney(rem)})</option>`;
+                    return `<option value="${inv.id}">${inv.invoice_no} — ${inv.vendor_name} (${fmtMoney(rem)})</option>`;
                 }).join('');
 
-            const now = new Date();
-            const dStr = now.toISOString().split('T')[0];
+            const dStr = new Date().toISOString().split('T')[0];
             document.getElementById('paymentDate').value = dStr;
             document.getElementById('batchCode').value = `UNC-${dStr.replace(/-/g, '')}-01`;
             document.getElementById('payAmount').value = '';
@@ -367,11 +271,9 @@
         }
 
         function onInvoiceSelect() {
-            const id = document.getElementById('invoiceSelect').value;
-            const inv = approvedInvoices.find(x => x.id === id);
+            const inv = approvedInvoices.find(x => x.id === document.getElementById('invoiceSelect').value);
             if (!inv) return;
-            const rem = Number(inv.remaining_amount ?? (inv.total_amount - inv.paid_amount));
-            document.getElementById('payAmount').value = rem;
+            document.getElementById('payAmount').value = Number(inv.remaining_amount ?? (inv.total_amount - inv.paid_amount));
             document.getElementById('transferContent').value = `TT HD ${inv.invoice_no} ${inv.vendor_code}`;
         }
 
@@ -379,12 +281,11 @@
             e.preventDefault();
             const sb = window.apAuth.getClient();
             const companyId = window.apAuth.getCompanyId();
-            const invId = document.getElementById('invoiceSelect').value;
-            const inv = approvedInvoices.find(x => x.id === invId);
+            const inv = approvedInvoices.find(x => x.id === document.getElementById('invoiceSelect').value);
             if (!inv) return;
-
             const vendor = allVendors.find(v => v.vendor_code === inv.vendor_code);
-            const payload = {
+
+            const { error } = await sb.from('ap_payments').insert({
                 company_id: companyId,
                 batch_code: document.getElementById('batchCode').value.trim(),
                 payment_date: document.getElementById('paymentDate').value,
@@ -399,13 +300,8 @@
                 transfer_content: document.getElementById('transferContent').value.trim() || null,
                 status: 'Chờ chi',
                 created_by: window.AP_AUTH?.email || null
-            };
-
-            const { error } = await sb.from('ap_payments').insert(payload);
-            if (error) {
-                alert('Lỗi tạo phiếu chi: ' + error.message);
-                return;
-            }
+            });
+            if (error) return alert(error.message);
             closeModal('payModal');
             loadData();
         }
@@ -413,43 +309,27 @@
         async function confirmPaid(paymentId) {
             const p = allPayments.find(x => x.id === paymentId);
             if (!p) return;
-            const refNo = prompt('Nhập số UNC / mã giao dịch ngân hàng (tùy chọn):', '') ?? '';
+            const refNo = prompt('Bank Ref / UNC:', '') ?? '';
             const sb = window.apAuth.getClient();
-
-            const { error: pErr } = await sb.from('ap_payments').update({
-                status: 'Đã chi',
-                reference_no: refNo || null,
-                updated_at: new Date().toISOString()
-            }).eq('id', paymentId);
-
-            if (pErr) {
-                alert('Lỗi cập nhật phiếu chi: ' + pErr.message);
-                return;
-            }
-
+            await sb.from('ap_payments').update({ status: 'Đã chi', reference_no: refNo || null, updated_at: new Date().toISOString() }).eq('id', paymentId);
             if (p.invoice_id) {
                 const { data: inv } = await sb.from('ap_invoices').select('*').eq('id', p.invoice_id).single();
                 if (inv) {
                     const newPaid = Number(inv.paid_amount || 0) + Number(p.amount || 0);
-                    const total = Number(inv.total_amount || 0);
-                    const newStatus = newPaid >= total ? 'Đã thanh toán' : 'Đang thanh toán';
                     await sb.from('ap_invoices').update({
                         paid_amount: newPaid,
-                        status: newStatus,
+                        status: newPaid >= Number(inv.total_amount || 0) ? 'Đã thanh toán' : 'Đang thanh toán',
                         updated_at: new Date().toISOString()
                     }).eq('id', inv.id);
                 }
             }
-
             loadData();
         }
 
         async function deletePayment(id) {
-            if (!confirm('Xóa phiếu chi này?')) return;
-            const sb = window.apAuth.getClient();
-            const { error } = await sb.from('ap_payments').delete().eq('id', id);
-            if (error) alert('Lỗi xóa: ' + error.message);
-            else loadData();
+            if (!confirm('Delete?')) return;
+            await window.apAuth.getClient().from('ap_payments').delete().eq('id', id);
+            loadData();
         }
 
         function showQR(id) {
@@ -457,37 +337,27 @@
             if (!p || !p.bank_bin || !p.bank_account) return;
             const addInfo = encodeURIComponent(p.transfer_content || `TT ${p.invoice_no}`);
             const accName = encodeURIComponent(p.account_holder || p.vendor_name);
-            const url = `https://img.vietqr.io/image/${p.bank_bin}-${p.bank_account}-compact2.png?amount=${Math.round(p.amount)}&addInfo=${addInfo}&accountName=${accName}`;
-            document.getElementById('qrImg').src = url;
-            document.getElementById('qrInfo').innerHTML =
-                `<strong>${p.vendor_name}</strong><br/>STK: ${p.bank_account}<br/>Số tiền: <strong>${fmtMoney(p.amount)}</strong><br/>ND: ${p.transfer_content || ''}`;
+            document.getElementById('qrImg').src = `https://img.vietqr.io/image/${p.bank_bin}-${p.bank_account}-compact2.png?amount=${Math.round(p.amount)}&addInfo=${addInfo}&accountName=${accName}`;
+            document.getElementById('qrInfo').innerHTML = `<strong>${p.vendor_name}</strong><br/>${window.t('pay.qr.acc')} ${p.bank_account}<br/>${fmtMoney(p.amount)}<br/>${window.t('pay.qr.memo')} ${p.transfer_content || ''}`;
             document.getElementById('qrModal').classList.add('open');
         }
 
         function exportPaymentsExcel() {
-            if (!allPayments.length) {
-                alert('Không có dữ liệu để xuất.');
-                return;
-            }
+            if (!allPayments.length) return;
             const rows = allPayments.map(p => ({
-                'Mã đợt': p.batch_code,
-                'Ngày chi': p.payment_date,
-                'Số HĐ': p.invoice_no,
-                'Mã NCC': p.vendor_code,
-                'Tên NCC': p.vendor_name,
-                'Ngân hàng (BIN)': p.bank_bin || '',
-                'Số TK': p.bank_account || '',
-                'Chủ TK': p.account_holder || '',
-                'Số tiền': Number(p.amount || 0),
-                'Nội dung CK': p.transfer_content || '',
-                'Trạng thái': p.status,
-                'Số UNC': p.reference_no || ''
+                Batch: p.batch_code, Date: p.payment_date, Invoice: p.invoice_no, Vendor: p.vendor_name,
+                BIN: p.bank_bin || '', Account: p.bank_account || '', Amount: Number(p.amount || 0),
+                Memo: p.transfer_content || '', Status: p.status, Ref: p.reference_no || ''
             }));
             const ws = XLSX.utils.json_to_sheet(rows);
             const wb = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(wb, ws, 'UNC_Payments');
             XLSX.writeFile(wb, `AP_Smart_Payments_${new Date().toISOString().split('T')[0]}.xlsx`);
         }
+
+        window.onLanguageChanged = function() {
+            renderPayments();
+        };
 
         document.addEventListener('DOMContentLoaded', loadData);
     </script>
