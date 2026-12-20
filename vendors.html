@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>AP-Smart — Danh mục Nhà cung cấp</title>
+    <title>AP-Smart | Quản lý Nhà cung cấp</title>
     <style>
         :root {
             --bg: #f8fafc;
@@ -13,17 +13,10 @@
             --muted: #64748b;
             --primary: #2563eb;
             --primary-soft: #eff6ff;
-            --success: #16a34a;
-            --warning: #d97706;
             --danger: #dc2626;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; }
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background: var(--bg);
-            color: var(--text);
-            min-height: 100vh;
-        }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
         .topbar {
             background: #fff;
             border-bottom: 1px solid var(--border);
@@ -34,193 +27,90 @@
             position: sticky;
             top: 0;
             z-index: 100;
+            gap: 12px;
+            flex-wrap: wrap;
         }
         .brand { font-size: 18px; font-weight: 700; color: var(--primary); display: flex; align-items: center; gap: 10px; }
         .nav { display: flex; gap: 8px; flex-wrap: wrap; }
-        .nav a {
-            text-decoration: none;
-            color: var(--muted);
-            font-size: 14px;
-            font-weight: 500;
-            padding: 6px 12px;
-            border-radius: 6px;
-        }
+        .nav a { text-decoration: none; color: var(--muted); font-size: 14px; font-weight: 500; padding: 6px 12px; border-radius: 6px; }
         .nav a:hover, .nav a.active { background: var(--primary-soft); color: var(--primary); }
-        .user-box { display: flex; align-items: center; gap: 12px; font-size: 13px; }
-        .user-role {
-            background: #f1f5f9;
-            padding: 2px 8px;
-            border-radius: 999px;
-            font-weight: 600;
-            font-size: 11px;
-            text-transform: uppercase;
-            color: #334155;
-        }
-        .btn-logout {
-            border: 1px solid var(--border);
-            background: #fff;
-            padding: 5px 10px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 13px;
-        }
+        .user-box { display: flex; align-items: center; gap: 10px; font-size: 13px; flex-wrap: wrap; }
+        .user-role { background: #f1f5f9; padding: 2px 8px; border-radius: 999px; font-weight: 600; font-size: 11px; text-transform: uppercase; color: #334155; }
+        .ap-lang-select { background: #f8fafc; border: 1px solid var(--border); border-radius: 6px; padding: 5px 8px; font-size: 12px; font-weight: 600; color: #334155; cursor: pointer; }
+        .btn-logout { border: 1px solid var(--border); background: #fff; padding: 5px 10px; border-radius: 6px; cursor: pointer; font-size: 13px; }
 
         .container { max-width: 1400px; margin: 0 auto; padding: 20px 24px; }
-        .header-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 16px;
-            flex-wrap: wrap;
-            gap: 12px;
-        }
+        .header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 12px; }
         .header-row h1 { font-size: 22px; font-weight: 700; }
 
-        .btn {
-            border: none;
-            padding: 8px 14px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-weight: 500;
-            font-size: 13px;
-        }
+        .btn { border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-weight: 500; font-size: 13px; }
         .btn-primary { background: var(--primary); color: #fff; }
-        .btn-primary:hover { background: #1d4ed8; }
         .btn-danger { background: var(--danger); color: #fff; }
         .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
         .btn-sm { padding: 4px 8px; font-size: 12px; }
 
-        .toolbar {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-            margin-bottom: 14px;
-            background: #fff;
-            border: 1px solid var(--border);
-            padding: 12px;
-            border-radius: 10px;
-        }
-        .toolbar input, .toolbar select {
-            padding: 7px 10px;
-            border: 1px solid var(--border);
-            border-radius: 6px;
-            font-size: 13px;
-            background: #fff;
-        }
+        .toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; background: #fff; border: 1px solid var(--border); padding: 12px; border-radius: 10px; }
+        .toolbar input, .toolbar select { padding: 7px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; background: #fff; }
         .toolbar input { flex: 1; min-width: 240px; }
 
-        .card {
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            overflow: hidden;
-        }
+        .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
         .table-wrap { overflow-x: auto; }
         table { width: 100%; border-collapse: collapse; font-size: 13px; }
         th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
         th { background: #f8fafc; color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; }
-        .badge {
-            display: inline-block;
-            padding: 2px 8px;
-            border-radius: 999px;
-            font-size: 11px;
-            font-weight: 600;
-        }
+        .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
         .b-active { background: #dcfce7; color: #166534; }
         .b-inactive { background: #f1f5f9; color: #475569; }
         .empty { text-align: center; color: var(--muted); padding: 28px; }
 
-        /* Modal */
-        .modal-backdrop {
-            position: fixed;
-            inset: 0;
-            background: rgba(15, 23, 42, 0.45);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            z-index: 1000;
-            padding: 16px;
-        }
+        .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); display: none; align-items: center; justify-content: center; z-index: 1000; padding: 16px; }
         .modal-backdrop.open { display: flex; }
-        .modal {
-            background: #fff;
-            border-radius: 12px;
-            width: 100%;
-            max-width: 680px;
-            max-height: 92vh;
-            overflow-y: auto;
-            padding: 20px;
-            box-shadow: 0 20px 50px rgba(0,0,0,0.15);
-        }
-        .modal-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 14px;
-            border-bottom: 1px solid var(--border);
-            padding-bottom: 10px;
-        }
-        .modal-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 12px;
-        }
+        .modal { background: #fff; border-radius: 12px; width: 100%; max-width: 680px; max-height: 92vh; overflow-y: auto; padding: 20px; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+        .modal-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
         @media (max-width: 600px) { .modal-grid { grid-template-columns: 1fr; } }
         .field label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
-        .field input, .field select {
-            width: 100%;
-            padding: 8px 10px;
-            border: 1px solid var(--border);
-            border-radius: 6px;
-            font-size: 13px;
-        }
+        .field input, .field select { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; }
         .full { grid-column: 1 / -1; }
-        .modal-footer {
-            display: flex;
-            justify-content: flex-end;
-            gap: 10px;
-            margin-top: 18px;
-            border-top: 1px solid var(--border);
-            padding-top: 12px;
-        }
+        .modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; border-top: 1px solid var(--border); padding-top: 12px; }
     </style>
 </head>
-<body>
+<body data-title-key="ven.title">
     <header class="topbar">
         <div class="brand">
             <span>AP-Smart</span>
             <span id="companyName" style="font-size:13px;font-weight:500;color:#64748b;"></span>
         </div>
         <nav class="nav">
-            <a href="ap-dashboard.html">Dashboard</a>
-            <a href="vendors.html" class="active">Nhà cung cấp</a>
-            <a href="ap-invoices.html">Hóa đơn đầu vào</a>
-            <a href="payments.html">Thanh toán &amp; UNC</a>
+            <a href="ap-dashboard.html" data-i18n="nav.dashboard">Tổng quan</a>
+            <a href="vendors.html" class="active" data-i18n="nav.vendors">Nhà cung cấp</a>
+            <a href="ap-invoices.html" data-i18n="nav.invoices">Hóa đơn đầu vào</a>
+            <a href="payments.html" data-i18n="nav.payments">Thanh toán &amp; UNC</a>
         </nav>
         <div class="user-box">
+            <div data-lang-mount="light"></div>
             <span id="userFullName" class="user-name">...</span>
             <span id="userRole" class="user-role">...</span>
-            <button class="btn-logout" onclick="apAuth.signOut()">Đăng xuất</button>
+            <button class="btn-logout" onclick="apAuth.signOut()">Logout</button>
         </div>
     </header>
 
     <main class="container">
         <div class="header-row">
-            <h1>Danh mục Nhà cung cấp (ap_vendors)</h1>
-            <button class="btn btn-primary btn-create" onclick="openModal()">+ Thêm nhà cung cấp</button>
+            <h1 data-i18n="ven.h1">Danh mục Nhà cung cấp</h1>
+            <button class="btn btn-primary btn-create" onclick="openModal()" data-i18n="ven.addBtn">+ Thêm Nhà cung cấp</button>
         </div>
 
         <div class="toolbar">
-            <input type="text" id="searchInput" placeholder="Tìm theo mã NCC, tên, MST, số tài khoản..." oninput="renderTable()" />
+            <input type="text" id="searchInput" data-i18n-ph="ven.searchPh" placeholder="Tìm mã NCC, tên, MST..." oninput="renderTable()" />
             <select id="groupFilter" onchange="renderTable()">
-                <option value="">Tất cả nhóm</option>
-                <option value="Nguyên vật liệu">Nguyên vật liệu</option>
-                <option value="Vận chuyển / Logistics">Vận chuyển / Logistics</option>
-                <option value="Dịch vụ / IT">Dịch vụ / IT</option>
-                <option value="Marketing">Marketing</option>
-                <option value="Khác">Khác</option>
+                <option value="" data-i18n="ven.allCat">Tất cả nhóm</option>
+                <option value="Nguyên vật liệu" data-i18n="ven.cat.raw">Nguyên vật liệu</option>
+                <option value="Vận chuyển / Logistics" data-i18n="ven.cat.log">Vận chuyển</option>
+                <option value="Dịch vụ / IT" data-i18n="ven.cat.srv">Dịch vụ</option>
+                <option value="Khác" data-i18n="ven.cat.ovh">Chi phí vận hành</option>
             </select>
-            <button class="btn btn-outline" onclick="loadVendors()">Tải lại</button>
+            <button class="btn btn-outline" onclick="loadVendors()" data-i18n="common.refresh">Làm mới</button>
         </div>
 
         <div class="card">
@@ -228,101 +118,99 @@
                 <table>
                     <thead>
                         <tr>
-                            <th>Mã NCC</th>
-                            <th>Tên nhà cung cấp</th>
+                            <th data-i18n="ven.th.id">Mã NCC</th>
+                            <th data-i18n="ven.th.name">Nhà cung cấp</th>
                             <th>MST</th>
-                            <th>Nhóm</th>
-                            <th>Ngân hàng / STK</th>
-                            <th>Hạn TT (ngày)</th>
-                            <th>Trạng thái</th>
-                            <th>Thao tác</th>
+                            <th data-i18n="ven.th.cat">Phân loại</th>
+                            <th data-i18n="ven.th.bank">Tài khoản thụ hưởng</th>
+                            <th data-i18n="ven.th.terms">Hạn nợ</th>
+                            <th data-i18n="ven.th.status">Trạng thái</th>
+                            <th data-i18n="ven.th.action">Thao tác</th>
                         </tr>
                     </thead>
                     <tbody id="vendorsBody">
-                        <tr><td colspan="8" class="empty">Đang tải dữ liệu...</td></tr>
+                        <tr><td colspan="8" class="empty">...</td></tr>
                     </tbody>
                 </table>
             </div>
         </div>
     </main>
 
-    <!-- Modal Thêm / Sửa NCC -->
     <div class="modal-backdrop" id="vendorModal">
         <div class="modal">
             <div class="modal-header">
-                <h2 id="modalTitle" style="font-size:17px;">Thêm nhà cung cấp</h2>
-                <button class="btn btn-outline btn-sm" onclick="closeModal()">Đóng</button>
+                <h2 id="modalTitle" style="font-size:17px;" data-i18n="ven.modal.addTitle">Thêm Nhà cung cấp</h2>
+                <button class="btn btn-outline btn-sm" onclick="closeModal()" data-i18n="common.close">Đóng</button>
             </div>
             <form id="vendorForm" onsubmit="saveVendor(event)">
                 <input type="hidden" id="editId" />
                 <div class="modal-grid">
                     <div class="field">
-                        <label>Mã NCC *</label>
-                        <input type="text" id="vendorCode" required placeholder="VD: NCC001" />
+                        <label data-i18n="ven.th.id">Mã NCC *</label>
+                        <input type="text" id="vendorCode" required placeholder="NCC001" />
                     </div>
                     <div class="field">
-                        <label>Mã số thuế</label>
+                        <label data-i18n="ven.modal.tax">Mã số thuế</label>
                         <input type="text" id="taxCode" />
                     </div>
                     <div class="field full">
-                        <label>Tên nhà cung cấp *</label>
+                        <label data-i18n="ven.modal.name">Tên Nhà cung cấp *</label>
                         <input type="text" id="vendorName" required />
                     </div>
                     <div class="field">
-                        <label>Nhóm NCC</label>
+                        <label data-i18n="ven.modal.cat">Nhóm NCC</label>
                         <select id="vendorGroup">
-                            <option value="Nguyên vật liệu">Nguyên vật liệu</option>
-                            <option value="Vận chuyển / Logistics">Vận chuyển / Logistics</option>
-                            <option value="Dịch vụ / IT">Dịch vụ / IT</option>
-                            <option value="Marketing">Marketing</option>
-                            <option value="Khác" selected>Khác</option>
+                            <option value="Nguyên vật liệu" data-i18n="ven.cat.raw">Nguyên vật liệu</option>
+                            <option value="Vận chuyển / Logistics" data-i18n="ven.cat.log">Vận chuyển</option>
+                            <option value="Dịch vụ / IT" data-i18n="ven.cat.srv">Dịch vụ</option>
+                            <option value="Khác" selected data-i18n="ven.cat.ovh">Chi phí vận hành</option>
                         </select>
                     </div>
                     <div class="field">
-                        <label>Số ngày công nợ mặc định</label>
+                        <label data-i18n="ven.modal.terms">Số ngày công nợ</label>
                         <input type="number" id="paymentTerms" value="30" min="0" />
                     </div>
                     <div class="field">
-                        <label>Tên ngân hàng</label>
-                        <input type="text" id="bankName" placeholder="VD: Vietcombank" />
+                        <label data-i18n="ven.modal.bank">Ngân hàng</label>
+                        <input type="text" id="bankName" />
                     </div>
                     <div class="field">
-                        <label>Mã BIN VietQR (6 số)</label>
-                        <input type="text" id="bankBin" placeholder="VD: 970436 (VCB)" />
+                        <label data-i18n="ven.modal.bin">Mã BIN VietQR</label>
+                        <input type="text" id="bankBin" placeholder="970436" />
                     </div>
                     <div class="field">
-                        <label>Số tài khoản</label>
+                        <label data-i18n="ven.modal.acc">Số tài khoản</label>
                         <input type="text" id="bankAccount" />
                     </div>
                     <div class="field">
-                        <label>Chủ tài khoản</label>
+                        <label>Account Holder</label>
                         <input type="text" id="accountHolder" />
                     </div>
                     <div class="field">
-                        <label>Người liên hệ</label>
+                        <label data-i18n="ven.modal.person">Người liên hệ</label>
                         <input type="text" id="contactName" />
                     </div>
                     <div class="field">
-                        <label>Số điện thoại</label>
+                        <label data-i18n="ven.modal.phone">Số điện thoại</label>
                         <input type="text" id="phone" />
                     </div>
                     <div class="field full">
-                        <label>Email</label>
+                        <label data-i18n="ven.modal.email">Email</label>
                         <input type="email" id="email" />
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-outline" onclick="closeModal()">Hủy</button>
-                    <button type="submit" class="btn btn-primary">Lưu nhà cung cấp</button>
+                    <button type="button" class="btn btn-outline" onclick="closeModal()" data-i18n="common.cancel">Hủy</button>
+                    <button type="submit" class="btn btn-primary" data-i18n="ven.modal.saveBtn">Lưu</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- Đúng thứ tự 3 script bắt buộc -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="supabase-config.js"></script>
     <script src="auth.js"></script>
+    <script src="i18n_2.js"></script>
 
     <script>
         let allVendors = [];
@@ -333,15 +221,9 @@
             const companyId = window.apAuth.getCompanyId();
             if (!sb || !companyId) return;
 
-            const { data, error } = await sb
-                .from('ap_vendors')
-                .select('*')
-                .eq('company_id', companyId)
-                .order('vendor_code');
-
+            const { data, error } = await sb.from('ap_vendors').select('*').eq('company_id', companyId).order('vendor_code');
             if (error) {
-                document.getElementById('vendorsBody').innerHTML =
-                    `<tr><td colspan="8" class="empty">Lỗi tải dữ liệu: ${error.message}</td></tr>`;
+                document.getElementById('vendorsBody').innerHTML = `<tr><td colspan="8" class="empty">${error.message}</td></tr>`;
                 return;
             }
             allVendors = data || [];
@@ -364,7 +246,7 @@
 
             const body = document.getElementById('vendorsBody');
             if (!filtered.length) {
-                body.innerHTML = '<tr><td colspan="8" class="empty">Chưa có nhà cung cấp nào.</td></tr>';
+                body.innerHTML = `<tr><td colspan="8" class="empty">${window.t('ven.emptyTitle')}</td></tr>`;
                 return;
             }
 
@@ -373,13 +255,13 @@
                     <td><strong>${v.vendor_code}</strong></td>
                     <td>${v.vendor_name}</td>
                     <td>${v.tax_code || ''}</td>
-                    <td>${v.vendor_group || 'Khác'}</td>
-                    <td>${v.bank_account ? `${v.bank_name || v.bank_bin || ''} — ${v.bank_account}` : '<span style="color:#94a3b8;">Chưa có</span>'}</td>
-                    <td>${v.payment_terms_days ?? 30} ngày</td>
-                    <td><span class="badge ${v.is_active ? 'b-active' : 'b-inactive'}">${v.is_active ? 'Hoạt động' : 'Ngừng'}</span></td>
+                    <td>${v.vendor_group || ''}</td>
+                    <td>${v.bank_account ? `${v.bank_name || v.bank_bin || ''} — ${v.bank_account}` : window.t('ven.noBank')}</td>
+                    <td>${v.payment_terms_days ?? 30} ${window.t('common.days')}</td>
+                    <td><span class="badge ${v.is_active ? 'b-active' : 'b-inactive'}">${v.is_active ? window.t('ven.st.active') : window.t('ven.st.inactive')}</span></td>
                     <td>
-                        ${canEdit ? `<button class="btn btn-outline btn-sm btn-edit" onclick="openModal('${v.id}')">Sửa</button>` : ''}
-                        ${canEdit ? `<button class="btn btn-danger btn-sm btn-delete" onclick="deleteVendor('${v.id}', '${v.vendor_code}')">Xóa</button>` : ''}
+                        ${canEdit ? `<button class="btn btn-outline btn-sm btn-edit" onclick="openModal('${v.id}')">${window.t('ven.editBtn')}</button>` : ''}
+                        ${canEdit ? `<button class="btn btn-danger btn-sm btn-delete" onclick="deleteVendor('${v.id}', '${v.vendor_code}')">${window.t('common.clear')}</button>` : ''}
                     </td>
                 </tr>
             `).join('');
@@ -388,8 +270,7 @@
         function openModal(id = null) {
             document.getElementById('vendorForm').reset();
             document.getElementById('editId').value = id || '';
-            document.getElementById('modalTitle').textContent = id ? 'Cập nhật nhà cung cấp' : 'Thêm nhà cung cấp';
-
+            document.getElementById('modalTitle').textContent = id ? window.t('ven.modal.editTitle') : window.t('ven.modal.addTitle');
             if (id) {
                 const v = allVendors.find(x => x.id === id);
                 if (v) {
@@ -419,7 +300,6 @@
             const sb = window.apAuth.getClient();
             const companyId = window.apAuth.getCompanyId();
             const editId = document.getElementById('editId').value;
-
             const payload = {
                 company_id: companyId,
                 vendor_code: document.getElementById('vendorCode').value.trim(),
@@ -436,26 +316,23 @@
                 email: document.getElementById('email').value.trim() || null,
                 updated_at: new Date().toISOString()
             };
-
             const res = editId
                 ? await sb.from('ap_vendors').update(payload).eq('id', editId)
                 : await sb.from('ap_vendors').insert(payload);
-
-            if (res.error) {
-                alert('Lỗi lưu nhà cung cấp: ' + res.error.message);
-                return;
-            }
+            if (res.error) return alert(res.error.message);
             closeModal();
             loadVendors();
         }
 
         async function deleteVendor(id, code) {
-            if (!confirm(`Xóa nhà cung cấp ${code}?`)) return;
-            const sb = window.apAuth.getClient();
-            const { error } = await sb.from('ap_vendors').delete().eq('id', id);
-            if (error) alert('Lỗi xóa: ' + error.message);
-            else loadVendors();
+            if (!confirm(`Delete ${code}?`)) return;
+            await window.apAuth.getClient().from('ap_vendors').delete().eq('id', id);
+            loadVendors();
         }
+
+        window.onLanguageChanged = function() {
+            renderTable();
+        };
 
         document.addEventListener('DOMContentLoaded', loadVendors);
     </script>
