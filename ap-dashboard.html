@@ -360,36 +360,55 @@
             document.getElementById('kpiPendingApproval').textContent = `${pendingApproval} pending`;
 
             if (agingChartInstance) agingChartInstance.destroy();
-            agingChartInstance = new Chart(document.getElementById('agingChart'), {
-                type: 'bar',
-                data: {
-                    labels: Object.keys(buckets),
-                    datasets: [{
-                        label: window.t('dash.chart1.ds'),
-                        data: Object.values(buckets),
-                        backgroundColor: ['#16a34a', '#3b82f6', '#f59e0b', '#ef4444', '#991b1b'],
-                        borderRadius: 6
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: { display: false },
-                        datalabels: {
-                            anchor: 'end',
-                            align: 'top',
-                            color: '#0f172a',
-                            font: { size: 11, weight: '600' },
-                            formatter: (v) => {
-                                if (!v || totalPayable === 0) return '';
-                                return `${fmtShort(v)}\n(${((v / totalPayable) * 100).toFixed(1)}%)`;
-                            }
+agingChartInstance = new Chart(document.getElementById('agingChart'), {
+    type: 'bar',
+    data: {
+        labels: Object.keys(buckets),
+        datasets: [{
+            label: window.t('dash.chart1.ds'),
+            data: Object.values(buckets),
+            backgroundColor: ['#16a34a', '#3b82f6', '#f59e0b', '#ef4444', '#991b1b'],
+            borderRadius: 6
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: { display: false },
+            datalabels: {
+                labels: {
+                    percent: {
+                        anchor: 'end',
+                        align: 'top',
+                        offset: 2,
+                        color: '#1e293b',
+                        font: { size: 11, weight: '700' },
+                        formatter: (v) => {
+                            if (!v || totalPayable === 0) return '';
+                            return `${((v / totalPayable) * 100).toFixed(1)}%`;
                         }
                     },
-                    scales: { y: { beginAtZero: true, grace: '10%', ticks: { callback: v => fmtShort(v) } } }
+                    amount: {
+                        anchor: 'center',
+                        align: 'center',
+                        color: '#ffffff',
+                        font: { size: 11, weight: '700' },
+                        formatter: (v) => (v ? fmtShort(v) : '')
+                    }
                 }
-            });
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: true,
+                grace: '12%',
+                ticks: { callback: v => fmtShort(v) }
+            }
+        }
+    }
+});
+
 
             const groupLabels = Object.keys(groupMap);
             const groupValues = Object.values(groupMap);
