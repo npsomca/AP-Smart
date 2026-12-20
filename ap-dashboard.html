@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>AP-Smart | Dashboard Quản trị Công nợ Phải trả</title>
+    <title>AP-Smart | Tổng quan Dòng tiền Chi &amp; Tuổi nợ (AP Dashboard)</title>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
@@ -28,7 +28,6 @@
             color: var(--text);
             min-height: 100vh;
         }
-        /* Top Navbar */
         .topbar {
             background: var(--surface);
             border-bottom: 1px solid var(--border);
@@ -77,6 +76,17 @@
             gap: 10px;
             white-space: nowrap;
         }
+        .ap-lang-select {
+            padding: 6px 10px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            background: #ffffff;
+            color: var(--text);
+            cursor: pointer;
+            outline: none;
+        }
         .user-name { font-size: 13px; font-weight: 600; color: var(--text); }
         .role-badge {
             font-size: 11px;
@@ -100,7 +110,6 @@
         }
         .btn-logout:hover { background: #f1f5f9; }
 
-        /* Main Container */
         .container {
             max-width: 1380px;
             margin: 0 auto;
@@ -131,7 +140,6 @@
         }
         .btn-refresh:hover { background: var(--primary-hover); }
 
-        /* KPI Grid */
         .kpi-grid {
             display: grid;
             grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -162,7 +170,6 @@
         .text-warning { color: var(--warning); }
         .text-success { color: var(--success); }
 
-        /* Charts Grid */
         .charts-grid {
             display: grid;
             grid-template-columns: 1.35fr 1fr;
@@ -191,8 +198,6 @@
             width: 100%;
             height: 230px;
         }
-
-        /* 2-Column Legend for Donut Chart */
         .donut-legend {
             display: grid;
             grid-template-columns: repeat(2, max-content);
@@ -215,7 +220,6 @@
             flex-shrink: 0;
         }
 
-        /* Table */
         .table-wrap { overflow-x: auto; }
         table {
             width: 100%;
@@ -244,7 +248,6 @@
         }
         .badge-danger { background: #fee2e2; color: #b91c1c; }
         .badge-warning { background: #fef3c7; color: #92400e; }
-        .badge-success { background: #dcfce7; color: #166534; }
         .badge-info { background: #dbeafe; color: #1e40af; }
         .empty-state {
             text-align: center;
@@ -263,7 +266,7 @@
         }
     </style>
 </head>
-<body>
+<body data-title-key="dash.title">
     <header class="topbar">
         <div class="brand">AP-Smart</div>
         <nav class="nav-links">
@@ -273,51 +276,42 @@
             <a href="payments.html" data-i18n="nav.payments">Thanh toán &amp; UNC</a>
         </nav>
         <div class="topbar-right">
-            <select id="langSelect" onchange="if(window.setLang) window.setLang(this.value);" style="padding:6px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:13px;background:#fff;cursor:pointer;">
-    <option value="vi">🇻🇳 Tiếng Việt</option>
-    <option value="en">🇺🇸 English</option>
-    <option value="fr">🇫🇷 Français</option>
-    <option value="ja">🇯🇵 日本語</option>
-    <option value="ko">🇰🇷 한국어</option>
-    <option value="zh">🇨🇳 中文</option>
-</select>
+            <div data-lang-mount="light"></div>
             <span id="userFullName" class="user-name">...</span>
             <span id="userRole" class="role-badge">USER</span>
-            <button class="btn-logout" onclick="window.apAuth && window.apAuth.signOut()" >Logout</button>
+            <button class="btn-logout" onclick="window.apAuth && window.apAuth.signOut()">Logout</button>
         </div>
     </header>
 
     <main class="container">
         <div class="page-header">
-            <h1 data-i18n="dash.title">Dashboard Quản trị Công nợ Phải trả</h1>
+            <h1 data-i18n="dash.h1">Dashboard Quản trị Công nợ Phải trả</h1>
             <button class="btn-refresh" onclick="loadDashboard()" data-i18n="common.refresh">Làm mới</button>
         </div>
 
-        <!-- KPIs -->
         <section class="kpi-grid">
             <div class="kpi-card">
-                <div class="kpi-label" >TỔNG NỢ PHẢI TRẢ</div>
+                <div class="kpi-label" data-i18n="dash.kpi1">Tổng Nợ Phải Trả</div>
                 <div class="kpi-value" id="kpiTotal">0 ₫</div>
                 <div class="kpi-sub" id="kpiTotalSub">0 hóa đơn đang mở</div>
             </div>
             <div class="kpi-card">
-                <div class="kpi-label" >NỢ ĐÃ QUÁ HẠN</div>
+                <div class="kpi-label" data-i18n="dash.kpi2">Nợ Đã Quá Hạn</div>
                 <div class="kpi-value text-danger" id="kpiOverdue">0 ₫</div>
                 <div class="kpi-sub" id="kpiOverdueSub">Chiếm 0% tổng dư nợ</div>
             </div>
             <div class="kpi-card">
-                <div class="kpi-label" >DỰ CHI 7 NGÀY TỚI</div>
+                <div class="kpi-label" data-i18n="dash.kpi3">Dự Chi 7 Ngày Tới</div>
                 <div class="kpi-value text-warning" id="kpiDue7">0 ₫</div>
-                <div class="kpi-sub" >Bao gồm nợ quá hạn + sắp tới hạn</div>
+                <div class="kpi-sub" data-i18n="dash.kpi3Sub">Bao gồm nợ quá hạn + sắp tới hạn</div>
             </div>
             <div class="kpi-card">
-                <div class="kpi-label" >ĐÃ THANH TOÁN LŨY KẾ</div>
+                <div class="kpi-label" data-i18n="dash.kpi4">Đã Thanh Toán Lũy Kế</div>
                 <div class="kpi-value text-success" id="kpiPaid">0 ₫</div>
-                <div class="kpi-sub" id="kpiPaidSub">0 pending</div>
+                <div class="kpi-sub" id="kpiPaidSub">0 chứng từ chi tiền</div>
             </div>
         </section>
 
-        <!-- Charts -->
         <section class="charts-grid">
             <div class="card">
                 <div class="card-title" data-i18n="dash.chart1.title">Phân bổ Tuổi nợ Phải trả (AP Aging)</div>
@@ -334,23 +328,20 @@
             </div>
         </section>
 
-        <!-- Priority Invoices -->
         <section class="card">
-            <div class="card-title" data-i18n="dash.table.title">Hóa đơn ưu tiên thanh toán (Quá hạn &amp; Sắp đến hạn)</div>
+            <div class="card-title" data-i18n="dash.prio.title">Hóa đơn Ưu tiên Thanh toán</div>
             <div class="table-wrap">
                 <table>
                     <thead>
                         <tr>
-                            <th data-i18n="dash.col.invNo">Số HĐ</th>
-                            <th data-i18n="dash.col.vendor">Nhà cung cấp</th>
-                            <th data-i18n="dash.col.dueDate">Ngày đến hạn</th>
-                            <th data-i18n="dash.col.overdueDays">Số ngày QH</th>
-                            <th class="num" data-i18n="dash.col.balance">Còn phải trả</th>
-                            <th data-i18n="dash.col.status">Trạng thái</th>
+                            <th data-i18n="dash.prio.thInv">Số HĐ / NCC</th>
+                            <th data-i18n="dash.prio.thDue">Hạn TT</th>
+                            <th class="num" data-i18n="dash.prio.thBal">Còn nợ</th>
+                            <th data-i18n="dash.prio.thStatus">Trạng thái</th>
                         </tr>
                     </thead>
                     <tbody id="priorityBody">
-                        <tr><td colspan="6" class="empty-state">Đang tải dữ liệu...</td></tr>
+                        <tr><td colspan="4" class="empty-state">...</td></tr>
                     </tbody>
                 </table>
             </div>
@@ -361,28 +352,20 @@
     <script src="auth.js"></script>
     <script src="i18n_2.js"></script>
     <script>
-    document.addEventListener('DOMContentLoaded', () => {
-        const sel = document.getElementById('langSelect');
-        const saved = localStorage.getItem('ap_lang') || localStorage.getItem('lang') || 'vi';
-        if (sel) sel.value = saved;
-        if (typeof window.setLang === 'function') window.setLang(saved);
-        else if (typeof window.applyTranslations === 'function') window.applyTranslations(saved);
-    });
-</script>
-    <script>
         if (window.ChartDataLabels) {
             Chart.register(ChartDataLabels);
         }
 
         let agingChartInstance = null;
         let groupChartInstance = null;
+        let cachedInvoices = [];
 
-        function tr(key, fallback) {
+        function tr(key, vars, fallback) {
             if (typeof window.t === 'function') {
-                const res = window.t(key);
+                const res = window.t(key, vars);
                 if (res && res !== key) return res;
             }
-            return fallback;
+            return fallback || key;
         }
 
         function fmtVND(val) {
@@ -392,9 +375,207 @@
         function fmtShort(val) {
             const n = Number(val || 0);
             if (n >= 1e9) return (n / 1e9).toFixed(1) + 'Tỷ';
-            if (n >= 1e6) return (n / 1e6).toFixed(1) + 'Tr';
+            if (n >= 1e6) return (n / 1e6).toFixed(1) + tr('common.million', null, 'Tr');
             if (n >= 1e3) return (n / 1e3).toFixed(0) + 'K';
             return n.toString();
+        }
+
+        function renderDashboard() {
+            const list = cachedInvoices || [];
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            let totalPayable = 0;
+            let overdueTotal = 0;
+            let due7Total = 0;
+            let paidTotal = 0;
+            let openCount = 0;
+            let pendingCount = 0;
+
+            const l1 = tr('dash.chart1.l1', null, 'Chưa đến hạn');
+            const l2 = tr('dash.chart1.l2', null, 'Quá hạn 1 - 30 ngày');
+            const l3 = tr('dash.chart1.l3', null, 'Quá hạn 31 - 60 ngày');
+            const l4 = '61–90 ' + tr('common.days', null, 'ngày');
+            const l5 = '> 90 ' + tr('common.days', null, 'ngày');
+
+            const buckets = {
+                [l1]: 0,
+                [l2]: 0,
+                [l3]: 0,
+                [l4]: 0,
+                [l5]: 0
+            };
+            const groupMap = {};
+            const priorityRows = [];
+
+            list.forEach((inv) => {
+                const total = Number(inv.total_amount || 0);
+                const paid = Number(inv.paid_amount || 0);
+                const balance = Math.max(0, total - paid);
+                paidTotal += paid;
+
+                if (inv.approval_status === 'pending' || inv.status === 'Chờ duyệt') {
+                    pendingCount++;
+                }
+                if (balance <= 0) return;
+
+                openCount++;
+                totalPayable += balance;
+
+                const grp = inv.vendor_group || 'Khác';
+                groupMap[grp] = (groupMap[grp] || 0) + balance;
+
+                const due = inv.due_date ? new Date(inv.due_date) : null;
+                let diffDays = 0;
+                if (due) {
+                    due.setHours(0, 0, 0, 0);
+                    diffDays = Math.floor((today - due) / 86400000);
+                }
+
+                if (diffDays <= 0) {
+                    buckets[l1] += balance;
+                } else if (diffDays <= 30) {
+                    buckets[l2] += balance;
+                    overdueTotal += balance;
+                } else if (diffDays <= 60) {
+                    buckets[l3] += balance;
+                    overdueTotal += balance;
+                } else if (diffDays <= 90) {
+                    buckets[l4] += balance;
+                    overdueTotal += balance;
+                } else {
+                    buckets[l5] += balance;
+                    overdueTotal += balance;
+                }
+
+                if (diffDays >= -7) {
+                    due7Total += balance;
+                    priorityRows.push({ ...inv, balance, diffDays });
+                }
+            });
+
+            // KPIs (dịch đúng theo 6 ngôn ngữ trong i18n_2.js)
+            document.getElementById('kpiTotal').textContent = fmtVND(totalPayable);
+            document.getElementById('kpiTotalSub').textContent = tr('dash.kpi1Sub', { n: openCount }, `${openCount} hóa đơn đang mở`);
+            document.getElementById('kpiOverdue').textContent = fmtVND(overdueTotal);
+            const ovPct = totalPayable > 0 ? ((overdueTotal / totalPayable) * 100).toFixed(1) : '0.0';
+            document.getElementById('kpiOverdueSub').textContent = tr('dash.kpi2Sub', { p: ovPct }, `Chiếm ${ovPct}% tổng dư nợ`);
+            document.getElementById('kpiDue7').textContent = fmtVND(due7Total);
+            document.getElementById('kpiPaid').textContent = fmtVND(paidTotal);
+            document.getElementById('kpiPaidSub').textContent = tr('dash.kpi4Sub', { n: pendingCount }, `${pendingCount} chứng từ chi tiền`);
+
+            // 1. Aging Bar Chart: % trên đầu cột, số tiền giữa cột
+            if (agingChartInstance) agingChartInstance.destroy();
+            agingChartInstance = new Chart(document.getElementById('agingChart'), {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(buckets),
+                    datasets: [{
+                        label: tr('dash.chart1.ds', null, 'Dư nợ'),
+                        data: Object.values(buckets),
+                        backgroundColor: ['#16a34a', '#3b82f6', '#f59e0b', '#ef4444', '#991b1b'],
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        datalabels: {
+                            labels: {
+                                percent: {
+                                    anchor: 'end',
+                                    align: 'top',
+                                    offset: 2,
+                                    color: '#1e293b',
+                                    font: { size: 11, weight: '700' },
+                                    formatter: (v) => {
+                                        if (!v || totalPayable === 0) return '';
+                                        return `${((v / totalPayable) * 100).toFixed(1)}%`;
+                                    }
+                                },
+                                amount: {
+                                    anchor: 'center',
+                                    align: 'center',
+                                    color: '#ffffff',
+                                    font: { size: 11, weight: '700' },
+                                    formatter: (v) => (v && totalPayable > 0 && (v / totalPayable) >= 0.05 ? fmtShort(v) : '')
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grace: '12%',
+                            ticks: { callback: (v) => fmtShort(v) }
+                        }
+                    }
+                }
+            });
+
+            // 2. Doughnut Chart + 2-Column Legend
+            const groupColors = ['#2563eb', '#16a34a', '#f59e0b', '#8b5cf6', '#ec4899', '#64748b'];
+            const groupLabels = Object.keys(groupMap);
+            const groupValues = Object.values(groupMap);
+
+            if (groupChartInstance) groupChartInstance.destroy();
+            groupChartInstance = new Chart(document.getElementById('groupChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: groupLabels.length ? groupLabels : [tr('dash.chart2.empty', null, 'Chưa có dữ liệu')],
+                    datasets: [{
+                        data: groupValues.length ? groupValues : [1],
+                        backgroundColor: groupColors
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        datalabels: {
+                            color: '#ffffff',
+                            font: { size: 11, weight: '700' },
+                            textAlign: 'center',
+                            formatter: (v) => {
+                                if (!groupValues.length || totalPayable === 0) return '';
+                                const p = ((v / totalPayable) * 100).toFixed(1);
+                                return p >= 5 ? `${fmtShort(v)}\n${p}%` : '';
+                            }
+                        }
+                    }
+                }
+            });
+
+            document.getElementById('groupLegend').innerHTML = groupLabels.map((lbl, idx) => `
+                <div class="legend-item">
+                    <span class="legend-dot" style="background:${groupColors[idx % groupColors.length]};"></span>
+                    <span>${lbl}</span>
+                </div>
+            `).join('');
+
+            // Priority Table
+            const tbody = document.getElementById('priorityBody');
+            priorityRows.sort((a, b) => b.diffDays - a.diffDays);
+            if (!priorityRows.length) {
+                tbody.innerHTML = `<tr><td colspan="4" class="empty-state">${tr('dash.prio.empty', null, 'Không có hóa đơn cần thanh toán.')}</td></tr>`;
+            } else {
+                tbody.innerHTML = priorityRows.slice(0, 15).map((r) => {
+                    const dayBadge = r.diffDays > 0
+                        ? `<span class="badge badge-danger">${tr('dash.prio.late', { n: r.diffDays }, `Trễ ${r.diffDays} ngày`)}</span>`
+                        : `<span class="badge badge-warning">${tr('dash.prio.left', { n: Math.abs(r.diffDays) }, `Còn ${Math.abs(r.diffDays)} ngày`)}</span>`;
+                    return `
+                        <tr>
+                            <td><strong>${r.invoice_no || '-'}</strong><br/><span style="color:#64748b;font-size:12px;">${r.vendor_name || '-'}</span></td>
+                            <td>${r.due_date || '-'}<br/>${dayBadge}</td>
+                            <td class="num"><strong>${fmtVND(r.balance)}</strong></td>
+                            <td><span class="badge badge-info">${r.status || 'Mở'}</span></td>
+                        </tr>
+                    `;
+                }).join('');
+            }
         }
 
         async function loadDashboard() {
@@ -412,208 +593,18 @@
                     .order('due_date', { ascending: true });
 
                 if (error) throw error;
-
-                const list = invoices || [];
-                const today = new Date();
-                today.setHours(0, 0, 0, 0);
-
-                let totalPayable = 0;
-                let overdueTotal = 0;
-                let due7Total = 0;
-                let paidTotal = 0;
-                let openCount = 0;
-                let pendingCount = 0;
-
-                const buckets = {
-                    'Chưa đến hạn': 0,
-                    'Quá hạn 1 - 30 ngày': 0,
-                    'Quá hạn 31 - 60 ngày': 0,
-                    '61–90 ngày': 0,
-                    '> 90 ngày': 0
-                };
-                const groupMap = {};
-                const priorityRows = [];
-
-                list.forEach((inv) => {
-                    const total = Number(inv.total_amount || 0);
-                    const paid = Number(inv.paid_amount || 0);
-                    const balance = Math.max(0, total - paid);
-                    paidTotal += paid;
-
-                    if (inv.approval_status === 'pending' || inv.status === 'Chờ duyệt') {
-                        pendingCount++;
-                    }
-                    if (balance <= 0) return;
-
-                    openCount++;
-                    totalPayable += balance;
-
-                    const grp = inv.vendor_group || 'Khác';
-                    groupMap[grp] = (groupMap[grp] || 0) + balance;
-
-                    const due = inv.due_date ? new Date(inv.due_date) : null;
-                    let diffDays = 0;
-                    if (due) {
-                        due.setHours(0, 0, 0, 0);
-                        diffDays = Math.floor((today - due) / 86400000);
-                    }
-
-                    if (diffDays <= 0) {
-                        buckets['Chưa đến hạn'] += balance;
-                    } else if (diffDays <= 30) {
-                        buckets['Quá hạn 1 - 30 ngày'] += balance;
-                        overdueTotal += balance;
-                    } else if (diffDays <= 60) {
-                        buckets['Quá hạn 31 - 60 ngày'] += balance;
-                        overdueTotal += balance;
-                    } else if (diffDays <= 90) {
-                        buckets['61–90 ngày'] += balance;
-                        overdueTotal += balance;
-                    } else {
-                        buckets['> 90 ngày'] += balance;
-                        overdueTotal += balance;
-                    }
-
-                    // Dự chi 7 ngày tới: quá hạn + đến hạn trong 7 ngày tới
-                    if (diffDays >= -7) {
-                        due7Total += balance;
-                        priorityRows.push({ ...inv, balance, diffDays });
-                    }
-                });
-
-                // Update KPIs
-                document.getElementById('kpiTotal').textContent = fmtVND(totalPayable);
-                document.getElementById('kpiTotalSub').textContent = `${openCount} hóa đơn đang mở`;
-                document.getElementById('kpiOverdue').textContent = fmtVND(overdueTotal);
-                const ovPct = totalPayable > 0 ? ((overdueTotal / totalPayable) * 100).toFixed(1) : '0.0';
-                document.getElementById('kpiOverdueSub').textContent = `Chiếm ${ovPct}% tổng dư nợ`;
-                document.getElementById('kpiDue7').textContent = fmtVND(due7Total);
-                document.getElementById('kpiPaid').textContent = fmtVND(paidTotal);
-                document.getElementById('kpiPaidSub').textContent = `${pendingCount} pending`;
-
-                // 1. Aging Bar Chart: % on top, Amount in center
-                if (agingChartInstance) agingChartInstance.destroy();
-                agingChartInstance = new Chart(document.getElementById('agingChart'), {
-                    type: 'bar',
-                    data: {
-                        labels: Object.keys(buckets),
-                        datasets: [{
-                            label: tr('dash.chart1.ds', 'Dư nợ'),
-                            data: Object.values(buckets),
-                            backgroundColor: ['#16a34a', '#3b82f6', '#f59e0b', '#ef4444', '#991b1b'],
-                            borderRadius: 6
-                        }]
-                    },
-                    options: {
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        plugins: {
-                            legend: { display: false },
-                            datalabels: {
-                                labels: {
-                                    percent: {
-                                        anchor: 'end',
-                                        align: 'top',
-                                        offset: 2,
-                                        color: '#1e293b',
-                                        font: { size: 11, weight: '700' },
-                                        formatter: (v) => {
-                                            if (!v || totalPayable === 0) return '';
-                                            return `${((v / totalPayable) * 100).toFixed(1)}%`;
-                                        }
-                                    },
-                                    amount: {
-                                        anchor: 'center',
-                                        align: 'center',
-                                        color: '#ffffff',
-                                        font: { size: 11, weight: '700' },
-                                        formatter: (v) => (v && totalPayable > 0 && (v / totalPayable) >= 0.05 ? fmtShort(v) : '')
-                                    }
-                                }
-                            }
-                        },
-                        scales: {
-                            y: {
-                                beginAtZero: true,
-                                grace: '12%',
-                                ticks: { callback: (v) => fmtShort(v) }
-                            }
-                        }
-                    }
-                });
-
-                // 2. Group Doughnut Chart + 2-Column Legend
-                const groupColors = ['#2563eb', '#16a34a', '#f59e0b', '#8b5cf6', '#ec4899', '#64748b'];
-                const groupLabels = Object.keys(groupMap);
-                const groupValues = Object.values(groupMap);
-
-                if (groupChartInstance) groupChartInstance.destroy();
-                groupChartInstance = new Chart(document.getElementById('groupChart'), {
-                    type: 'doughnut',
-                    data: {
-                        labels: groupLabels.length ? groupLabels : [tr('dash.chart2.empty', 'Chưa có dữ liệu')],
-                        datasets: [{
-                            data: groupValues.length ? groupValues : [1],
-                            backgroundColor: groupColors
-                        }]
-                    },
-                    options: {
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        plugins: {
-                            legend: { display: false },
-                            datalabels: {
-                                color: '#ffffff',
-                                font: { size: 11, weight: '700' },
-                                textAlign: 'center',
-                                formatter: (v) => {
-                                    if (!groupValues.length || totalPayable === 0) return '';
-                                    const p = ((v / totalPayable) * 100).toFixed(1);
-                                    return p >= 5 ? `${fmtShort(v)}\n${p}%` : '';
-                                }
-                            }
-                        }
-                    }
-                });
-
-                document.getElementById('groupLegend').innerHTML = groupLabels.map((lbl, idx) => `
-                    <div class="legend-item">
-                        <span class="legend-dot" style="background:${groupColors[idx % groupColors.length]};"></span>
-                        <span>${lbl}</span>
-                    </div>
-                `).join('');
-
-                // Render Priority Table
-                priorityRows.sort((a, b) => b.diffDays - a.diffDays);
-                if (!priorityRows.length) {
-                    tbody.innerHTML = '<tr><td colspan="6" class="empty-state">Không có hóa đơn quá hạn hoặc sắp đến hạn.</td></tr>';
-                } else {
-                    tbody.innerHTML = priorityRows.slice(0, 15).map((r) => {
-                        const dayBadge = r.diffDays > 0
-                            ? `<span class="badge badge-danger">+${r.diffDays} ngày</span>`
-                            : `<span class="badge badge-warning">Còn ${Math.abs(r.diffDays)} ngày</span>`;
-                        const stBadge = r.status === 'Tranh chấp'
-                            ? `<span class="badge badge-danger">${r.status}</span>`
-                            : r.status === 'Chờ duyệt'
-                                ? `<span class="badge badge-warning">${r.status}</span>`
-                                : `<span class="badge badge-info">${r.status || 'Mở'}</span>`;
-                        return `
-                            <tr>
-                                <td><strong>${r.invoice_no || '-'}</strong></td>
-                                <td>${r.vendor_name || '-'}</td>
-                                <td>${r.due_date || '-'}</td>
-                                <td>${dayBadge}</td>
-                                <td class="num"><strong>${fmtVND(r.balance)}</strong></td>
-                                <td>${stBadge}</td>
-                            </tr>
-                        `;
-                    }).join('');
-                }
+                cachedInvoices = invoices || [];
+                renderDashboard();
             } catch (err) {
                 console.error('[AP-Dashboard]', err);
-                tbody.innerHTML = `<tr><td colspan="6" class="empty-state">Lỗi tải dữ liệu: ${err.message || err}</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="4" class="empty-state">${err.message || err}</td></tr>`;
             }
         }
+
+        // Tự động vẽ lại KPI, biểu đồ & bảng ngay khi đổi ngôn ngữ
+        window.onLanguageChanged = function() {
+            if (cachedInvoices.length) renderDashboard();
+        };
 
         document.addEventListener('DOMContentLoaded', () => {
             loadDashboard();
