@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>AP-Smart — Hóa đơn đầu vào</title>
+    <title>AP-Smart | Hóa đơn Đầu vào</title>
     <style>
         :root {
             --bg: #f8fafc;
@@ -14,7 +14,6 @@
             --primary: #2563eb;
             --primary-soft: #eff6ff;
             --success: #16a34a;
-            --warning: #d97706;
             --danger: #dc2626;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -34,6 +33,8 @@
             position: sticky;
             top: 0;
             z-index: 100;
+            gap: 12px;
+            flex-wrap: wrap;
         }
         .brand { font-size: 18px; font-weight: 700; color: var(--primary); display: flex; align-items: center; gap: 10px; }
         .nav { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -46,7 +47,7 @@
             border-radius: 6px;
         }
         .nav a:hover, .nav a.active { background: var(--primary-soft); color: var(--primary); }
-        .user-box { display: flex; align-items: center; gap: 12px; font-size: 13px; }
+        .user-box { display: flex; align-items: center; gap: 10px; font-size: 13px; flex-wrap: wrap; }
         .user-role {
             background: #f1f5f9;
             padding: 2px 8px;
@@ -55,6 +56,16 @@
             font-size: 11px;
             text-transform: uppercase;
             color: #334155;
+        }
+        .ap-lang-select {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 5px 8px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #334155;
+            cursor: pointer;
         }
         .btn-logout {
             border: 1px solid var(--border);
@@ -74,16 +85,8 @@
             gap: 12px;
         }
         .header-row h1 { font-size: 22px; font-weight: 700; }
-        .btn {
-            border: none;
-            padding: 8px 14px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-weight: 500;
-            font-size: 13px;
-        }
+        .btn { border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-weight: 500; font-size: 13px; }
         .btn-primary { background: var(--primary); color: #fff; }
-        .btn-primary:hover { background: #1d4ed8; }
         .btn-success { background: var(--success); color: #fff; }
         .btn-danger { background: var(--danger); color: #fff; }
         .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
@@ -108,31 +111,19 @@
         }
         .toolbar input { flex: 1; min-width: 220px; }
 
-        .card {
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            overflow: hidden;
-        }
+        .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
         .table-wrap { overflow-x: auto; }
         table { width: 100%; border-collapse: collapse; font-size: 13px; }
-        th, td { text-align: left; padding: 10px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+        th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
         th { background: #f8fafc; color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; }
         td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
-        .badge {
-            display: inline-block;
-            padding: 2px 8px;
-            border-radius: 999px;
-            font-size: 11px;
-            font-weight: 600;
-        }
+        .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
         .b-pending { background: #fef3c7; color: #92400e; }
         .b-approved { background: #dcfce7; color: #166534; }
         .b-dispute { background: #fee2e2; color: #991b1b; }
         .b-paid { background: #dbeafe; color: #1e40af; }
         .empty { text-align: center; color: var(--muted); padding: 28px; }
 
-        /* Modal */
         .modal-backdrop {
             position: fixed;
             inset: 0;
@@ -152,7 +143,6 @@
             max-height: 92vh;
             overflow-y: auto;
             padding: 20px;
-            box-shadow: 0 20px 50px rgba(0,0,0,0.15);
         }
         .modal-header {
             display: flex;
@@ -162,12 +152,7 @@
             border-bottom: 1px solid var(--border);
             padding-bottom: 10px;
         }
-        .modal-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 12px;
-            margin-bottom: 16px;
-        }
+        .modal-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
         @media (max-width: 720px) { .modal-grid { grid-template-columns: 1fr; } }
         .field label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
         .field input, .field select, .field textarea {
@@ -177,11 +162,7 @@
             border-radius: 6px;
             font-size: 13px;
         }
-        .items-section {
-            border-top: 1px solid var(--border);
-            padding-top: 14px;
-            margin-top: 8px;
-        }
+        .items-section { border-top: 1px solid var(--border); padding-top: 14px; margin-top: 8px; }
         .modal-footer {
             display: flex;
             justify-content: flex-end;
@@ -192,42 +173,43 @@
         }
     </style>
 </head>
-<body>
+<body data-title-key="inv.title">
     <header class="topbar">
         <div class="brand">
             <span>AP-Smart</span>
             <span id="companyName" style="font-size:13px;font-weight:500;color:#64748b;"></span>
         </div>
         <nav class="nav">
-            <a href="ap-dashboard.html">Dashboard</a>
-            <a href="vendors.html">Nhà cung cấp</a>
-            <a href="ap-invoices.html" class="active">Hóa đơn đầu vào</a>
-            <a href="payments.html">Thanh toán & UNC</a>
+            <a href="ap-dashboard.html" data-i18n="nav.dashboard">Tổng quan</a>
+            <a href="vendors.html" data-i18n="nav.vendors">Nhà cung cấp</a>
+            <a href="ap-invoices.html" class="active" data-i18n="nav.invoices">Hóa đơn đầu vào</a>
+            <a href="payments.html" data-i18n="nav.payments">Thanh toán &amp; UNC</a>
         </nav>
         <div class="user-box">
+            <div data-lang-mount="light"></div>
             <span id="userFullName" class="user-name">...</span>
             <span id="userRole" class="user-role">...</span>
-            <button class="btn-logout" onclick="apAuth.signOut()">Đăng xuất</button>
+            <button class="btn-logout" onclick="apAuth.signOut()">Logout</button>
         </div>
     </header>
 
     <main class="container">
         <div class="header-row">
-            <h1>Quản lý Hóa đơn đầu vào (AP Invoices)</h1>
-            <button class="btn btn-primary btn-create" onclick="openModal()">+ Thêm hóa đơn mới</button>
+            <h1 data-i18n="inv.h1">Hóa đơn Đầu vào &amp; Duyệt chi</h1>
+            <button class="btn btn-primary btn-create" onclick="openModal()" data-i18n="inv.createBtn">+ Nhập Hóa đơn</button>
         </div>
 
         <div class="toolbar">
-            <input type="text" id="searchInput" placeholder="Tìm theo số HĐ, tên NCC, mã NCC, MST..." oninput="renderTable()" />
+            <input type="text" id="searchInput" data-i18n-ph="inv.searchPh" placeholder="Tìm số HĐ, tên NCC..." oninput="renderTable()" />
             <select id="statusFilter" onchange="renderTable()">
-                <option value="">Tất cả trạng thái</option>
-                <option value="Chờ duyệt">Chờ duyệt</option>
-                <option value="Đã duyệt">Đã duyệt</option>
-                <option value="Đang thanh toán">Đang thanh toán</option>
-                <option value="Đã thanh toán">Đã thanh toán</option>
-                <option value="Tranh chấp">Tranh chấp</option>
+                <option value="" data-i18n="inv.allStatus">Tất cả trạng thái</option>
+                <option value="Chờ duyệt" data-i18n="inv.st.pending">Chờ duyệt</option>
+                <option value="Đã duyệt" data-i18n="inv.st.approved">Đã duyệt</option>
+                <option value="Đang thanh toán" data-i18n="inv.st.partial">Trả 1 phần</option>
+                <option value="Đã thanh toán" data-i18n="inv.st.paid">Hoàn tất</option>
+                <option value="Tranh chấp" data-i18n="inv.badge.disputed">Khiếu nại</option>
             </select>
-            <button class="btn btn-outline" onclick="loadData()">Tải lại</button>
+            <button class="btn btn-outline" onclick="loadData()" data-i18n="common.refresh">Làm mới</button>
         </div>
 
         <div class="card">
@@ -235,109 +217,105 @@
                 <table>
                     <thead>
                         <tr>
-                            <th>Số HĐ</th>
-                            <th>Ngày HĐ</th>
-                            <th>Hạn TT</th>
-                            <th>Nhà cung cấp</th>
+                            <th data-i18n="inv.th.id">Số HĐ</th>
+                            <th data-i18n="inv.modal.invDate">Ngày HĐ</th>
+                            <th data-i18n="inv.th.due">Hạn TT</th>
+                            <th data-i18n="inv.th.vendor">Nhà cung cấp</th>
                             <th>MST</th>
-                            <th class="num">Tổng tiền</th>
-                            <th class="num">Đã trả</th>
-                            <th class="num">Còn lại</th>
-                            <th>Trạng thái</th>
-                            <th>Thao tác</th>
+                            <th class="num" data-i18n="inv.th.total">Tổng tiền</th>
+                            <th class="num" data-i18n="inv.badge.paid">Đã trả</th>
+                            <th class="num" data-i18n="inv.th.balance">Còn nợ</th>
+                            <th data-i18n="inv.th.status">Trạng thái</th>
+                            <th data-i18n="inv.th.action">Thao tác</th>
                         </tr>
                     </thead>
                     <tbody id="invoicesBody">
-                        <tr><td colspan="10" class="empty">Đang tải dữ liệu...</td></tr>
+                        <tr><td colspan="10" class="empty">...</td></tr>
                     </tbody>
                 </table>
             </div>
         </div>
     </main>
 
-    <!-- Modal Thêm / Sửa hóa đơn -->
     <div class="modal-backdrop" id="invoiceModal">
         <div class="modal">
             <div class="modal-header">
-                <h2 id="modalTitle" style="font-size:17px;">Thêm hóa đơn đầu vào</h2>
-                <button class="btn btn-outline btn-sm" onclick="closeModal()">Đóng</button>
+                <h2 id="modalTitle" style="font-size:17px;" data-i18n="inv.modal.title">Nhập Hóa đơn Đầu vào mới</h2>
+                <button class="btn btn-outline btn-sm" onclick="closeModal()" data-i18n="common.close">Đóng</button>
             </div>
             <form id="invoiceForm" onsubmit="saveInvoice(event)">
-                <input type="hidden" id="editId" />
                 <div class="modal-grid">
                     <div class="field">
-                        <label>Số hóa đơn *</label>
+                        <label data-i18n="inv.modal.invNo">Số hóa đơn VAT</label>
                         <input type="text" id="invoiceNo" required />
                     </div>
                     <div class="field">
-                        <label>Ký hiệu (Series)</label>
-                        <input type="text" id="invoiceSeries" placeholder="VD: 1C26TAA" />
+                        <label>Series</label>
+                        <input type="text" id="invoiceSeries" placeholder="1C26TAA" />
                     </div>
                     <div class="field">
-                        <label>Nhà cung cấp *</label>
+                        <label data-i18n="inv.modal.vendor">Nhà cung cấp</label>
                         <select id="vendorSelect" required onchange="onVendorSelect()"></select>
                     </div>
                     <div class="field">
-                        <label>Ngày hóa đơn *</label>
+                        <label data-i18n="inv.modal.invDate">Ngày hóa đơn</label>
                         <input type="date" id="invoiceDate" required onchange="autoCalcDueDate()" />
                     </div>
                     <div class="field">
-                        <label>Hạn thanh toán *</label>
+                        <label data-i18n="inv.modal.dueDate">Hạn thanh toán</label>
                         <input type="date" id="dueDate" required />
                     </div>
                     <div class="field">
-                        <label>Mã số thuế NCC</label>
+                        <label data-i18n="ven.modal.tax">Mã số thuế</label>
                         <input type="text" id="vendorTaxCode" />
                     </div>
                     <div class="field">
-                        <label>Tiền hàng (Chưa VAT)</label>
+                        <label data-i18n="inv.modal.sub">Tiền hàng trước thuế</label>
                         <input type="number" step="0.01" id="subtotal" value="0" oninput="calcTotal()" />
                     </div>
                     <div class="field">
-                        <label>Thuế suất VAT (%)</label>
+                        <label>VAT (%)</label>
                         <input type="number" step="0.01" id="vatRate" value="8" oninput="calcTotal()" />
                     </div>
                     <div class="field">
-                        <label>Tổng cộng (Có VAT) *</label>
+                        <label data-i18n="inv.modal.total">Tổng cộng</label>
                         <input type="number" step="0.01" id="totalAmount" required />
                     </div>
                 </div>
                 <div class="field" style="margin-bottom:12px;">
-                    <label>Ghi chú</label>
+                    <label data-i18n="inv.modal.desc">Ghi chú</label>
                     <textarea id="notes" rows="2"></textarea>
                 </div>
-
                 <div class="items-section">
                     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-                        <strong style="font-size:13px;">Chi tiết dòng hóa đơn (ap_invoice_items)</strong>
-                        <button type="button" class="btn btn-outline btn-sm" onclick="addItemRow()">+ Thêm dòng</button>
+                        <strong style="font-size:13px;">ap_invoice_items</strong>
+                        <button type="button" class="btn btn-outline btn-sm" onclick="addItemRow()">+ Row</button>
                     </div>
                     <table>
                         <thead>
                             <tr>
-                                <th>Diễn giải</th>
-                                <th style="width:90px;">SL</th>
-                                <th style="width:130px;">Đơn giá</th>
-                                <th style="width:130px;" class="num">Thành tiền</th>
+                                <th data-i18n="inv.modal.desc">Diễn giải</th>
+                                <th style="width:90px;">Qty</th>
+                                <th style="width:130px;">Price</th>
+                                <th style="width:130px;" class="num" data-i18n="inv.th.total">Total</th>
                                 <th style="width:50px;"></th>
                             </tr>
                         </thead>
                         <tbody id="itemsBody"></tbody>
                     </table>
                 </div>
-
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-outline" onclick="closeModal()">Hủy</button>
-                    <button type="submit" class="btn btn-primary">Lưu hóa đơn</button>
+                    <button type="button" class="btn btn-outline" onclick="closeModal()" data-i18n="common.cancel">Hủy</button>
+                    <button type="submit" class="btn btn-primary" data-i18n="inv.modal.saveBtn">Lưu Hóa đơn</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- Đúng thứ tự 3 script bắt buộc -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="supabase-config.js"></script>
     <script src="auth.js"></script>
+    <script src="i18n_2.js"></script>
 
     <script>
         let allInvoices = [];
@@ -347,11 +325,12 @@
             return Number(val || 0).toLocaleString('vi-VN') + ' ₫';
         }
 
-        function getStatusBadge(status) {
-            if (status === 'Đã duyệt') return 'b-approved';
-            if (status === 'Tranh chấp') return 'b-dispute';
-            if (status === 'Đã thanh toán') return 'b-paid';
-            return 'b-pending';
+        function getStatusInfo(status) {
+            if (status === 'Đã duyệt') return { cls: 'b-approved', text: window.t('inv.badge.approved') };
+            if (status === 'Tranh chấp') return { cls: 'b-dispute', text: window.t('inv.badge.disputed') };
+            if (status === 'Đã thanh toán') return { cls: 'b-paid', text: window.t('inv.badge.paid') };
+            if (status === 'Đang thanh toán') return { cls: 'b-pending', text: window.t('inv.badge.partial') };
+            return { cls: 'b-pending', text: window.t('inv.badge.pending') };
         }
 
         async function loadData() {
@@ -367,15 +346,14 @@
 
             if (invRes.error) {
                 document.getElementById('invoicesBody').innerHTML =
-                    `<tr><td colspan="10" class="empty">Lỗi tải dữ liệu: ${invRes.error.message}</td></tr>`;
+                    `<tr><td colspan="10" class="empty">${invRes.error.message}</td></tr>`;
                 return;
             }
-
             allInvoices = invRes.data || [];
             allVendors = venRes.data || [];
 
             const sel = document.getElementById('vendorSelect');
-            sel.innerHTML = '<option value="">-- Chọn nhà cung cấp --</option>' +
+            sel.innerHTML = `<option value="">${window.t('inv.modal.selectVendor')}</option>` +
                 allVendors.map(v => `<option value="${v.vendor_code}">${v.vendor_code} — ${v.vendor_name}</option>`).join('');
 
             renderTable();
@@ -398,12 +376,13 @@
 
             const body = document.getElementById('invoicesBody');
             if (!filtered.length) {
-                body.innerHTML = '<tr><td colspan="10" class="empty">Không có hóa đơn nào.</td></tr>';
+                body.innerHTML = `<tr><td colspan="10" class="empty">${window.t('inv.emptyTitle')}</td></tr>`;
                 return;
             }
 
             body.innerHTML = filtered.map(inv => {
                 const rem = Number(inv.remaining_amount ?? (inv.total_amount - inv.paid_amount));
+                const si = getStatusInfo(inv.status);
                 return `
                     <tr>
                         <td><strong>${inv.invoice_no}</strong>${inv.invoice_series ? `<div style="font-size:11px;color:#64748b;">${inv.invoice_series}</div>` : ''}</td>
@@ -414,11 +393,11 @@
                         <td class="num">${fmtMoney(inv.total_amount)}</td>
                         <td class="num">${fmtMoney(inv.paid_amount)}</td>
                         <td class="num"><strong>${fmtMoney(rem)}</strong></td>
-                        <td><span class="badge ${getStatusBadge(inv.status)}">${inv.status}</span></td>
+                        <td><span class="badge ${si.cls}">${si.text}</span></td>
                         <td>
-                            ${canApprove && inv.approval_status === 'pending' ? `<button class="btn btn-success btn-sm btn-approve" onclick="approveInvoice('${inv.id}')">Duyệt</button>` : ''}
-                            ${canEdit ? `<button class="btn btn-outline btn-sm btn-edit" onclick="disputeInvoice('${inv.id}')">Tranh chấp</button>` : ''}
-                            ${canEdit ? `<button class="btn btn-danger btn-sm btn-delete" onclick="deleteInvoice('${inv.id}', '${inv.invoice_no}')">Xóa</button>` : ''}
+                            ${canApprove && inv.approval_status === 'pending' ? `<button class="btn btn-success btn-sm btn-approve" onclick="approveInvoice('${inv.id}')">${window.t('inv.btn.approve')}</button>` : ''}
+                            ${canEdit ? `<button class="btn btn-outline btn-sm btn-edit" onclick="disputeInvoice('${inv.id}')">${window.t('inv.badge.disputed')}</button>` : ''}
+                            ${canEdit ? `<button class="btn btn-danger btn-sm btn-delete" onclick="deleteInvoice('${inv.id}', '${inv.invoice_no}')">${window.t('common.clear')}</button>` : ''}
                         </td>
                     </tr>
                 `;
@@ -427,11 +406,8 @@
 
         function openModal() {
             document.getElementById('invoiceForm').reset();
-            document.getElementById('editId').value = '';
-            document.getElementById('modalTitle').textContent = 'Thêm hóa đơn đầu vào';
             document.getElementById('itemsBody').innerHTML = '';
-            const today = new Date().toISOString().split('T')[0];
-            document.getElementById('invoiceDate').value = today;
+            document.getElementById('invoiceDate').value = new Date().toISOString().split('T')[0];
             autoCalcDueDate();
             addItemRow();
             document.getElementById('invoiceModal').classList.add('open');
@@ -442,8 +418,7 @@
         }
 
         function onVendorSelect() {
-            const code = document.getElementById('vendorSelect').value;
-            const v = allVendors.find(x => x.vendor_code === code);
+            const v = allVendors.find(x => x.vendor_code === document.getElementById('vendorSelect').value);
             if (v) {
                 document.getElementById('vendorTaxCode').value = v.tax_code || '';
                 autoCalcDueDate(v.payment_terms_days || 30);
@@ -453,8 +428,7 @@
         function autoCalcDueDate(days) {
             const dStr = document.getElementById('invoiceDate').value;
             if (!dStr) return;
-            const code = document.getElementById('vendorSelect').value;
-            const v = allVendors.find(x => x.vendor_code === code);
+            const v = allVendors.find(x => x.vendor_code === document.getElementById('vendorSelect').value);
             const term = Number(days ?? v?.payment_terms_days ?? 30);
             const dt = new Date(dStr);
             dt.setDate(dt.getDate() + term);
@@ -470,7 +444,7 @@
         function addItemRow() {
             const tr = document.createElement('tr');
             tr.innerHTML = `
-                <td><input type="text" class="item-desc" placeholder="Tên hàng hóa / dịch vụ" style="width:100%;padding:5px;border:1px solid #e2e8f0;border-radius:4px;" /></td>
+                <td><input type="text" class="item-desc" style="width:100%;padding:5px;border:1px solid #e2e8f0;border-radius:4px;" /></td>
                 <td><input type="number" class="item-qty" value="1" step="0.01" oninput="recalcItems()" style="width:100%;padding:5px;border:1px solid #e2e8f0;border-radius:4px;" /></td>
                 <td><input type="number" class="item-price" value="0" step="0.01" oninput="recalcItems()" style="width:100%;padding:5px;border:1px solid #e2e8f0;border-radius:4px;" /></td>
                 <td class="num item-amt">0</td>
@@ -503,9 +477,8 @@
             const sub = Number(document.getElementById('subtotal').value || 0);
             const vatRate = Number(document.getElementById('vatRate').value || 0);
             const total = Number(document.getElementById('totalAmount').value || 0);
-            const vatAmt = Math.max(0, total - sub);
 
-            const payload = {
+            const { data: inserted, error } = await sb.from('ap_invoices').insert({
                 company_id: companyId,
                 invoice_no: document.getElementById('invoiceNo').value.trim(),
                 invoice_series: document.getElementById('invoiceSeries').value.trim() || null,
@@ -517,19 +490,14 @@
                 vendor_group: v ? (v.vendor_group || 'Khác') : 'Khác',
                 subtotal: sub,
                 vat_rate: vatRate,
-                vat_amount: vatAmt,
+                vat_amount: Math.max(0, total - sub),
                 total_amount: total,
                 notes: document.getElementById('notes').value.trim() || null,
                 created_by: window.AP_AUTH?.email || null
-            };
+            }).select().single();
 
-            const { data: inserted, error } = await sb.from('ap_invoices').insert(payload).select().single();
-            if (error) {
-                alert('Lỗi lưu hóa đơn: ' + error.message);
-                return;
-            }
+            if (error) return alert(error.message);
 
-            // Lưu chi tiết dòng nếu có
             const itemRows = [];
             document.querySelectorAll('#itemsBody tr').forEach((tr, idx) => {
                 const desc = tr.querySelector('.item-desc').value.trim();
@@ -548,16 +516,13 @@
                     });
                 }
             });
-            if (itemRows.length) {
-                await sb.from('ap_invoice_items').insert(itemRows);
-            }
+            if (itemRows.length) await sb.from('ap_invoice_items').insert(itemRows);
 
             closeModal();
             loadData();
         }
 
         async function approveInvoice(id) {
-            if (!confirm('Xác nhận duyệt hóa đơn này để đưa vào kế hoạch thanh toán?')) return;
             const sb = window.apAuth.getClient();
             const { error } = await sb.from('ap_invoices').update({
                 status: 'Đã duyệt',
@@ -565,29 +530,30 @@
                 approved_by: window.AP_AUTH?.email || null,
                 approved_at: new Date().toISOString()
             }).eq('id', id);
-            if (error) alert('Lỗi duyệt: ' + error.message);
+            if (error) alert(error.message);
             else loadData();
         }
 
         async function disputeInvoice(id) {
-            const note = prompt('Nhập lý do tranh chấp / tạm giữ thanh toán:');
+            const note = prompt('Note / Reason:');
             if (note === null) return;
             const sb = window.apAuth.getClient();
-            const { error } = await sb.from('ap_invoices').update({
-                status: 'Tranh chấp',
-                dispute_note: note
-            }).eq('id', id);
-            if (error) alert('Lỗi cập nhật: ' + error.message);
+            const { error } = await sb.from('ap_invoices').update({ status: 'Tranh chấp', dispute_note: note }).eq('id', id);
+            if (error) alert(error.message);
             else loadData();
         }
 
         async function deleteInvoice(id, no) {
-            if (!confirm(`Xóa hóa đơn ${no}?`)) return;
+            if (!confirm(`Delete ${no}?`)) return;
             const sb = window.apAuth.getClient();
             const { error } = await sb.from('ap_invoices').delete().eq('id', id);
-            if (error) alert('Lỗi xóa: ' + error.message);
+            if (error) alert(error.message);
             else loadData();
         }
+
+        window.onLanguageChanged = function() {
+            renderTable();
+        };
 
         document.addEventListener('DOMContentLoaded', loadData);
     </script>
