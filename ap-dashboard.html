@@ -361,7 +361,7 @@
         let agingChartInstance = null;
         let groupChartInstance = null;
 
-        function t(key, fallback) {
+        function tr(key, fallback) {
             if (typeof window.t === 'function') {
                 const res = window.t(key);
                 if (res && res !== key) return res;
@@ -482,7 +482,7 @@
                     data: {
                         labels: Object.keys(buckets),
                         datasets: [{
-                            label: t('dash.chart1.ds', 'Dư nợ'),
+                            label: tr('dash.chart1.ds', 'Dư nợ'),
                             data: Object.values(buckets),
                             backgroundColor: ['#16a34a', '#3b82f6', '#f59e0b', '#ef4444', '#991b1b'],
                             borderRadius: 6
@@ -535,7 +535,7 @@
                 groupChartInstance = new Chart(document.getElementById('groupChart'), {
                     type: 'doughnut',
                     data: {
-                        labels: groupLabels.length ? groupLabels : [t('dash.chart2.empty', 'Chưa có dữ liệu')],
+                        labels: groupLabels.length ? groupLabels : [tr('dash.chart2.empty', 'Chưa có dữ liệu')],
                         datasets: [{
                             data: groupValues.length ? groupValues : [1],
                             backgroundColor: groupColors
