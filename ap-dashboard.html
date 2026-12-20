@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>AP-Smart — Tổng quan Công nợ phải trả</title>
+    <title>AP-Smart | Tổng quan Dòng tiền Chi &amp; Tuổi nợ</title>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
     <style>
@@ -18,7 +18,6 @@
             --success: #16a34a;
             --warning: #d97706;
             --danger: #dc2626;
-            --danger-dark: #991b1b;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
@@ -37,6 +36,8 @@
             position: sticky;
             top: 0;
             z-index: 100;
+            gap: 12px;
+            flex-wrap: wrap;
         }
         .brand { font-size: 18px; font-weight: 700; color: var(--primary); display: flex; align-items: center; gap: 10px; }
         .nav { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -49,7 +50,7 @@
             border-radius: 6px;
         }
         .nav a:hover, .nav a.active { background: var(--primary-soft); color: var(--primary); }
-        .user-box { display: flex; align-items: center; gap: 12px; font-size: 13px; }
+        .user-box { display: flex; align-items: center; gap: 10px; font-size: 13px; flex-wrap: wrap; }
         .user-role {
             background: #f1f5f9;
             padding: 2px 8px;
@@ -58,6 +59,17 @@
             font-size: 11px;
             text-transform: uppercase;
             color: #334155;
+        }
+        .ap-lang-select {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 5px 8px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #334155;
+            cursor: pointer;
+            outline: none;
         }
         .btn-logout {
             border: 1px solid var(--border);
@@ -151,111 +163,112 @@
         .empty { text-align: center; color: var(--muted); padding: 24px; font-size: 13px; }
     </style>
 </head>
-<body>
+<body data-title-key="dash.title">
     <header class="topbar">
         <div class="brand">
             <span>AP-Smart</span>
             <span id="companyName" style="font-size:13px;font-weight:500;color:#64748b;"></span>
         </div>
         <nav class="nav">
-            <a href="ap-dashboard.html" class="active">Dashboard</a>
-            <a href="vendors.html">Nhà cung cấp</a>
-            <a href="ap-invoices.html">Hóa đơn đầu vào</a>
-            <a href="payments.html">Thanh toán & UNC</a>
+            <a href="ap-dashboard.html" class="active" data-i18n="nav.dashboard">Tổng quan</a>
+            <a href="vendors.html" data-i18n="nav.vendors">Nhà cung cấp</a>
+            <a href="ap-invoices.html" data-i18n="nav.invoices">Hóa đơn đầu vào</a>
+            <a href="payments.html" data-i18n="nav.payments">Thanh toán &amp; UNC</a>
         </nav>
         <div class="user-box">
+            <div data-lang-mount="light"></div>
             <span id="userFullName" class="user-name">...</span>
             <span id="userRole" class="user-role">...</span>
-            <button class="btn-logout" onclick="apAuth.signOut()">Đăng xuất</button>
+            <button class="btn-logout" onclick="apAuth.signOut()">Logout</button>
         </div>
     </header>
 
     <main class="container">
         <div class="header-row">
-            <h1>Tổng quan Công nợ phải trả (AP)</h1>
-            <button class="btn-refresh" onclick="loadDashboard()">Làm mới dữ liệu</button>
+            <h1 data-i18n="dash.h1">Dashboard Quản trị Công nợ Phải trả</h1>
+            <button class="btn-refresh" onclick="loadDashboard()" data-i18n="common.refresh">Làm mới</button>
         </div>
 
         <section class="kpi-grid">
             <div class="kpi-card">
-                <div class="kpi-label">Tổng dư nợ phải trả</div>
+                <div class="kpi-label" data-i18n="dash.kpi1">Tổng Nợ Phải Trả</div>
                 <div class="kpi-value" id="kpiTotalPayable">0 ₫</div>
-                <div class="kpi-sub" id="kpiOpenCount">0 hóa đơn còn dư nợ</div>
+                <div class="kpi-sub" id="kpiOpenCount">0</div>
             </div>
             <div class="kpi-card danger">
-                <div class="kpi-label">Quá hạn (&gt; 0 ngày)</div>
+                <div class="kpi-label" data-i18n="dash.kpi2">Nợ Đã Quá Hạn</div>
                 <div class="kpi-value" id="kpiOverdue">0 ₫</div>
-                <div class="kpi-sub" id="kpiOverduePct">0% tổng dư nợ</div>
+                <div class="kpi-sub" id="kpiOverduePct">0%</div>
             </div>
             <div class="kpi-card warning">
-                <div class="kpi-label">Quá hạn nghiêm trọng (≥ 61 ngày)</div>
+                <div class="kpi-label" data-i18n="dash.kpi3">Dự Chi 7 Ngày Tới</div>
                 <div class="kpi-value" id="kpiSevere">0 ₫</div>
-                <div class="kpi-sub" id="kpiSevereCount">0 hóa đơn cảnh báo đỏ</div>
+                <div class="kpi-sub" id="kpiSevereCount">0</div>
             </div>
             <div class="kpi-card success">
-                <div class="kpi-label">Chưa đến hạn</div>
+                <div class="kpi-label" data-i18n="dash.kpi4">Đã Thanh Toán Lũy Kế</div>
                 <div class="kpi-value" id="kpiCurrent">0 ₫</div>
-                <div class="kpi-sub" id="kpiPendingApproval">0 hóa đơn chờ duyệt</div>
+                <div class="kpi-sub" id="kpiPendingApproval">0</div>
             </div>
         </section>
 
         <section class="charts-grid">
             <div class="card">
-                <h2>Phân tích tuổi nợ (AP Aging Buckets)</h2>
+                <h2 data-i18n="dash.chart1.title">Phân bổ Tuổi nợ Phải trả (AP Aging)</h2>
                 <div class="chart-wrap"><canvas id="agingChart"></canvas></div>
             </div>
             <div class="card">
-                <h2>Cơ cấu dư nợ theo nhóm NCC</h2>
+                <h2 data-i18n="dash.chart2.title">Cơ cấu Dư nợ theo Nhóm NCC</h2>
                 <div class="chart-wrap"><canvas id="groupChart"></canvas></div>
             </div>
         </section>
 
         <section class="tables-grid">
             <div class="card">
-                <h2>Top 5 Nhà cung cấp dư nợ cao nhất</h2>
+                <h2 data-i18n="dash.top.title">Top Nhà cung cấp Dư nợ cao</h2>
                 <table>
                     <thead>
                         <tr>
-                            <th>Nhà cung cấp</th>
-                            <th class="num">Số HĐ</th>
-                            <th class="num">Dư nợ</th>
+                            <th data-i18n="nav.vendors">Nhà cung cấp</th>
+                            <th class="num">#</th>
+                            <th class="num" data-i18n="dash.prio.thBal">Còn nợ</th>
                         </tr>
                     </thead>
                     <tbody id="topVendorsBody">
-                        <tr><td colspan="3" class="empty">Đang tải dữ liệu...</td></tr>
+                        <tr><td colspan="3" class="empty">...</td></tr>
                     </tbody>
                 </table>
             </div>
             <div class="card">
-                <h2>Hóa đơn ưu tiên thanh toán (Quá hạn lâu nhất)</h2>
+                <h2 data-i18n="dash.prio.title">Hóa đơn Ưu tiên Thanh toán</h2>
                 <table>
                     <thead>
                         <tr>
-                            <th>Số HĐ</th>
-                            <th>Nhà cung cấp</th>
-                            <th>Hạn TT</th>
-                            <th class="num">Số ngày</th>
-                            <th class="num">Còn lại</th>
+                            <th data-i18n="dash.prio.thInv">Số HĐ / NCC</th>
+                            <th data-i18n="dash.prio.thDue">Hạn TT</th>
+                            <th class="num" data-i18n="common.days">ngày</th>
+                            <th class="num" data-i18n="dash.prio.thBal">Còn nợ</th>
                         </tr>
                     </thead>
                     <tbody id="priorityInvoicesBody">
-                        <tr><td colspan="5" class="empty">Đang tải dữ liệu...</td></tr>
+                        <tr><td colspan="4" class="empty">...</td></tr>
                     </tbody>
                 </table>
             </div>
         </section>
     </main>
 
-    <!-- Đúng thứ tự 3 script bắt buộc -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="supabase-config.js"></script>
     <script src="auth.js"></script>
+    <script src="i18n_2.js"></script>
 
     <script>
         Chart.register(ChartDataLabels);
 
         let agingChartInstance = null;
         let groupChartInstance = null;
+        let cachedInvoices = [];
 
         function fmtMoney(val) {
             return Number(val || 0).toLocaleString('vi-VN') + ' ₫';
@@ -263,8 +276,9 @@
 
         function fmtShort(val) {
             const n = Number(val || 0);
-            if (n >= 1e9) return (n / 1e9).toFixed(2) + ' tỷ';
-            if (n >= 1e6) return (n / 1e6).toFixed(1) + ' tr';
+            const mLabel = window.t ? window.t('common.million') : 'Tr';
+            if (n >= 1e9) return (n / 1e9).toFixed(2) + 'B';
+            if (n >= 1e6) return (n / 1e6).toFixed(1) + mLabel;
             if (n >= 1e3) return (n / 1e3).toFixed(0) + 'k';
             return String(Math.round(n));
         }
@@ -278,49 +292,34 @@
             return Math.floor((today - due) / (1000 * 60 * 60 * 24));
         }
 
-        async function loadDashboard() {
-            await window.apAuthReady;
-            const sb = window.apAuth.getClient();
-            const companyId = window.apAuth.getCompanyId();
-            if (!sb || !companyId) return;
-
-            const { data: invoices, error } = await sb
-                .from('ap_invoices')
-                .select('*')
-                .eq('company_id', companyId)
-                .order('due_date', { ascending: true });
-
-            if (error) {
-                console.error('[AP-Dashboard] Lỗi tải hóa đơn:', error);
-                document.getElementById('priorityInvoicesBody').innerHTML =
-                    `<tr><td colspan="5" class="empty">Lỗi tải dữ liệu: ${error.message}</td></tr>`;
-                return;
-            }
-
-            const openInvoices = (invoices || []).filter(inv => {
+        function renderDashboard() {
+            const invoices = cachedInvoices || [];
+            const openInvoices = invoices.filter(inv => {
                 const rem = Number(inv.remaining_amount ?? (inv.total_amount - inv.paid_amount));
                 return rem > 0;
             });
 
-            const pendingApproval = (invoices || []).filter(inv => inv.approval_status === 'pending').length;
+            const pendingApproval = invoices.filter(inv => inv.approval_status === 'pending').length;
 
-            // 5 bucket chuẩn đồng bộ ARSmart (cảnh báo đỏ từ 61 ngày trở lên)
-            const buckets = {
-                'Chưa đến hạn': 0,
-                '1–30 ngày': 0,
-                '31–60 ngày': 0,
-                '61–90 ngày': 0,
-                '> 90 ngày': 0
-            };
+            const l1 = window.t ? window.t('dash.chart1.l1') : 'Chưa đến hạn';
+            const l2 = window.t ? window.t('dash.chart1.l2') : '1–30';
+            const l3 = window.t ? window.t('dash.chart1.l3') : '31–60';
+            const l4 = '61–90 ' + (window.t ? window.t('common.days') : 'ngày');
+            const l5 = '> 90 ' + (window.t ? window.t('common.days') : 'ngày');
+
+            const buckets = { [l1]: 0, [l2]: 0, [l3]: 0, [l4]: 0, [l5]: 0 };
 
             let totalPayable = 0;
             let overdueTotal = 0;
-            let severeTotal = 0;
-            let severeCount = 0;
-            let currentTotal = 0;
+            let due7Total = 0;
+            let totalPaid = 0;
 
             const groupMap = {};
             const vendorMap = {};
+
+            invoices.forEach(inv => {
+                totalPaid += Number(inv.paid_amount || 0);
+            });
 
             openInvoices.forEach(inv => {
                 const rem = Number(inv.remaining_amount ?? (inv.total_amount - inv.paid_amount));
@@ -330,60 +329,44 @@
 
                 totalPayable += rem;
                 if (daysOverdue <= 0) {
-                    buckets['Chưa đến hạn'] += rem;
-                    currentTotal += rem;
-                } else if (daysOverdue <= 30) {
-                    buckets['1–30 ngày'] += rem;
-                    overdueTotal += rem;
-                } else if (daysOverdue <= 60) {
-                    buckets['31–60 ngày'] += rem;
-                    overdueTotal += rem;
-                } else if (daysOverdue <= 90) {
-                    buckets['61–90 ngày'] += rem;
-                    overdueTotal += rem;
-                    severeTotal += rem;
-                    severeCount++;
+                    buckets[l1] += rem;
+                    if (daysOverdue >= -7) due7Total += rem;
                 } else {
-                    buckets['> 90 ngày'] += rem;
                     overdueTotal += rem;
-                    severeTotal += rem;
-                    severeCount++;
+                    due7Total += rem;
+                    if (daysOverdue <= 30) buckets[l2] += rem;
+                    else if (daysOverdue <= 60) buckets[l3] += rem;
+                    else if (daysOverdue <= 90) buckets[l4] += rem;
+                    else buckets[l5] += rem;
                 }
 
-                const grp = inv.vendor_group || 'Khác';
+                const grp = inv.vendor_group || 'Other';
                 groupMap[grp] = (groupMap[grp] || 0) + rem;
 
                 const vKey = inv.vendor_code || inv.vendor_name;
-                if (!vendorMap[vKey]) {
-                    vendorMap[vKey] = { name: inv.vendor_name || vKey, count: 0, total: 0 };
-                }
+                if (!vendorMap[vKey]) vendorMap[vKey] = { name: inv.vendor_name || vKey, count: 0, total: 0 };
                 vendorMap[vKey].count++;
                 vendorMap[vKey].total += rem;
             });
 
-            // Render KPI
+            const pct = totalPayable > 0 ? ((overdueTotal / totalPayable) * 100).toFixed(1) : '0.0';
             document.getElementById('kpiTotalPayable').textContent = fmtMoney(totalPayable);
-            document.getElementById('kpiOpenCount').textContent = `${openInvoices.length} hóa đơn còn dư nợ`;
+            document.getElementById('kpiOpenCount').textContent = window.t('dash.kpi1Sub', { n: openInvoices.length });
             document.getElementById('kpiOverdue').textContent = fmtMoney(overdueTotal);
-            document.getElementById('kpiOverduePct').textContent = totalPayable > 0
-                ? `${((overdueTotal / totalPayable) * 100).toFixed(1)}% tổng dư nợ`
-                : '0% tổng dư nợ';
-            document.getElementById('kpiSevere').textContent = fmtMoney(severeTotal);
-            document.getElementById('kpiSevereCount').textContent = `${severeCount} hóa đơn cảnh báo đỏ`;
-            document.getElementById('kpiCurrent').textContent = fmtMoney(currentTotal);
-            document.getElementById('kpiPendingApproval').textContent = `${pendingApproval} hóa đơn chờ duyệt`;
+            document.getElementById('kpiOverduePct').textContent = window.t('dash.kpi2Sub', { p: pct });
+            document.getElementById('kpiSevere').textContent = fmtMoney(due7Total);
+            document.getElementById('kpiSevereCount').textContent = window.t('dash.kpi3Sub');
+            document.getElementById('kpiCurrent').textContent = fmtMoney(totalPaid);
+            document.getElementById('kpiPendingApproval').textContent = `${pendingApproval} pending`;
 
-            // Render Aging Chart
-            const agingLabels = Object.keys(buckets);
-            const agingValues = Object.values(buckets);
             if (agingChartInstance) agingChartInstance.destroy();
             agingChartInstance = new Chart(document.getElementById('agingChart'), {
                 type: 'bar',
                 data: {
-                    labels: agingLabels,
+                    labels: Object.keys(buckets),
                     datasets: [{
-                        label: 'Dư nợ (VNĐ)',
-                        data: agingValues,
+                        label: window.t('dash.chart1.ds'),
+                        data: Object.values(buckets),
                         backgroundColor: ['#16a34a', '#3b82f6', '#f59e0b', '#ef4444', '#991b1b'],
                         borderRadius: 6
                     }]
@@ -400,28 +383,21 @@
                             font: { size: 11, weight: '600' },
                             formatter: (v) => {
                                 if (!v || totalPayable === 0) return '';
-                                const pct = ((v / totalPayable) * 100).toFixed(1);
-                                return `${fmtShort(v)}\n(${pct}%)`;
+                                return `${fmtShort(v)}\n(${((v / totalPayable) * 100).toFixed(1)}%)`;
                             }
                         }
                     },
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            ticks: { callback: v => fmtShort(v) }
-                        }
-                    }
+                    scales: { y: { beginAtZero: true, ticks: { callback: v => fmtShort(v) } } }
                 }
             });
 
-            // Render Group Donut Chart
             const groupLabels = Object.keys(groupMap);
             const groupValues = Object.values(groupMap);
             if (groupChartInstance) groupChartInstance.destroy();
             groupChartInstance = new Chart(document.getElementById('groupChart'), {
                 type: 'doughnut',
                 data: {
-                    labels: groupLabels.length ? groupLabels : ['Không có dữ liệu'],
+                    labels: groupLabels.length ? groupLabels : [window.t('dash.chart2.empty')],
                     datasets: [{
                         data: groupValues.length ? groupValues : [1],
                         backgroundColor: ['#2563eb', '#16a34a', '#f59e0b', '#8b5cf6', '#ec4899', '#64748b']
@@ -437,55 +413,69 @@
                             font: { size: 11, weight: '700' },
                             formatter: (v) => {
                                 if (!groupValues.length || totalPayable === 0) return '';
-                                const pct = ((v / totalPayable) * 100).toFixed(1);
-                                return pct >= 5 ? `${fmtShort(v)}\n${pct}%` : '';
+                                const p = ((v / totalPayable) * 100).toFixed(1);
+                                return p >= 5 ? `${fmtShort(v)}\n${p}%` : '';
                             }
                         }
                     }
                 }
             });
 
-            // Render Top 5 Vendors
-            const topVendors = Object.values(vendorMap)
-                .sort((a, b) => b.total - a.total)
-                .slice(0, 5);
+            const topVendors = Object.values(vendorMap).sort((a, b) => b.total - a.total).slice(0, 5);
             const tvBody = document.getElementById('topVendorsBody');
-            if (!topVendors.length) {
-                tvBody.innerHTML = '<tr><td colspan="3" class="empty">Chưa có công nợ</td></tr>';
-            } else {
-                tvBody.innerHTML = topVendors.map(v => `
+            tvBody.innerHTML = !topVendors.length
+                ? `<tr><td colspan="3" class="empty">${window.t('dash.top.empty')}</td></tr>`
+                : topVendors.map(v => `
                     <tr>
                         <td>${v.name}</td>
                         <td class="num">${v.count}</td>
                         <td class="num"><strong>${fmtMoney(v.total)}</strong></td>
                     </tr>
                 `).join('');
-            }
 
-            // Render Priority Invoices
-            const priority = [...openInvoices]
-                .sort((a, b) => b._daysOverdue - a._daysOverdue)
-                .slice(0, 8);
+            const priority = [...openInvoices].sort((a, b) => b._daysOverdue - a._daysOverdue).slice(0, 8);
             const piBody = document.getElementById('priorityInvoicesBody');
-            if (!priority.length) {
-                piBody.innerHTML = '<tr><td colspan="5" class="empty">Chưa có hóa đơn còn dư nợ</td></tr>';
-            } else {
-                piBody.innerHTML = priority.map(inv => {
+            piBody.innerHTML = !priority.length
+                ? `<tr><td colspan="4" class="empty">${window.t('dash.prio.empty')}</td></tr>`
+                : priority.map(inv => {
                     const d = inv._daysOverdue;
                     const cls = d >= 61 ? 'badge-danger' : (d > 0 ? 'badge-warn' : 'badge-ok');
-                    const label = d > 0 ? `+${d} ngày` : `${d} ngày`;
+                    const label = d > 0 ? window.t('dash.prio.late', { n: d }) : window.t('dash.prio.left', { n: Math.abs(d) });
                     return `
                         <tr>
-                            <td><strong>${inv.invoice_no}</strong></td>
-                            <td>${inv.vendor_name}</td>
+                            <td><strong>${inv.invoice_no}</strong><div style="font-size:11px;color:#64748b;">${inv.vendor_name}</div></td>
                             <td>${inv.due_date || ''}</td>
                             <td class="num"><span class="badge ${cls}">${label}</span></td>
                             <td class="num"><strong>${fmtMoney(inv._rem)}</strong></td>
                         </tr>
                     `;
                 }).join('');
-            }
         }
+
+        async function loadDashboard() {
+            await window.apAuthReady;
+            const sb = window.apAuth.getClient();
+            const companyId = window.apAuth.getCompanyId();
+            if (!sb || !companyId) return;
+
+            const { data, error } = await sb
+                .from('ap_invoices')
+                .select('*')
+                .eq('company_id', companyId)
+                .order('due_date', { ascending: true });
+
+            if (error) {
+                document.getElementById('priorityInvoicesBody').innerHTML =
+                    `<tr><td colspan="4" class="empty">${error.message}</td></tr>`;
+                return;
+            }
+            cachedInvoices = data || [];
+            renderDashboard();
+        }
+
+        window.onLanguageChanged = function() {
+            renderDashboard();
+        };
 
         document.addEventListener('DOMContentLoaded', loadDashboard);
     </script>
