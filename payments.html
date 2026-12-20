@@ -1,976 +1,495 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AP-Smart | Thanh toán & Lập Ủy nhiệm chi (Payments)</title>
-  <script>
-    // Chốt chặn bảo vệ: Chưa đăng nhập -> Đẩy về trang chủ ngay lập tức
-    if (!sessionStorage.getItem('ap_sheet_id') || !sessionStorage.getItem('ap_username')) {
-      window.location.replace('index.html');
-    }
-  </script>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
-  <script src="i18n.js"></script>
-  <script src="auth.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <style>
-    body { font-family: 'Inter', sans-serif; background-color: #f8fafc; color: #0f172a; }
-    .card-shadow { box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.05), 0 1px 2px -1px rgba(15, 23, 42, 0.05); }
-    .modal-backdrop { background-color: rgba(15, 23, 42, 0.45); backdrop-filter: blur(2px); }
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #f1f5f9; }
-    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
-  </style>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AP-Smart — Thanh toán &amp; Lập UNC</title>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <style>
+        :root {
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --border: #e2e8f0;
+            --text: #0f172a;
+            --muted: #64748b;
+            --primary: #2563eb;
+            --primary-soft: #eff6ff;
+            --success: #16a34a;
+            --warning: #d97706;
+            --danger: #dc2626;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+        .topbar {
+            background: #fff;
+            border-bottom: 1px solid var(--border);
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .brand { font-size: 18px; font-weight: 700; color: var(--primary); display: flex; align-items: center; gap: 10px; }
+        .nav { display: flex; gap: 8px; flex-wrap: wrap; }
+        .nav a {
+            text-decoration: none;
+            color: var(--muted);
+            font-size: 14px;
+            font-weight: 500;
+            padding: 6px 12px;
+            border-radius: 6px;
+        }
+        .nav a:hover, .nav a.active { background: var(--primary-soft); color: var(--primary); }
+        .user-box { display: flex; align-items: center; gap: 12px; font-size: 13px; }
+        .user-role {
+            background: #f1f5f9;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-weight: 600;
+            font-size: 11px;
+            text-transform: uppercase;
+            color: #334155;
+        }
+        .btn-logout {
+            border: 1px solid var(--border);
+            background: #fff;
+            padding: 5px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .container { max-width: 1400px; margin: 0 auto; padding: 20px 24px; }
+        .header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .header-row h1 { font-size: 22px; font-weight: 700; }
+        .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+        .btn {
+            border: none;
+            padding: 8px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 13px;
+        }
+        .btn-primary { background: var(--primary); color: #fff; }
+        .btn-primary:hover { background: #1d4ed8; }
+        .btn-success { background: var(--success); color: #fff; }
+        .btn-danger { background: var(--danger); color: #fff; }
+        .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
+        .btn-sm { padding: 4px 8px; font-size: 12px; }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 18px;
+        }
+        .card-header {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f8fafc;
+        }
+        .card-header h2 { font-size: 15px; font-weight: 700; }
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+        th { background: #f8fafc; color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; }
+        td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        .b-pending { background: #fef3c7; color: #92400e; }
+        .b-paid { background: #dcfce7; color: #166534; }
+        .empty { text-align: center; color: var(--muted); padding: 24px; }
+
+        /* Modal */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.45);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 16px;
+        }
+        .modal-backdrop.open { display: flex; }
+        .modal {
+            background: #fff;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 520px;
+            padding: 20px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.15);
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 10px;
+        }
+        .field { margin-bottom: 12px; }
+        .field label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+        .field input, .field select {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 13px;
+        }
+        .qr-box {
+            text-align: center;
+            padding: 12px;
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+        }
+        .qr-box img { max-width: 240px; width: 100%; border-radius: 8px; }
+    </style>
 </head>
-<body class="min-h-screen flex flex-col" data-title-key="pay.title">
-
-  <!-- Top Navigation Bar -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-      <div class="flex items-center gap-6">
-        <a href="index.html" class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-lg bg-indigo-600 flex items-center justify-center text-white font-bold text-lg shadow-sm">
-            AP
-          </div>
-          <div>
-            <span class="font-bold text-slate-900 text-lg tracking-tight">AP-Smart</span>
-            <span class="hidden sm:inline-block ml-2 text-xs font-medium px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100">Accounts Payable</span>
-          </div>
-        </a>
-
-        <!-- Navigation Links -->
-        <nav class="hidden md:flex items-center gap-1 text-sm font-medium">
-          <a href="ap-dashboard.html" data-i18n="nav.dashboard" class="px-3 py-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition">Tổng quan</a>
-          <a href="vendors.html" data-i18n="nav.vendors" class="px-3 py-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition">Nhà cung cấp</a>
-          <a href="ap-invoices.html" data-i18n="nav.invoices" class="px-3 py-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition">Hóa đơn đầu vào</a>
-          <a href="payments.html" data-i18n="nav.payments" class="px-3 py-2 rounded-lg bg-indigo-50 text-indigo-700 font-semibold">Thanh toán & UNC</a>
+<body>
+    <header class="topbar">
+        <div class="brand">
+            <span>AP-Smart</span>
+            <span id="companyName" style="font-size:13px;font-weight:500;color:#64748b;"></span>
+        </div>
+        <nav class="nav">
+            <a href="ap-dashboard.html">Dashboard</a>
+            <a href="vendors.html">Nhà cung cấp</a>
+            <a href="ap-invoices.html">Hóa đơn đầu vào</a>
+            <a href="payments.html" class="active">Thanh toán &amp; UNC</a>
         </nav>
-      </div>
-
-      <div class="flex items-center gap-2.5">
-        <div data-lang-mount="light"></div>
-        <button onclick="openConfigModal()" data-i18n-title="common.configTitle" title="Cấu hình API URL" class="p-2 text-slate-500 hover:text-indigo-600 hover:bg-slate-100 rounded-lg transition">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-        </button>
-        <div id="connectionBadge" class="hidden sm:flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-          <span id="companyBadgeName">Đang tải...</span>
+        <div class="user-box">
+            <span id="userFullName" class="user-name">...</span>
+            <span id="userRole" class="user-role">...</span>
+            <button class="btn-logout" onclick="apAuth.signOut()">Đăng xuất</button>
         </div>
-        <button onclick="logoutCompany()" title="Đăng xuất khỏi hệ thống" class="px-3 py-1.5 text-xs font-semibold text-slate-600 hover:text-rose-600 bg-slate-100 hover:bg-rose-50 rounded-lg border border-slate-200 transition">
-          Đăng xuất
-        </button>
-      </div>
-    </div>
-  </header>
+    </header>
 
-  <!-- Main Content -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
-
-    <!-- Page Header -->
-    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-6">
-      <div>
-        <h1 data-i18n="pay.h1" class="text-2xl font-bold text-slate-900">Thanh toán & Lập Ủy nhiệm chi</h1>
-        <p data-i18n="pay.sub" class="text-sm text-slate-500 mt-1">Gom nhóm hóa đơn đã duyệt chi theo nhà cung cấp, quét mã VietQR động hoặc xuất bảng kê UNC ngân hàng.</p>
-      </div>
-      <div class="flex flex-wrap items-center gap-2.5">
-        <button onclick="openPayImportModal()" class="inline-flex items-center gap-2 px-3.5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-lg transition shadow-sm">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
-          <span>Import Thanh toán (Excel)</span>
-        </button>
-        <button onclick="loadData()" class="inline-flex items-center gap-2 px-3.5 py-2.5 bg-white border border-slate-300 text-slate-700 text-sm font-medium rounded-lg hover:bg-slate-50 transition">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-          <span data-i18n="common.refresh">Làm mới</span>
-        </button>
-      </div>
-    </div>
-
-    <!-- Tab Switcher -->
-    <div class="flex items-center gap-2 border-b border-slate-200 mb-6">
-      <button id="tabRunBtn" onclick="switchTab('run')" class="px-4 py-2.5 text-sm font-semibold border-b-2 border-indigo-600 text-indigo-600 transition">
-        <span data-i18n="pay.tab.run">💸 Lập Đợt Chi (Payment Run)</span>
-        <span id="badgePayableCount" class="ml-1.5 text-xs px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700">0</span>
-      </button>
-      <button id="tabHistoryBtn" onclick="switchTab('history')" class="px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition">
-        <span data-i18n="pay.tab.history">📜 Lịch sử Chi tiền (Payments)</span>
-        <span id="badgeHistoryCount" class="ml-1.5 text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">0</span>
-      </button>
-    </div>
-
-    <!-- ==========================================
-         TAB 1: PAYMENT RUN (LẬP ĐỢT CHI)
-    =========================================== -->
-    <div id="tabRunPanel" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-
-      <!-- Left Column: Approved Invoices Selection (7 cols) -->
-      <div class="lg:col-span-7 space-y-4">
-        <div class="bg-white p-4 rounded-xl border border-slate-200 card-shadow flex flex-wrap items-center justify-between gap-3">
-          <div class="flex-1 min-w-[200px]">
-            <select id="runVendorFilter" onchange="renderPayableList()" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:bg-white focus:border-indigo-500">
-              <option value="" data-i18n="pay.filterVendor">Tất cả NCC có hóa đơn sẵn sàng chi</option>
-            </select>
-          </div>
-          <div class="flex items-center gap-2">
-            <button onclick="selectAllPayable(true)" data-i18n="pay.selectAll" class="px-3 py-2 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-lg">Chọn tất cả</button>
-            <button onclick="selectAllPayable(false)" data-i18n="pay.unselectAll" class="px-3 py-2 text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg">Bỏ chọn</button>
-          </div>
-        </div>
-
-        <div class="bg-white rounded-xl border border-slate-200 card-shadow overflow-hidden">
-          <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
-            <span data-i18n="pay.listHeader" class="text-xs font-bold uppercase tracking-wider text-slate-500">Hóa đơn đã duyệt chi / Trả 1 phần</span>
-            <span data-i18n="pay.listHint" class="text-xs text-slate-400">Có thể sửa số tiền trả từng phần</span>
-          </div>
-          <div id="payableListContainer" class="divide-y divide-slate-100 max-h-[620px] overflow-y-auto">
-            <!-- Rendered by JS -->
-          </div>
-          <div id="payableEmptyState" class="hidden py-14 text-center px-4">
-            <p data-i18n="pay.emptyTitle" class="text-slate-500 font-medium">Không có hóa đơn nào đang chờ thanh toán</p>
-            <p data-i18n="pay.emptySub" class="text-xs text-slate-400 mt-1">Hãy duyệt chi hóa đơn bên trang Hóa đơn đầu vào trước.</p>
-            <a href="ap-invoices.html" data-i18n="nav.invoices" class="inline-block mt-2 text-xs font-semibold text-indigo-600 underline">Hóa đơn đầu vào</a>
-          </div>
-        </div>
-      </div>
-
-      <!-- Right Column: Grouped Vendor Batch & VietQR & Submit (5 cols) -->
-      <div class="lg:col-span-5 space-y-5">
-        <!-- Summary & Vendor Grouping Card -->
-        <div class="bg-white rounded-xl border border-slate-200 card-shadow p-5">
-          <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-            <h3 data-i18n="pay.batchTitle" class="font-bold text-slate-900">Bảng tổng hợp Đợt chi</h3>
-            <button onclick="exportUNCExcel()" id="exportUncBtn" data-i18n="pay.exportUnc" disabled class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-lg hover:bg-emerald-100 disabled:opacity-40 transition">
-              ⬇ Xuất Excel UNC
-            </button>
-          </div>
-
-          <div class="my-4 p-4 rounded-xl bg-indigo-50/80 border border-indigo-100 flex items-center justify-between">
-            <div>
-              <p id="batchTotalLabel" class="text-xs font-medium text-indigo-700">Tổng tiền đợt chi (0 HĐ)</p>
-              <p id="batchTotalAmount" class="text-2xl font-bold text-indigo-900 mt-0.5">0 ₫</p>
+    <main class="container">
+        <div class="header-row">
+            <h1>Quản lý Thanh toán &amp; Đợt chi (UNC)</h1>
+            <div class="actions">
+                <button class="btn btn-outline" onclick="exportPaymentsExcel()">Xuất Excel UNC</button>
+                <button class="btn btn-primary btn-create" onclick="openCreateModal()">+ Lập phiếu chi mới</button>
             </div>
-            <div class="text-right">
-              <p data-i18n="pay.batchVendorLabel" class="text-xs text-indigo-600">Số NCC thụ hưởng</p>
-              <p id="batchVendorCount" class="text-lg font-bold text-indigo-900">0</p>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h2>Danh sách đợt thanh toán (ap_payments)</h2>
+                <button class="btn btn-outline btn-sm" onclick="loadData()">Tải lại</button>
             </div>
-          </div>
-
-          <!-- Grouped by Vendor List -->
-          <div id="groupedVendorsContainer" class="space-y-3 max-h-72 overflow-y-auto pr-1">
-            <p data-i18n="pay.batchEmpty" class="text-xs text-slate-400 text-center py-6">Tick chọn hóa đơn bên trái để tự động gom nhóm theo Nhà cung cấp.</p>
-          </div>
-        </div>
-
-        <!-- Payment Execution Form -->
-        <div class="bg-white rounded-xl border border-slate-200 card-shadow p-5">
-          <h3 data-i18n="pay.formTitle" class="font-bold text-slate-900 mb-3">Ghi nhận Lệnh chi vào hệ thống</h3>
-          <form id="recordPaymentForm" onsubmit="handleRecordPayment(event)" class="space-y-3.5">
-            <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">
-                  <span data-i18n="pay.dateLabel">Ngày chi tiền</span> <span class="text-rose-500">*</span>
-                </label>
-                <input type="date" id="p_payment_date" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500" />
-              </div>
-              <div>
-                <label data-i18n="pay.methodLabel" class="block text-xs font-semibold text-slate-700 mb-1">Hình thức chi</label>
-                <select id="p_payment_method" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500 bg-white">
-                  <option value="bank_transfer" data-i18n="pay.method.bank">Chuyển khoản (Bank Transfer)</option>
-                  <option value="cash" data-i18n="pay.method.cash">Tiền mặt (Cash)</option>
-                </select>
-              </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Mã đợt</th>
+                            <th>Ngày chi</th>
+                            <th>Số HĐ</th>
+                            <th>Nhà cung cấp</th>
+                            <th>Tài khoản nhận</th>
+                            <th class="num">Số tiền chi</th>
+                            <th>Nội dung CK</th>
+                            <th>Trạng thái</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody id="paymentsBody">
+                        <tr><td colspan="9" class="empty">Đang tải dữ liệu...</td></tr>
+                    </tbody>
+                </table>
             </div>
+        </div>
+    </main>
 
-            <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label data-i18n="pay.srcAcc" class="block text-xs font-semibold text-slate-700 mb-1">Tài khoản chi của Cty</label>
-                <input type="text" id="p_source_account" value="VCB-007100999888" placeholder="VCB-007100..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500" />
-              </div>
-              <div>
-                <label data-i18n="pay.refNo" class="block text-xs font-semibold text-slate-700 mb-1">Số chứng từ / Mã FT UNC</label>
-                <input type="text" id="p_bank_ref_no" placeholder="FT2634700199" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500" />
-              </div>
+    <!-- Modal Lập phiếu chi -->
+    <div class="modal-backdrop" id="payModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 style="font-size:17px;">Lập phiếu chi / UNC mới</h2>
+                <button class="btn btn-outline btn-sm" onclick="closeModal('payModal')">Đóng</button>
             </div>
+            <form id="payForm" onsubmit="savePayment(event)">
+                <div class="field">
+                    <label>Chọn hóa đơn đã duyệt còn dư nợ *</label>
+                    <select id="invoiceSelect" required onchange="onInvoiceSelect()"></select>
+                </div>
+                <div class="field">
+                    <label>Mã đợt chi (Batch Code) *</label>
+                    <input type="text" id="batchCode" required placeholder="VD: UNC-202612-01" />
+                </div>
+                <div class="field">
+                    <label>Ngày thanh toán *</label>
+                    <input type="date" id="paymentDate" required />
+                </div>
+                <div class="field">
+                    <label>Số tiền chi (VNĐ) *</label>
+                    <input type="number" id="payAmount" step="1" min="1" required />
+                </div>
+                <div class="field">
+                    <label>Nội dung chuyển khoản</label>
+                    <input type="text" id="transferContent" />
+                </div>
+                <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;">
+                    <button type="button" class="btn btn-outline" onclick="closeModal('payModal')">Hủy</button>
+                    <button type="submit" class="btn btn-primary">Lưu phiếu chi</button>
+                </div>
+            </form>
+        </div>
+    </div>
 
-            <div>
-              <label data-i18n="pay.notes" class="block text-xs font-semibold text-slate-700 mb-1">Ghi chú diễn giải</label>
-              <input type="text" id="p_notes" placeholder="..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500" />
+    <!-- Modal VietQR -->
+    <div class="modal-backdrop" id="qrModal">
+        <div class="modal" style="max-width:380px;">
+            <div class="modal-header">
+                <h2 style="font-size:16px;">Quét mã VietQR</h2>
+                <button class="btn btn-outline btn-sm" onclick="closeModal('qrModal')">Đóng</button>
             </div>
-
-            <button type="submit" id="submitPaymentBtn" data-i18n="pay.submitBtn" disabled class="w-full py-3 bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 text-white text-sm font-bold rounded-xl shadow-sm transition">
-              ✅ Xác nhận Đã Chi & Trừ nợ tự động
-            </button>
-          </form>
+            <div class="qr-box">
+                <img id="qrImg" src="" alt="VietQR" />
+                <div id="qrInfo" style="font-size:13px;margin-top:10px;line-height:1.5;"></div>
+            </div>
         </div>
-      </div>
     </div>
 
-    <!-- ==========================================
-         TAB 2: PAYMENT HISTORY (LỊCH SỬ CHI TIỀN)
-    =========================================== -->
-    <div id="tabHistoryPanel" class="hidden space-y-4">
-      <div class="bg-white p-4 rounded-xl border border-slate-200 card-shadow flex flex-wrap items-center justify-between gap-3">
-        <div class="relative flex-1 min-w-[240px]">
-          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-          <input type="text" id="historySearch" oninput="renderHistoryTable()" data-i18n-ph="pay.hist.searchPh" placeholder="Tìm mã phiếu chi, mã AP, nhà cung cấp, số FT ngân hàng..." class="w-full pl-10 pr-4 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:bg-white focus:border-indigo-500" />
-        </div>
-        <div class="text-sm font-semibold text-slate-700">
-          <span data-i18n="pay.hist.totalLabel">Tổng đã chi lũy kế:</span> <span id="historyTotalPaid" class="text-emerald-600 font-bold">0 ₫</span>
-        </div>
-      </div>
+    <!-- Đúng thứ tự 3 script bắt buộc -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
+    <script src="auth.js"></script>
 
-      <div class="bg-white rounded-xl border border-slate-200 card-shadow overflow-hidden">
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse">
-            <thead>
-              <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold uppercase tracking-wider text-slate-500">
-                <th data-i18n="pay.hist.thId" class="py-3.5 px-4">Mã Phiếu chi</th>
-                <th data-i18n="pay.hist.thDate" class="py-3.5 px-4">Ngày chi</th>
-                <th data-i18n="pay.hist.thVendor" class="py-3.5 px-4">Nhà cung cấp</th>
-                <th data-i18n="pay.hist.thAp" class="py-3.5 px-4">Hóa đơn (AP ID)</th>
-                <th data-i18n="pay.hist.thAmt" class="py-3.5 px-4 text-right">Số tiền chi</th>
-                <th data-i18n="pay.hist.thAcc" class="py-3.5 px-4">TK Chi / Số UNC</th>
-                <th data-i18n="pay.hist.thNotes" class="py-3.5 px-4">Ghi chú</th>
-              </tr>
-            </thead>
-            <tbody id="historyTableBody" class="divide-y divide-slate-100 text-sm">
-              <!-- Rendered by JS -->
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
+    <script>
+        let allPayments = [];
+        let approvedInvoices = [];
+        let allVendors = [];
 
-  </main>
+        function fmtMoney(val) {
+            return Number(val || 0).toLocaleString('vi-VN') + ' ₫';
+        }
 
-  <!-- Modal: Import Thanh toán & Đối chiếu UNC từ Excel -->
-  <div id="payImportModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
-    <div class="bg-white rounded-2xl max-w-4xl w-full shadow-2xl border border-slate-200 overflow-hidden">
-      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50/70">
-        <div>
-          <h3 class="text-lg font-bold text-slate-900">Import Thanh toán & Đối chiếu UNC (Excel / CSV)</h3>
-          <p class="text-xs text-slate-500 mt-0.5">Đồng bộ các khoản đã chi từ phần mềm kế toán hoặc sổ phụ ngân hàng lên AP-Smart để trừ công nợ tự động.</p>
-        </div>
-        <button type="button" onclick="closePayImportModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-        </button>
-      </div>
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('open');
+        }
 
-      <div class="p-6 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 p-4 rounded-xl border border-dashed border-slate-300">
-          <div>
-            <input type="file" id="payExcelInput" accept=".xlsx,.xls,.csv" onchange="handlePayExcelFile(event)" class="text-sm text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100" />
-            <p class="text-[11px] text-slate-400 mt-1.5">Cột hỗ trợ: <code>ap_id</code> (hoặc <code>invoice_no</code>), <code>payment_date</code>, <code>amount_paid</code>, <code>bank_ref_no</code>, <code>source_account</code>, <code>notes</code></p>
-          </div>
-          <button type="button" onclick="downloadPayTemplateExcel()" class="text-xs font-semibold text-indigo-600 hover:underline">
-            ⬇ Tải file mẫu Đối chiếu chi (.xlsx)
-          </button>
-        </div>
+        async function loadData() {
+            await window.apAuthReady;
+            const sb = window.apAuth.getClient();
+            const companyId = window.apAuth.getCompanyId();
+            if (!sb || !companyId) return;
 
-        <div id="payImportPreviewWrap" class="hidden space-y-2">
-          <div class="flex items-center justify-between">
-            <p class="text-xs font-bold text-slate-700" id="payImportPreviewTitle">Xem trước dữ liệu:</p>
-            <span class="text-xs font-bold text-emerald-700" id="payImportTotalBadge">Tổng chi: 0 ₫</span>
-          </div>
-          <div class="max-h-64 overflow-auto border border-slate-200 rounded-xl">
-            <table class="w-full text-xs text-left border-collapse">
-              <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 sticky top-0">
-                <tr>
-                  <th class="p-2.5">Mã AP / Số HĐ</th>
-                  <th class="p-2.5">Nhà cung cấp</th>
-                  <th class="p-2.5">Ngày chi</th>
-                  <th class="p-2.5 text-right">Dư nợ hiện tại</th>
-                  <th class="p-2.5 text-right">Số tiền thực chi</th>
-                  <th class="p-2.5">Mã FT / UNC</th>
-                  <th class="p-2.5">Trạng thái khớp</th>
-                </tr>
-              </thead>
-              <tbody id="payImportPreviewBody" class="divide-y divide-slate-100"></tbody>
-            </table>
-          </div>
-        </div>
+            const [payRes, invRes, venRes] = await Promise.all([
+                sb.from('ap_payments').select('*').eq('company_id', companyId).order('created_at', { ascending: false }),
+                sb.from('ap_invoices').select('*').eq('company_id', companyId).in('status', ['Đã duyệt', 'Đang thanh toán']).order('due_date'),
+                sb.from('ap_vendors').select('*').eq('company_id', companyId)
+            ]);
 
-        <div class="pt-3 border-t border-slate-200 flex justify-end gap-3">
-          <button type="button" onclick="closePayImportModal()" data-i18n="common.close" class="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50">Đóng</button>
-          <button type="button" id="confirmPayImportBtn" disabled onclick="submitPayExcelImport()" class="px-5 py-2 text-sm font-semibold text-white bg-indigo-600 disabled:bg-slate-300 rounded-lg hover:bg-indigo-700 transition">
-            ✅ Xác nhận Đồng bộ & Trừ nợ
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
+            allPayments = payRes.data || [];
+            allVendors = venRes.data || [];
+            approvedInvoices = (invRes.data || []).filter(inv => {
+                const rem = Number(inv.remaining_amount ?? (inv.total_amount - inv.paid_amount));
+                return rem > 0;
+            });
 
-  <!-- Modal: Dynamic VietQR for Vendor Batch -->
-  <div id="vietQrModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 text-center">
-      <div data-i18n="pay.qr.badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold mb-2">
-        VietQR Chuyển khoản nhanh
-      </div>
-      <h3 id="qrModalVendor" class="text-base font-bold text-slate-900"></h3>
-      <p id="qrModalAmount" class="text-xl font-extrabold text-indigo-600 mt-1"></p>
+            renderPayments();
+        }
 
-      <div class="my-4 p-3 bg-slate-50 rounded-xl border border-slate-200 flex justify-center">
-        <img id="qrModalImg" src="" alt="VietQR Payment" class="w-60 h-60 object-contain rounded-lg" />
-      </div>
+        function renderPayments() {
+            const body = document.getElementById('paymentsBody');
+            const canEdit = window.apAuth.canEdit();
 
-      <div class="text-xs text-slate-600 space-y-1.5 mb-5 bg-slate-50 p-3 rounded-xl border border-slate-200 text-left">
-        <p class="flex justify-between"><span data-i18n="pay.qr.bank" class="text-slate-400">Ngân hàng:</span> <strong id="qrModalBank"></strong></p>
-        <p class="flex justify-between"><span data-i18n="pay.qr.acc" class="text-slate-400">Số TK thụ hưởng:</span> <strong id="qrModalAcc" class="font-mono text-indigo-700"></strong></p>
-        <p class="flex justify-between"><span data-i18n="pay.qr.memo" class="text-slate-400">Nội dung CK:</span> <strong id="qrModalMemo" class="text-slate-800"></strong></p>
-      </div>
+            if (!allPayments.length) {
+                body.innerHTML = '<tr><td colspan="9" class="empty">Chưa có đợt thanh toán nào.</td></tr>';
+                return;
+            }
 
-      <button onclick="closeQrModal()" data-i18n="pay.qr.close" class="w-full py-2.5 text-sm font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-xl">
-        Đóng mã QR
-      </button>
-    </div>
-  </div>
+            body.innerHTML = allPayments.map(p => {
+                const isPaid = p.status === 'Đã chi' || p.status === 'Đã đối chiếu';
+                return `
+                    <tr>
+                        <td><strong>${p.batch_code}</strong></td>
+                        <td>${p.payment_date || ''}</td>
+                        <td>${p.invoice_no || ''}</td>
+                        <td>${p.vendor_name}</td>
+                        <td>${p.bank_account ? `${p.bank_account} (${p.bank_bin || 'QR'})` : '<span style="color:#94a3b8;">Chưa có</span>'}</td>
+                        <td class="num"><strong>${fmtMoney(p.amount)}</strong></td>
+                        <td>${p.transfer_content || ''}</td>
+                        <td><span class="badge ${isPaid ? 'b-paid' : 'b-pending'}">${p.status}</span></td>
+                        <td>
+                            ${p.bank_bin && p.bank_account ? `<button class="btn btn-outline btn-sm" onclick="showQR('${p.id}')">VietQR</button>` : ''}
+                            ${!isPaid && canEdit ? `<button class="btn btn-success btn-sm" onclick="confirmPaid('${p.id}')">Xác nhận đã chi</button>` : ''}
+                            ${!isPaid && canEdit ? `<button class="btn btn-danger btn-sm" onclick="deletePayment('${p.id}')">Xóa</button>` : ''}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
 
-  <!-- Modal: API Config -->
-  <div id="configModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200">
-      <h3 data-i18n="common.configTitle" class="text-lg font-bold text-slate-900">Cấu hình Google Apps Script URL</h3>
-      <p data-i18n="common.configDesc" class="text-xs text-slate-500 mt-1">Dán Web App URL sau khi deploy file Apps Script của sheet AP-Smart.</p>
-      <div class="mt-4">
-        <input type="url" id="apiUrlInput" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500" />
-      </div>
-      <div class="mt-5 flex justify-end gap-2">
-        <button onclick="closeConfigModal()" data-i18n="common.close" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-lg">Đóng</button>
-        <button onclick="saveApiConfig()" data-i18n="common.save" class="px-4 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg">Lưu</button>
-      </div>
-    </div>
-  </div>
+        function openCreateModal() {
+            const sel = document.getElementById('invoiceSelect');
+            sel.innerHTML = '<option value="">-- Chọn hóa đơn --</option>' +
+                approvedInvoices.map(inv => {
+                    const rem = Number(inv.remaining_amount ?? (inv.total_amount - inv.paid_amount));
+                    return `<option value="${inv.id}">${inv.invoice_no} — ${inv.vendor_name} (Còn: ${fmtMoney(rem)})</option>`;
+                }).join('');
 
-  <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-xl bg-slate-900 text-white text-sm font-medium shadow-lg">
-    <span id="toastMsg"></span>
-  </div>
+            const now = new Date();
+            const dStr = now.toISOString().split('T')[0];
+            document.getElementById('paymentDate').value = dStr;
+            document.getElementById('batchCode').value = `UNC-${dStr.replace(/-/g, '')}-01`;
+            document.getElementById('payAmount').value = '';
+            document.getElementById('transferContent').value = '';
+            document.getElementById('payModal').classList.add('open');
+        }
 
-  <script>
-    const DEFAULT_AP_API_URL = "https://script.google.com/macros/s/AKfycbxtPk_pcNsmDg0pGJ1QdgJNEw993hknbStkxEEbhmf8YBOuM4r-OtmZAGmHCilCq3HKPQ/exec";
-    let AP_API_URL = localStorage.getItem('AP_SMART_API_URL') || DEFAULT_AP_API_URL;
-    localStorage.setItem('AP_SMART_API_URL', AP_API_URL);
+        function onInvoiceSelect() {
+            const id = document.getElementById('invoiceSelect').value;
+            const inv = approvedInvoices.find(x => x.id === id);
+            if (!inv) return;
+            const rem = Number(inv.remaining_amount ?? (inv.total_amount - inv.paid_amount));
+            document.getElementById('payAmount').value = rem;
+            document.getElementById('transferContent').value = `TT HD ${inv.invoice_no} ${inv.vendor_code}`;
+        }
 
-    // Lấy thông tin phiên đăng nhập của công ty
-    const ACTIVE_SHEET_ID = sessionStorage.getItem('ap_sheet_id');
-    const ACTIVE_USERNAME = sessionStorage.getItem('ap_username');
-    const ACTIVE_COMPANY_NAME = sessionStorage.getItem('ap_company_name') || ACTIVE_USERNAME;
+        async function savePayment(e) {
+            e.preventDefault();
+            const sb = window.apAuth.getClient();
+            const companyId = window.apAuth.getCompanyId();
+            const invId = document.getElementById('invoiceSelect').value;
+            const inv = approvedInvoices.find(x => x.id === invId);
+            if (!inv) return;
 
-    function logoutCompany() {
-      sessionStorage.removeItem('ap_sheet_id');
-      sessionStorage.removeItem('ap_company_name');
-      sessionStorage.removeItem('ap_username');
-      localStorage.removeItem('ar_smart_user');
-      window.location.replace('index.html');
-    }
+            const vendor = allVendors.find(v => v.vendor_code === inv.vendor_code);
+            const payload = {
+                company_id: companyId,
+                batch_code: document.getElementById('batchCode').value.trim(),
+                payment_date: document.getElementById('paymentDate').value,
+                invoice_id: inv.id,
+                invoice_no: inv.invoice_no,
+                vendor_code: inv.vendor_code,
+                vendor_name: inv.vendor_name,
+                bank_bin: vendor?.bank_bin || null,
+                bank_account: vendor?.bank_account || null,
+                account_holder: vendor?.account_holder || null,
+                amount: Number(document.getElementById('payAmount').value || 0),
+                transfer_content: document.getElementById('transferContent').value.trim() || null,
+                status: 'Chờ chi',
+                created_by: window.AP_AUTH?.email || null
+            };
 
-    let vendors = [];
-    let invoices = [];
-    let payments = [];
-    // Map: ap_id -> amount_to_pay (Number)
-    let selectedPayments = new Map();
-    let parsedPayImportRows = [];
+            const { error } = await sb.from('ap_payments').insert(payload);
+            if (error) {
+                alert('Lỗi tạo phiếu chi: ' + error.message);
+                return;
+            }
+            closeModal('payModal');
+            loadData();
+        }
 
-    function formatVND(num) {
-      return new Intl.NumberFormat('vi-VN').format(Math.round(Number(num) || 0)) + ' ₫';
-    }
+        async function confirmPaid(paymentId) {
+            const p = allPayments.find(x => x.id === paymentId);
+            if (!p) return;
+            const refNo = prompt('Nhập số UNC / mã giao dịch ngân hàng (tùy chọn):', '') ?? '';
+            const sb = window.apAuth.getClient();
 
-    function getVendor(vendorId) {
-      return vendors.find(v => v.vendor_id === vendorId) || { vendor_id: vendorId, vendor_name: vendorId };
-    }
+            const { error: pErr } = await sb.from('ap_payments').update({
+                status: 'Đã chi',
+                reference_no: refNo || null,
+                updated_at: new Date().toISOString()
+            }).eq('id', paymentId);
 
-    // Re-render dynamic lists when user switches language
-    window.onLanguageChanged = function() {
-      populateRunVendorFilter();
-      renderPayableList();
-      updateBatchSummary();
-      renderHistoryTable();
-    };
+            if (pErr) {
+                alert('Lỗi cập nhật phiếu chi: ' + pErr.message);
+                return;
+            }
 
-    document.addEventListener('DOMContentLoaded', () => {
-      document.getElementById('companyBadgeName').textContent = ACTIVE_COMPANY_NAME;
-      document.getElementById('p_payment_date').value = new Date().toISOString().split('T')[0];
-      updateBatchSummary();
-      loadData();
-    });
-
-    async function loadData() {
-      if (!ACTIVE_SHEET_ID) {
-        logoutCompany();
-        return;
-      }
-
-      try {
-        showToast(t('inv.toast.syncing'));
-        const res = await fetch(`${AP_API_URL}?action=getAll&sheet_id=${encodeURIComponent(ACTIVE_SHEET_ID)}`);
-        const json = await res.json();
-        if (json.status === 'success') {
-          vendors = (json.data.vendors || []).map(v => ({
-            ...v,
-            bank_account: String(v.bank_account || '').replace(/^'/, '')
-          }));
-          invoices = json.data.invoices || [];
-          payments = (json.data.payments || []).reverse();
-
-          // Kiểm tra danh sách hóa đơn được chuyển từ trang ap-invoices.html sang
-          const prefillRaw = localStorage.getItem('AP_PREFILL_PAYMENT_IDS');
-          if (prefillRaw) {
-            try {
-              const ids = JSON.parse(prefillRaw);
-              ids.forEach(id => {
-                const inv = invoices.find(i => i.ap_id === id);
-                if (inv && Number(inv.balance_due) > 0) {
-                  selectedPayments.set(id, Number(inv.balance_due));
+            if (p.invoice_id) {
+                const { data: inv } = await sb.from('ap_invoices').select('*').eq('id', p.invoice_id).single();
+                if (inv) {
+                    const newPaid = Number(inv.paid_amount || 0) + Number(p.amount || 0);
+                    const total = Number(inv.total_amount || 0);
+                    const newStatus = newPaid >= total ? 'Đã thanh toán' : 'Đang thanh toán';
+                    await sb.from('ap_invoices').update({
+                        paid_amount: newPaid,
+                        status: newStatus,
+                        updated_at: new Date().toISOString()
+                    }).eq('id', inv.id);
                 }
-              });
-            } catch (e) {}
-            localStorage.removeItem('AP_PREFILL_PAYMENT_IDS');
-          }
+            }
 
-          populateRunVendorFilter();
-          renderPayableList();
-          updateBatchSummary();
-          renderHistoryTable();
-          showToast(t('inv.toast.synced'));
-        } else {
-          throw new Error(json.message);
+            loadData();
         }
-      } catch (err) {
-        console.error(err);
-        showToast('Error: ' + err.message);
-      }
-    }
 
-    function switchTab(tab) {
-      const isRun = tab === 'run';
-      document.getElementById('tabRunPanel').classList.toggle('hidden', !isRun);
-      document.getElementById('tabHistoryPanel').classList.toggle('hidden', isRun);
-
-      document.getElementById('tabRunBtn').className = isRun
-        ? 'px-4 py-2.5 text-sm font-semibold border-b-2 border-indigo-600 text-indigo-600 transition'
-        : 'px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition';
-
-      document.getElementById('tabHistoryBtn').className = !isRun
-        ? 'px-4 py-2.5 text-sm font-semibold border-b-2 border-indigo-600 text-indigo-600 transition'
-        : 'px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition';
-    }
-
-    function getPayableInvoices() {
-      return invoices.filter(inv =>
-        (inv.status === 'approved' || inv.status === 'partial') &&
-        (Number(inv.balance_due) || 0) > 0
-      );
-    }
-
-    function populateRunVendorFilter() {
-      const sel = document.getElementById('runVendorFilter');
-      const currentVal = sel.value;
-      const payable = getPayableInvoices();
-      const vendorIds = [...new Set(payable.map(i => i.vendor_id))];
-
-      sel.innerHTML = `<option value="">${t('pay.filterVendor')}</option>`;
-      vendorIds.forEach(vId => {
-        const v = getVendor(vId);
-        sel.add(new Option(`${v.vendor_id} - ${v.vendor_name}`, vId));
-      });
-      if (currentVal && vendorIds.includes(currentVal)) {
-        sel.value = currentVal;
-      }
-
-      document.getElementById('badgePayableCount').textContent = payable.length;
-      document.getElementById('badgeHistoryCount').textContent = payments.length;
-    }
-
-    function renderPayableList() {
-      const filterVendor = document.getElementById('runVendorFilter').value;
-      const container = document.getElementById('payableListContainer');
-      const empty = document.getElementById('payableEmptyState');
-
-      let list = getPayableInvoices();
-      if (filterVendor) {
-        list = list.filter(i => i.vendor_id === filterVendor);
-      }
-
-      if (!list.length) {
-        container.innerHTML = '';
-        empty.classList.remove('hidden');
-        return;
-      }
-      empty.classList.add('hidden');
-
-      container.innerHTML = list.map(inv => {
-        const v = getVendor(inv.vendor_id);
-        const bal = Number(inv.balance_due) || 0;
-        const isSelected = selectedPayments.has(inv.ap_id);
-        const payVal = isSelected ? selectedPayments.get(inv.ap_id) : bal;
-
-        return `
-          <div class="p-4 transition ${isSelected ? 'bg-indigo-50/50' : 'hover:bg-slate-50'}">
-            <div class="flex items-start gap-3">
-              <input type="checkbox" ${isSelected ? 'checked' : ''} onchange="togglePayableItem('${inv.ap_id}', ${bal})" class="mt-1 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-              <div class="flex-1 min-w-0">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <span class="font-mono text-xs font-bold text-indigo-600">${inv.ap_id}</span>
-                    <span class="text-xs text-slate-500 ml-1.5">• <strong>${inv.invoice_no}</strong></span>
-                  </div>
-                  <span class="text-xs text-slate-500">${t('pay.dueLabel')} <strong>${inv.due_date || '—'}</strong></span>
-                </div>
-                <p class="font-semibold text-sm text-slate-900 mt-0.5 truncate">${v.vendor_name}</p>
-                <p class="text-xs text-slate-500 truncate">${inv.description || ''}</p>
-
-                <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
-                  <div class="text-xs text-slate-500">
-                    ${t('pay.balLabel')} <strong class="text-slate-800">${formatVND(bal)}</strong>
-                  </div>
-                  <div class="flex items-center gap-2">
-                    <label class="text-xs font-medium text-slate-600">${t('pay.payThisRun')}</label>
-                    <input type="number" min="1" max="${bal}" value="${payVal}"
-                      onchange="updateItemPayAmount('${inv.ap_id}', this.value, ${bal})"
-                      class="w-36 px-2.5 py-1 text-right text-xs font-bold border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500 bg-white" />
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function togglePayableItem(apId, defaultBal) {
-      if (selectedPayments.has(apId)) {
-        selectedPayments.delete(apId);
-      } else {
-        selectedPayments.set(apId, defaultBal);
-      }
-      renderPayableList();
-      updateBatchSummary();
-    }
-
-    function updateItemPayAmount(apId, rawVal, maxBal) {
-      let val = Number(rawVal) || 0;
-      if (val > maxBal) val = maxBal;
-      if (val <= 0) {
-        selectedPayments.delete(apId);
-      } else {
-        selectedPayments.set(apId, val);
-      }
-      renderPayableList();
-      updateBatchSummary();
-    }
-
-    function selectAllPayable(flag) {
-      const filterVendor = document.getElementById('runVendorFilter').value;
-      let list = getPayableInvoices();
-      if (filterVendor) list = list.filter(i => i.vendor_id === filterVendor);
-
-      list.forEach(inv => {
-        if (flag) selectedPayments.set(inv.ap_id, Number(inv.balance_due) || 0);
-        else selectedPayments.delete(inv.ap_id);
-      });
-      renderPayableList();
-      updateBatchSummary();
-    }
-
-    function getGroupedBatchByVendor() {
-      const groups = {};
-      selectedPayments.forEach((amount, apId) => {
-        const inv = invoices.find(i => i.ap_id === apId);
-        if (!inv) return;
-        const vId = inv.vendor_id;
-        if (!groups[vId]) {
-          groups[vId] = {
-            vendor: getVendor(vId),
-            total: 0,
-            invoices: []
-          };
+        async function deletePayment(id) {
+            if (!confirm('Xóa phiếu chi này?')) return;
+            const sb = window.apAuth.getClient();
+            const { error } = await sb.from('ap_payments').delete().eq('id', id);
+            if (error) alert('Lỗi xóa: ' + error.message);
+            else loadData();
         }
-        groups[vId].total += amount;
-        groups[vId].invoices.push({ ...inv, pay_amount: amount });
-      });
-      return Object.values(groups);
-    }
 
-    function updateBatchSummary() {
-      const groups = getGroupedBatchByVendor();
-      const invCount = selectedPayments.size;
-      const totalAmt = groups.reduce((s, g) => s + g.total, 0);
-
-      document.getElementById('batchTotalLabel').textContent = t('pay.batchTotalLabel', { n: invCount });
-      document.getElementById('batchVendorCount').textContent = groups.length;
-      document.getElementById('batchTotalAmount').textContent = formatVND(totalAmt);
-
-      document.getElementById('exportUncBtn').disabled = invCount === 0;
-      document.getElementById('submitPaymentBtn').disabled = invCount === 0;
-
-      const container = document.getElementById('groupedVendorsContainer');
-      if (!groups.length) {
-        container.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">${t('pay.batchEmpty')}</p>`;
-        return;
-      }
-
-      container.innerHTML = groups.map(g => {
-        const v = g.vendor;
-        const hasQr = v.bank_account && v.bank_bin;
-        const invNos = g.invoices.map(i => i.invoice_no).join(', ');
-        const memo = `TT HD ${invNos}`.slice(0, 50);
-
-        return `
-          <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <p class="text-xs font-bold text-slate-900">${v.vendor_name}</p>
-                <p class="text-[11px] font-mono text-slate-500 mt-0.5">
-                  ${v.bank_name || '—'} • ${v.bank_account || t('ven.noBank')}
-                </p>
-              </div>
-              <span class="text-sm font-bold text-indigo-700 whitespace-nowrap">${formatVND(g.total)}</span>
-            </div>
-
-            <div class="flex items-center justify-between pt-1.5 border-t border-slate-200/70">
-              <span class="text-[11px] text-slate-500 truncate max-w-[60%]">${t('pay.invCountSuffix', { n: g.invoices.length })} ${invNos}</span>
-              ${hasQr ? `
-                <button type="button" onclick="openDynamicVietQR('${v.vendor_id}', ${g.total}, '${memo.replace(/'/g, '')}')"
-                  class="inline-flex items-center gap-1 px-2.5 py-1 bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold rounded-lg transition shrink-0">
-                  ${t('pay.scanQr')}
-                </button>
-              ` : `<span class="text-[11px] text-amber-600 shrink-0">${t('pay.missingBank')}</span>`}
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function openDynamicVietQR(vendorId, amount, memo) {
-      const v = getVendor(vendorId);
-      document.getElementById('qrModalVendor').textContent = v.vendor_name;
-      document.getElementById('qrModalAmount').textContent = formatVND(amount);
-      document.getElementById('qrModalBank').textContent = `${v.bank_name} (${v.bank_bin})`;
-      document.getElementById('qrModalAcc').textContent = v.bank_account;
-      document.getElementById('qrModalMemo').textContent = memo;
-
-      // VietQR động tự điền sẵn số tiền và nội dung chuyển khoản
-      const qrUrl = `https://img.vietqr.io/image/${v.bank_bin}-${v.bank_account}-compact2.png?amount=${Math.round(amount)}&addInfo=${encodeURIComponent(memo)}&accountName=${encodeURIComponent(v.vendor_name)}`;
-      document.getElementById('qrModalImg').src = qrUrl;
-
-      const modal = document.getElementById('vietQrModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeQrModal() {
-      const modal = document.getElementById('vietQrModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    // Xuất file Excel Bảng kê Ủy nhiệm chi gom theo NCC
-    function exportUNCExcel() {
-      const groups = getGroupedBatchByVendor();
-      if (!groups.length) return;
-
-      const rows = groups.map((g, idx) => {
-        const v = g.vendor;
-        const invNos = g.invoices.map(i => i.invoice_no).join(', ');
-        return {
-          STT: idx + 1,
-          Ma_NCC: v.vendor_id,
-          Ten_Don_Vi_Thu_Huong: v.vendor_name,
-          So_Tai_Khoan: v.bank_account || '',
-          Ngan_Hang: v.bank_name || '',
-          Ma_BIN: v.bank_bin || '',
-          So_Tien_Chuyen: g.total,
-          Noi_Dung_Chuyen_Khoan: `Thanh toan hoa don ${invNos}`
-        };
-      });
-
-      const ws = XLSX.utils.json_to_sheet(rows);
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, 'Bang_Ke_UNC');
-      const dateTag = document.getElementById('p_payment_date').value || 'batch';
-      XLSX.writeFile(wb, `AP_Smart_UNC_${dateTag}.xlsx`);
-    }
-
-    // Ghi nhận thanh toán lên Google Sheet
-    async function handleRecordPayment(e) {
-      e.preventDefault();
-      if (selectedPayments.size === 0) return;
-      if (!ACTIVE_SHEET_ID) {
-        logoutCompany();
-        return;
-      }
-
-      const btn = document.getElementById('submitPaymentBtn');
-      btn.disabled = true;
-      btn.textContent = t('pay.submitting');
-
-      const items = [];
-      selectedPayments.forEach((amount, apId) => {
-        items.push({ ap_id: apId, amount_paid: amount });
-      });
-
-      const payload = {
-        payment_date: document.getElementById('p_payment_date').value,
-        payment_method: document.getElementById('p_payment_method').value,
-        source_account: document.getElementById('p_source_account').value.trim(),
-        bank_ref_no: document.getElementById('p_bank_ref_no').value.trim(),
-        notes: document.getElementById('p_notes').value.trim(),
-        items: items
-      };
-
-      try {
-        const res = await fetch(AP_API_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action: 'recordPayment',
-            sheet_id: ACTIVE_SHEET_ID,
-            user: ACTIVE_USERNAME,
-            data: payload
-          })
-        });
-        const json = await res.json();
-        if (json.status === 'success') {
-          selectedPayments.clear();
-          document.getElementById('p_bank_ref_no').value = '';
-          document.getElementById('p_notes').value = '';
-          await loadData();
-          showToast(t('inv.toast.synced'));
-        } else {
-          throw new Error(json.message);
+        function showQR(id) {
+            const p = allPayments.find(x => x.id === id);
+            if (!p || !p.bank_bin || !p.bank_account) return;
+            const addInfo = encodeURIComponent(p.transfer_content || `TT ${p.invoice_no}`);
+            const accName = encodeURIComponent(p.account_holder || p.vendor_name);
+            const url = `https://img.vietqr.io/image/${p.bank_bin}-${p.bank_account}-compact2.png?amount=${Math.round(p.amount)}&addInfo=${addInfo}&accountName=${accName}`;
+            document.getElementById('qrImg').src = url;
+            document.getElementById('qrInfo').innerHTML =
+                `<strong>${p.vendor_name}</strong><br/>STK: ${p.bank_account}<br/>Số tiền: <strong>${fmtMoney(p.amount)}</strong><br/>ND: ${p.transfer_content || ''}`;
+            document.getElementById('qrModal').classList.add('open');
         }
-      } catch (err) {
-        alert('Error: ' + err.message);
-      } finally {
-        btn.disabled = selectedPayments.size === 0;
-        btn.textContent = t('pay.submitBtn');
-      }
-    }
 
-    // ==========================================
-    // IMPORT THANH TOÁN & ĐỐI CHIẾU UNC TỪ EXCEL
-    // ==========================================
-    function openPayImportModal() {
-      parsedPayImportRows = [];
-      document.getElementById('payExcelInput').value = '';
-      document.getElementById('payImportPreviewWrap').classList.add('hidden');
-      document.getElementById('confirmPayImportBtn').disabled = true;
-      const m = document.getElementById('payImportModal');
-      m.classList.remove('hidden');
-      m.classList.add('flex');
-    }
-
-    function closePayImportModal() {
-      const m = document.getElementById('payImportModal');
-      m.classList.add('hidden');
-      m.classList.remove('flex');
-    }
-
-    function downloadPayTemplateExcel() {
-      const sample = [
-        {
-          ap_id: 'AP-2026-0008',
-          invoice_no: '912797',
-          payment_date: new Date().toISOString().split('T')[0],
-          amount_paid: 800104,
-          payment_method: 'bank_transfer',
-          source_account: 'VCB-007100999888',
-          bank_ref_no: 'FT2634700201',
-          notes: 'Thanh toán tiền xăng T11'
+        function exportPaymentsExcel() {
+            if (!allPayments.length) {
+                alert('Không có dữ liệu để xuất.');
+                return;
+            }
+            const rows = allPayments.map(p => ({
+                'Mã đợt': p.batch_code,
+                'Ngày chi': p.payment_date,
+                'Số HĐ': p.invoice_no,
+                'Mã NCC': p.vendor_code,
+                'Tên NCC': p.vendor_name,
+                'Ngân hàng (BIN)': p.bank_bin || '',
+                'Số TK': p.bank_account || '',
+                'Chủ TK': p.account_holder || '',
+                'Số tiền': Number(p.amount || 0),
+                'Nội dung CK': p.transfer_content || '',
+                'Trạng thái': p.status,
+                'Số UNC': p.reference_no || ''
+            }));
+            const ws = XLSX.utils.json_to_sheet(rows);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'UNC_Payments');
+            XLSX.writeFile(wb, `AP_Smart_Payments_${new Date().toISOString().split('T')[0]}.xlsx`);
         }
-      ];
-      const ws = XLSX.utils.json_to_sheet(sample);
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, 'Payment_Sync_Template');
-      XLSX.writeFile(wb, 'AP_Smart_Payment_Import_Template.xlsx');
-    }
 
-    function handlePayExcelFile(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function(evt) {
-        const data = new Uint8Array(evt.target.result);
-        const wb = XLSX.read(data, { type: 'array' });
-        const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { raw: false });
-
-        parsedPayImportRows = rows.filter(r => (r.ap_id || r.invoice_no) && r.amount_paid).map(r => {
-          const apId = String(r.ap_id || '').trim();
-          const invNo = String(r.invoice_no || '').trim();
-          const amt = Number(String(r.amount_paid || 0).replace(/,/g, '')) || 0;
-
-          let matched = invoices.find(i => apId && String(i.ap_id).trim() === apId);
-          if (!matched && invNo) {
-            matched = invoices.find(i => String(i.invoice_no).trim() === invNo && Number(i.balance_due) > 0);
-          }
-
-          const currentBal = matched ? (Number(matched.balance_due) || 0) : 0;
-          const vendorName = matched ? getVendor(matched.vendor_id).vendor_name : '—';
-
-          return {
-            ap_id: matched ? matched.ap_id : apId,
-            invoice_no: matched ? matched.invoice_no : invNo,
-            payment_date: String(r.payment_date || new Date().toISOString().split('T')[0]).trim(),
-            amount_paid: amt,
-            payment_method: String(r.payment_method || 'bank_transfer').trim(),
-            source_account: String(r.source_account || '').trim(),
-            bank_ref_no: String(r.bank_ref_no || '').trim(),
-            notes: String(r.notes || '').trim(),
-            _matched: Boolean(matched),
-            _currentBal: currentBal,
-            _vendorName: vendorName
-          };
-        });
-
-        const validRows = parsedPayImportRows.filter(r => r._matched && r.amount_paid > 0);
-        const totalAmt = validRows.reduce((s, r) => s + r.amount_paid, 0);
-
-        document.getElementById('payImportPreviewTitle').textContent = `Tìm thấy ${validRows.length}/${parsedPayImportRows.length} dòng khớp hóa đơn trên hệ thống:`;
-        document.getElementById('payImportTotalBadge').textContent = `Tổng chi: ${formatVND(totalAmt)}`;
-
-        document.getElementById('payImportPreviewBody').innerHTML = parsedPayImportRows.map(r => {
-          let statusBadge = `<span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-semibold">✓ Hợp lệ</span>`;
-          if (!r._matched) {
-            statusBadge = `<span class="px-2 py-0.5 rounded bg-rose-50 text-rose-700 font-semibold">✕ Không tìm thấy HĐ</span>`;
-          } else if (r.amount_paid > r._currentBal) {
-            statusBadge = `<span class="px-2 py-0.5 rounded bg-amber-50 text-amber-700 font-semibold">⚠️ Vượt dư nợ</span>`;
-          }
-          return `
-            <tr class="${r._matched ? '' : 'bg-rose-50/40'}">
-              <td class="p-2 font-mono font-semibold text-indigo-700 whitespace-nowrap">${r.ap_id || '—'} <span class="text-slate-400 font-normal">(#${r.invoice_no})</span></td>
-              <td class="p-2 text-slate-800 max-w-[180px] truncate">${r._vendorName}</td>
-              <td class="p-2 whitespace-nowrap">${r.payment_date}</td>
-              <td class="p-2 text-right text-slate-500 whitespace-nowrap">${formatVND(r._currentBal)}</td>
-              <td class="p-2 text-right font-bold text-slate-900 whitespace-nowrap">${formatVND(r.amount_paid)}</td>
-              <td class="p-2 font-mono whitespace-nowrap">${r.bank_ref_no || '—'}</td>
-              <td class="p-2 whitespace-nowrap">${statusBadge}</td>
-            </tr>
-          `;
-        }).join('');
-
-        document.getElementById('payImportPreviewWrap').classList.remove('hidden');
-        document.getElementById('confirmPayImportBtn').disabled = validRows.length === 0;
-      };
-      reader.readAsArrayBuffer(file);
-    }
-
-    async function submitPayExcelImport() {
-      const validRows = parsedPayImportRows
-        .filter(r => r._matched && r.amount_paid > 0)
-        .map(({ _matched, _currentBal, _vendorName, ...rest }) => rest);
-
-      if (!validRows.length) return;
-      if (!ACTIVE_SHEET_ID) {
-        logoutCompany();
-        return;
-      }
-
-      const btn = document.getElementById('confirmPayImportBtn');
-      btn.disabled = true;
-      btn.textContent = 'Đang đồng bộ...';
-
-      try {
-        const res = await fetch(AP_API_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action: 'importPayments',
-            sheet_id: ACTIVE_SHEET_ID,
-            user: ACTIVE_USERNAME,
-            data: validRows
-          })
-        });
-        const json = await res.json();
-        if (json.status === 'success') {
-          closePayImportModal();
-          await loadData();
-          showToast(`✅ Đã đồng bộ ${json.data.inserted} khoản thanh toán lên Google Sheet!`);
-        } else {
-          throw new Error(json.message);
-        }
-      } catch (err) {
-        alert('Lỗi đồng bộ thanh toán: ' + err.message);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = '✅ Xác nhận Đồng bộ & Trừ nợ';
-      }
-    }
-
-    // ==========================================
-    // TAB 2: LỊCH SỬ CHI TIỀN
-    // ==========================================
-    function renderHistoryTable() {
-      const q = document.getElementById('historySearch').value.toLowerCase().trim();
-      const tbody = document.getElementById('historyTableBody');
-
-      const filtered = payments.filter(p => {
-        const vName = getVendor(p.vendor_id).vendor_name.toLowerCase();
-        return !q ||
-          String(p.payment_id).toLowerCase().includes(q) ||
-          String(p.ap_id).toLowerCase().includes(q) ||
-          String(p.bank_ref_no).toLowerCase().includes(q) ||
-          vName.includes(q);
-      });
-
-      const totalPaid = filtered.reduce((s, p) => s + (Number(p.amount_paid) || 0), 0);
-      document.getElementById('historyTotalPaid').textContent = formatVND(totalPaid);
-
-      tbody.innerHTML = filtered.map(p => {
-        const v = getVendor(p.vendor_id);
-        return `
-          <tr class="hover:bg-slate-50/80 transition">
-            <td class="py-3.5 px-4 font-mono text-xs font-bold text-indigo-600 whitespace-nowrap">${p.payment_id}</td>
-            <td class="py-3.5 px-4 text-xs text-slate-600 whitespace-nowrap">${p.payment_date}</td>
-            <td class="py-3.5 px-4">
-              <div class="font-semibold text-slate-900">${v.vendor_name}</div>
-              <div class="text-xs text-slate-400 font-mono">${p.vendor_id}</div>
-            </td>
-            <td class="py-3.5 px-4 font-mono text-xs text-slate-700 whitespace-nowrap">${p.ap_id}</td>
-            <td class="py-3.5 px-4 text-right font-bold text-emerald-600 whitespace-nowrap">${formatVND(p.amount_paid)}</td>
-            <td class="py-3.5 px-4 text-xs">
-              <div class="text-slate-700 font-medium">${p.source_account || '—'}</div>
-              ${p.bank_ref_no ? `<span class="font-mono text-[11px] bg-slate-100 px-1.5 py-0.5 rounded text-slate-600">${p.bank_ref_no}</span>` : ''}
-            </td>
-            <td class="py-3.5 px-4 text-xs text-slate-600 max-w-xs truncate">${p.notes || '—'}</td>
-          </tr>
-        `;
-      }).join('');
-    }
-
-    // ==========================================
-    // CONFIG & TOAST
-    // ==========================================
-    function openConfigModal() {
-      document.getElementById('apiUrlInput').value = AP_API_URL;
-      const modal = document.getElementById('configModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeConfigModal() {
-      const modal = document.getElementById('configModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    function saveApiConfig() {
-      AP_API_URL = document.getElementById('apiUrlInput').value.trim();
-      localStorage.setItem('AP_SMART_API_URL', AP_API_URL);
-      closeConfigModal();
-      loadData();
-    }
-
-    function showToast(msg) {
-      const toast = document.getElementById('toast');
-      document.getElementById('toastMsg').textContent = msg;
-      toast.classList.remove('hidden');
-      toast.classList.add('flex');
-      setTimeout(() => {
-        toast.classList.add('hidden');
-        toast.classList.remove('flex');
-      }, 3200);
-    }
-  </script>
+        document.addEventListener('DOMContentLoaded', loadData);
+    </script>
 </body>
 </html>
