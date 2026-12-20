@@ -14,17 +14,20 @@
         return page || 'index.html';
     }
 
-    function getSupabaseClient() {
+        function getSupabaseClient() {
         if (window.supabaseClient) return window.supabaseClient;
-        if (window.supabase && window.SUPABASE_URL && window.SUPABASE_ANON_KEY) {
-            window.supabaseClient = window.supabase.createClient(
-                window.SUPABASE_URL,
-                window.SUPABASE_ANON_KEY
-            );
+        if (typeof sbClient !== 'undefined' && sbClient) {
+            window.supabaseClient = sbClient;
+            return window.supabaseClient;
+        }
+        const url = window.SUPABASE_URL || (typeof SUPABASE_URL !== 'undefined' ? SUPABASE_URL : null);
+        const key = window.SUPABASE_ANON_KEY || (typeof SUPABASE_ANON_KEY !== 'undefined' ? SUPABASE_ANON_KEY : null);
+        if (window.supabase && typeof window.supabase.createClient === 'function' && url && key) {
+            window.supabaseClient = window.supabase.createClient(url, key);
             return window.supabaseClient;
         }
         return null;
-    }
+        }
 
     function redirectToLogin() {
         const page = getCurrentPage();
