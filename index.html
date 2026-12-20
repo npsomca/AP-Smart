@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>AP-Smart — Đăng nhập Hệ thống Công nợ phải trả</title>
+    <title>AP-Smart | Nền tảng Quản lý Công nợ Phải trả &amp; Dòng tiền chi</title>
     <style>
         :root {
             --bg: #f8fafc;
@@ -13,6 +13,8 @@
             --muted: #64748b;
             --primary: #2563eb;
             --primary-hover: #1d4ed8;
+            --primary-soft: #eff6ff;
+            --success: #16a34a;
             --danger: #dc2626;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -28,7 +30,7 @@
         }
         .login-wrap {
             width: 100%;
-            max-width: 960px;
+            max-width: 1020px;
             display: grid;
             grid-template-columns: 1.15fr 1fr;
             background: var(--card);
@@ -43,7 +45,7 @@
         }
         .intro {
             background: linear-gradient(135deg, #eff6ff 0%, #f8fafc 100%);
-            padding: 40px 36px;
+            padding: 36px 34px;
             border-right: 1px solid var(--border);
             display: flex;
             flex-direction: column;
@@ -53,25 +55,35 @@
             font-size: 24px;
             font-weight: 800;
             color: var(--primary);
-            margin-bottom: 12px;
+            margin-bottom: 10px;
+        }
+        .badge-hero {
+            display: inline-block;
+            background: #dbeafe;
+            color: #1d4ed8;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 999px;
+            margin-bottom: 14px;
         }
         .intro h1 {
-            font-size: 26px;
+            font-size: 25px;
             line-height: 1.3;
-            margin-bottom: 14px;
+            margin-bottom: 12px;
             color: var(--text);
         }
         .intro p {
-            font-size: 14px;
+            font-size: 13.5px;
             color: var(--muted);
             line-height: 1.6;
-            margin-bottom: 24px;
+            margin-bottom: 20px;
         }
         .features {
             list-style: none;
             display: grid;
             gap: 10px;
-            font-size: 13.5px;
+            font-size: 13px;
             color: #334155;
         }
         .features li {
@@ -79,33 +91,35 @@
             align-items: center;
             gap: 8px;
         }
-        .dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background: var(--primary);
-            flex-shrink: 0;
-        }
         .preview-card {
             background: #fff;
             border: 1px solid var(--border);
             border-radius: 10px;
             padding: 14px;
-            margin-top: 24px;
+            margin-top: 22px;
+        }
+        .preview-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
         }
         .preview-title {
-            font-size: 11px;
+            font-size: 12px;
             font-weight: 700;
-            text-transform: uppercase;
-            color: var(--muted);
-            margin-bottom: 10px;
+            color: var(--text);
+        }
+        .preview-status {
+            font-size: 11px;
+            font-weight: 600;
+            color: #16a34a;
         }
         .bar-row {
             display: grid;
-            grid-template-columns: 82px 1fr 44px;
+            grid-template-columns: 155px 1fr 40px;
             align-items: center;
             gap: 8px;
-            font-size: 12px;
+            font-size: 11.5px;
             margin-bottom: 6px;
         }
         .bar-track {
@@ -117,29 +131,68 @@
         .bar-fill { height: 100%; border-radius: 999px; }
 
         .form-side {
-            padding: 40px 36px;
+            padding: 28px 34px 34px;
             display: flex;
             flex-direction: column;
-            justify-content: center;
+            justify-content: flex-start;
         }
-        .form-side h2 { font-size: 22px; margin-bottom: 6px; }
-        .form-side .sub { font-size: 13.5px; color: var(--muted); margin-bottom: 24px; }
-        .field { margin-bottom: 16px; }
-        .field label {
-            display: block;
-            font-size: 13px;
+        .lang-row {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 16px;
+        }
+        .ap-lang-select {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 6px 10px;
+            font-size: 12.5px;
             font-weight: 600;
             color: #334155;
-            margin-bottom: 6px;
+            cursor: pointer;
+            outline: none;
+        }
+        .tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            background: #f1f5f9;
+            padding: 4px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        .tab-btn {
+            border: none;
+            background: transparent;
+            padding: 9px 10px;
+            border-radius: 7px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--muted);
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .tab-btn.active {
+            background: #fff;
+            color: var(--primary);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+        }
+        .form-side h2 { font-size: 20px; margin-bottom: 4px; }
+        .form-side .sub { font-size: 12.5px; color: var(--muted); margin-bottom: 16px; }
+        .field { margin-bottom: 12px; }
+        .field label {
+            display: block;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 5px;
         }
         .field input {
             width: 100%;
-            padding: 10px 12px;
+            padding: 9px 12px;
             border: 1px solid var(--border);
             border-radius: 8px;
-            font-size: 14px;
+            font-size: 13.5px;
             outline: none;
-            transition: border-color 0.15s;
         }
         .field input:focus { border-color: var(--primary); }
         .btn-submit {
@@ -152,103 +205,182 @@
             font-size: 14px;
             font-weight: 600;
             cursor: pointer;
-            margin-top: 4px;
+            margin-top: 6px;
         }
         .btn-submit:hover { background: var(--primary-hover); }
         .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
-        .error-box {
-            display: none;
-            background: #fee2e2;
-            color: #991b1b;
-            border: 1px solid #fca5a5;
-            padding: 10px 12px;
+        .btn-demo {
+            width: 100%;
+            padding: 9px;
+            background: var(--primary-soft);
+            color: var(--primary);
+            border: 1px solid #bfdbfe;
             border-radius: 8px;
             font-size: 13px;
-            margin-bottom: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 10px;
         }
+        .btn-demo:hover { background: #dbeafe; }
+
+        .alert {
+            display: none;
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 12.5px;
+            margin-bottom: 14px;
+            line-height: 1.45;
+        }
+        .alert.error { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+        .alert.success { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+        .hidden { display: none !important; }
         .footer-note {
-            margin-top: 20px;
-            font-size: 12px;
+            margin-top: 18px;
+            font-size: 11.5px;
             color: var(--muted);
             text-align: center;
         }
     </style>
 </head>
-<body>
+<body data-title-key="idx.title">
     <div class="login-wrap">
         <section class="intro">
             <div>
                 <div class="brand">AP-Smart</div>
-                <h1>Quản trị Công nợ phải trả thông minh</h1>
-                <p>Đồng bộ tài khoản &amp; phân quyền trực tiếp với hệ thống ARSmart trên Supabase. Kiểm soát tuổi nợ, duyệt chi và lập UNC tập trung.</p>
+                <div class="badge-hero" data-i18n="idx.hero.badge">✨ Procure-to-Pay &amp; Cash Outflow Control</div>
+                <h1 data-i18n="idx.hero.h1">Kiểm soát công nợ phải trả &amp; tối ưu dòng tiền chi</h1>
+                <p data-i18n="idx.hero.p">Nền tảng quản trị hóa đơn đầu vào, quy trình duyệt chi minh bạch và lập lệnh thanh toán VietQR hàng loạt giúp doanh nghiệp chủ động kế hoạch ngân quỹ và tránh trễ hạn nhà cung cấp.</p>
                 <ul class="features">
-                    <li><span class="dot"></span> Phê duyệt hóa đơn theo vai trò (Director / Chief Account)</li>
-                    <li><span class="dot"></span> Phân tích Aging Buckets cảnh báo đỏ từ 61 ngày</li>
-                    <li><span class="dot"></span> Quản lý danh mục nhà cung cấp &amp; VietQR động</li>
-                    <li><span class="dot"></span> Lập đợt thanh toán &amp; đối chiếu UNC tự động</li>
+                    <li data-i18n="idx.nav.drop1">✅ Duyệt chi hàng loạt</li>
+                    <li data-i18n="idx.nav.drop2">📱 Quét VietQR tự động</li>
+                    <li data-i18n="idx.nav.drop3">🏦 Danh mục TK thụ hưởng</li>
+                    <li data-i18n="idx.nav.drop4">📈 Báo cáo tuổi nợ phải trả</li>
                 </ul>
             </div>
 
             <div class="preview-card">
-                <div class="preview-title">Xem trước phân bổ tuổi nợ (AP Aging)</div>
+                <div class="preview-head">
+                    <div class="preview-title" data-i18n="idx.preview.title">📊 Tổng quan công nợ phải trả</div>
+                    <div class="preview-status" data-i18n="idx.preview.sample">● Dữ liệu minh họa</div>
+                </div>
                 <div class="bar-row">
-                    <span>Chưa đến hạn</span>
+                    <span data-i18n="idx.preview.current">✅ Chưa đến hạn thanh toán</span>
                     <div class="bar-track"><div class="bar-fill" style="width:52%;background:#16a34a;"></div></div>
                     <span style="text-align:right;font-weight:600;">52%</span>
                 </div>
                 <div class="bar-row">
-                    <span>1–30 ngày</span>
+                    <span data-i18n="idx.preview.d30">🟡 Quá hạn 1 - 30 ngày</span>
                     <div class="bar-track"><div class="bar-fill" style="width:24%;background:#3b82f6;"></div></div>
                     <span style="text-align:right;font-weight:600;">24%</span>
                 </div>
                 <div class="bar-row">
-                    <span>31–60 ngày</span>
+                    <span data-i18n="idx.preview.d60">🟠 Quá hạn 31 - 60 ngày</span>
                     <div class="bar-track"><div class="bar-fill" style="width:12%;background:#f59e0b;"></div></div>
                     <span style="text-align:right;font-weight:600;">12%</span>
                 </div>
-                <div class="bar-row">
-                    <span>61–90 ngày</span>
-                    <div class="bar-track"><div class="bar-fill" style="width:7%;background:#ef4444;"></div></div>
-                    <span style="text-align:right;font-weight:600;">7%</span>
-                </div>
                 <div class="bar-row" style="margin-bottom:0;">
-                    <span>&gt; 90 ngày</span>
-                    <div class="bar-track"><div class="bar-fill" style="width:5%;background:#991b1b;"></div></div>
-                    <span style="text-align:right;font-weight:600;">5%</span>
+                    <span data-i18n="idx.preview.d90">🔴 Quá hạn trên 60 ngày</span>
+                    <div class="bar-track"><div class="bar-fill" style="width:12%;background:#dc2626;"></div></div>
+                    <span style="text-align:right;font-weight:600;">12%</span>
                 </div>
             </div>
         </section>
 
         <section class="form-side">
-            <h2>Đăng nhập AP-Smart</h2>
-            <p class="sub">Dùng chung tài khoản email / mật khẩu với ARSmart</p>
+            <!-- Nút chọn 6 ngôn ngữ (tự render bởi i18n_2.js) -->
+            <div class="lang-row">
+                <div data-lang-mount="light"></div>
+            </div>
 
-            <div id="errorBox" class="error-box"></div>
+            <div class="tabs">
+                <button type="button" class="tab-btn active" id="tabLogin" onclick="switchTab('login')" data-i18n="idx.modal.title">🔐 Đăng nhập Doanh nghiệp</button>
+                <button type="button" class="tab-btn" id="tabTrial" onclick="switchTab('trial')" data-i18n="idx.contact.h2">Đăng ký triển khai &amp; Dùng thử</button>
+            </div>
 
-            <form id="loginForm" onsubmit="handleLogin(event)">
-                <div class="field">
-                    <label for="email">Email</label>
-                    <input type="email" id="email" placeholder="ten@congty.com" required autocomplete="email" />
-                </div>
-                <div class="field">
-                    <label for="password">Mật khẩu</label>
-                    <input type="password" id="password" placeholder="••••••••" required autocomplete="current-password" />
-                </div>
-                <button type="submit" class="btn-submit" id="btnSubmit">Đăng nhập</button>
-            </form>
+            <div id="alertBox" class="alert"></div>
 
-            <div class="footer-note">
-                Bảo mật dữ liệu đa doanh nghiệp bằng Supabase RLS (<code>company_id</code>)
+            <!-- Form Đăng nhập -->
+            <div id="panelLogin">
+                <h2 data-i18n="idx.modal.title">🔐 Đăng nhập Doanh nghiệp</h2>
+                <p class="sub" data-i18n="idx.modal.sub">Nhập tài khoản được cấp để truy cập dữ liệu công nợ riêng của công ty bạn</p>
+                <form id="loginForm" onsubmit="handleLogin(event)">
+                    <div class="field">
+                        <label for="loginEmail" data-i18n="idx.contact.email">Email công việc</label>
+                        <input type="email" id="loginEmail" data-i18n-ph="idx.modal.userPh" placeholder="Nhập email..." required autocomplete="email" />
+                    </div>
+                    <div class="field">
+                        <label for="loginPassword" data-i18n="idx.modal.passLabel">Mật khẩu</label>
+                        <input type="password" id="loginPassword" data-i18n-ph="idx.modal.passPh" placeholder="Nhập mật khẩu..." required autocomplete="current-password" />
+                    </div>
+                    <button type="submit" class="btn-submit" id="btnLogin" data-i18n="idx.modal.submitBtn">Đăng nhập &amp; Vào hệ thống →</button>
+                    <button type="button" class="btn-demo" onclick="fillDemoAccount()">🚀 Demo (arsmart.support@gmail.com)</button>
+                </form>
+            </div>
+
+            <!-- Form Đăng ký dùng thử 14 ngày -->
+            <div id="panelTrial" class="hidden">
+                <h2 data-i18n="idx.contact.h2">Đăng ký triển khai &amp; Dùng thử</h2>
+                <p class="sub" data-i18n="idx.contact.p">Liên hệ nhận tư vấn tùy chỉnh quy trình AP-Smart cho doanh nghiệp của bạn</p>
+                <form id="trialForm" onsubmit="handleTrialSignup(event)">
+                    <div class="field">
+                        <label for="trialCompany" data-i18n="idx.contact.company">Tên công ty</label>
+                        <input type="text" id="trialCompany" placeholder="VD: Công ty TNHH ABC" required />
+                    </div>
+                    <div class="field">
+                        <label for="trialFullName" data-i18n="idx.contact.person">Người liên hệ</label>
+                        <input type="text" id="trialFullName" placeholder="Nguyễn Văn A" required />
+                    </div>
+                    <div class="field">
+                        <label for="trialEmail" data-i18n="idx.contact.email">Email công việc</label>
+                        <input type="email" id="trialEmail" placeholder="ten@congty.com" required autocomplete="email" />
+                    </div>
+                    <div class="field">
+                        <label for="trialPassword" data-i18n="idx.modal.passLabel">Mật khẩu</label>
+                        <input type="password" id="trialPassword" placeholder="••••••••" minlength="6" required autocomplete="new-password" />
+                    </div>
+                    <button type="submit" class="btn-submit" id="btnTrial" data-i18n="idx.hero.ctaPrimary">🚀 Truy cập Hệ thống ngay</button>
+                </form>
+            </div>
+
+            <div class="footer-note" data-i18n="idx.footer">
+                © 2026 AP-Smart | Quản trị công nợ phải trả thông minh - Tối ưu dòng tiền doanh nghiệp
             </div>
         </section>
     </div>
 
-    <!-- Đúng thứ tự 3 script bắt buộc -->
+    <!-- Đúng thứ tự script bắt buộc -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="supabase-config.js"></script>
     <script src="auth.js"></script>
+    <script src="i18n_2.js"></script>
 
     <script>
+        function showAlert(msg, type = 'error') {
+            const box = document.getElementById('alertBox');
+            box.textContent = msg;
+            box.className = `alert ${type}`;
+            box.style.display = 'block';
+        }
+
+        function hideAlert() {
+            document.getElementById('alertBox').style.display = 'none';
+        }
+
+        function switchTab(tab) {
+            hideAlert();
+            const isLogin = tab === 'login';
+            document.getElementById('tabLogin').classList.toggle('active', isLogin);
+            document.getElementById('tabTrial').classList.toggle('active', !isLogin);
+            document.getElementById('panelLogin').classList.toggle('hidden', !isLogin);
+            document.getElementById('panelTrial').classList.toggle('hidden', isLogin);
+        }
+
+        function fillDemoAccount() {
+            document.getElementById('loginEmail').value = 'arsmart.support@gmail.com';
+            document.getElementById('loginPassword').focus();
+            showAlert('Đã điền email Demo. Bạn nhập mật khẩu rồi bấm Đăng nhập nhé.', 'success');
+        }
+
         async function checkExistingSession() {
             const sb = window.apAuth.getClient();
             if (!sb) return;
@@ -260,23 +392,91 @@
 
         async function handleLogin(e) {
             e.preventDefault();
-            const btn = document.getElementById('btnSubmit');
-            const errBox = document.getElementById('errorBox');
-            const email = document.getElementById('email').value.trim();
-            const password = document.getElementById('password').value;
+            const btn = document.getElementById('btnLogin');
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value;
 
-            errBox.style.display = 'none';
+            hideAlert();
             btn.disabled = true;
-            btn.textContent = 'Đang xác thực...';
+            btn.textContent = '...';
 
             try {
                 await window.apAuth.signIn(email, password);
                 window.location.href = 'ap-dashboard.html';
             } catch (err) {
-                errBox.textContent = 'Đăng nhập thất bại: ' + (err.message || 'Kiểm tra lại email/mật khẩu.');
-                errBox.style.display = 'block';
+                showAlert(window.t ? window.t('idx.modal.err') : ('Đăng nhập thất bại: ' + err.message));
                 btn.disabled = false;
-                btn.textContent = 'Đăng nhập';
+                btn.textContent = window.t ? window.t('idx.modal.submitBtn') : 'Đăng nhập';
+            }
+        }
+
+        async function handleTrialSignup(e) {
+            e.preventDefault();
+            const sb = window.apAuth.getClient();
+            if (!sb) {
+                showAlert('Chưa kết nối được Supabase.');
+                return;
+            }
+
+            const btn = document.getElementById('btnTrial');
+            const companyName = document.getElementById('trialCompany').value.trim();
+            const fullName = document.getElementById('trialFullName').value.trim();
+            const email = document.getElementById('trialEmail').value.trim();
+            const password = document.getElementById('trialPassword').value;
+
+            hideAlert();
+            btn.disabled = true;
+            btn.textContent = '...';
+
+            try {
+                const { data: authData, error: authErr } = await sb.auth.signUp({
+                    email,
+                    password,
+                    options: {
+                        data: {
+                            full_name: fullName,
+                            company_name: companyName,
+                            role: 'director'
+                        }
+                    }
+                });
+
+                if (authErr) throw authErr;
+
+                if (!authData.session) {
+                    showAlert('Đăng ký thành công! Vui lòng kiểm tra email để xác nhận tài khoản rồi quay lại đăng nhập.', 'success');
+                    btn.disabled = false;
+                    btn.textContent = window.t ? window.t('idx.hero.ctaPrimary') : 'Đăng ký';
+                    return;
+                }
+
+                let newCompanyId = null;
+                const { data: comp } = await sb
+                    .from('companies')
+                    .insert({ name: companyName, currency: 'VND', plan: 'TRIAL' })
+                    .select('id')
+                    .single();
+                if (comp && comp.id) newCompanyId = comp.id;
+
+                const trialEnd = new Date();
+                trialEnd.setDate(trialEnd.getDate() + 14);
+
+                const profilePayload = {
+                    id: authData.user.id,
+                    full_name: fullName,
+                    role: 'director',
+                    trial_end_date: trialEnd.toISOString(),
+                    subscription_status: 'trial'
+                };
+                if (newCompanyId) profilePayload.company_id = newCompanyId;
+
+                await sb.from('profiles').upsert(profilePayload);
+
+                window.location.href = 'ap-dashboard.html';
+            } catch (err) {
+                showAlert('Đăng ký thất bại: ' + (err.message || 'Vui lòng thử lại.'));
+                btn.disabled = false;
+                btn.textContent = window.t ? window.t('idx.hero.ctaPrimary') : 'Đăng ký';
             }
         }
 
