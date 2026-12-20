@@ -1,1140 +1,286 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AP-Smart | Nền tảng Quản lý Công nợ Phải trả & Dòng tiền chi</title>
-
-<style>
-*{
-    margin:0;
-    padding:0;
-    box-sizing:border-box;
-}
-
-html{
-    scroll-behavior:smooth;
-}
-
-body{
-    font-family:Segoe UI,Arial,sans-serif;
-    background:#fff;
-    color:#1f2937;
-    line-height:1.6;
-}
-
-/* =======================
-   NAVBAR
-======================== */
-.navbar{
-    background:#111827;
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    padding:16px 35px;
-    position:sticky;
-    top:0;
-    z-index:1000;
-    gap:16px;
-}
-
-.logo{
-    color:#818cf8;
-    text-decoration:none;
-    font-size:26px;
-    font-weight:700;
-    display:flex;
-    align-items:center;
-    gap:8px;
-}
-
-.logo span{
-    font-size:12px;
-    background:#1e1b4b;
-    color:#a5b4fc;
-    padding:3px 8px;
-    border-radius:6px;
-    font-weight:600;
-}
-
-.nav-links{
-    display:flex;
-    align-items:center;
-    gap:22px;
-    flex-wrap:wrap;
-}
-
-.nav-links a{
-    color:white;
-    text-decoration:none;
-    font-weight:600;
-    transition:.25s;
-    font-size:14.5px;
-}
-
-.nav-links a:hover{
-    color:#818cf8;
-}
-
-.active{
-    color:#818cf8 !important;
-}
-
-.dropdown{
-    position:relative;
-    display:inline-block;
-}
-
-.dropdown-btn{
-    background:none;
-    border:none;
-    font:inherit;
-    color:white;
-    font-weight:600;
-    font-size:14.5px;
-    cursor:pointer;
-    padding:8px 0;
-    -webkit-tap-highlight-color:transparent;
-}
-
-.dropdown-btn:hover{
-    color:#818cf8;
-}
-
-.dropdown-menu{
-    display:none;
-    position:absolute;
-    top:100%;
-    left:0;
-    min-width:250px;
-    background:white;
-    border-radius:12px;
-    overflow:hidden;
-    box-shadow:0 10px 30px rgba(0,0,0,.15);
-    z-index:1001;
-}
-
-.dropdown-menu.show{
-    display:block;
-}
-
-@media (hover: hover) and (pointer: fine){
-    .dropdown:hover .dropdown-menu{
-        display:block;
-    }
-}
-
-.dropdown-menu a{
-    display:block;
-    padding:14px 18px;
-    text-decoration:none;
-    color:#111827;
-}
-
-.dropdown-menu a:hover{
-    background:#eef2ff;
-    color:#4f46e5;
-}
-
-.nav-login-btn{
-    background:#4f46e5;
-    color:white !important;
-    padding:8px 18px;
-    border-radius:8px;
-    font-size:14px;
-    cursor:pointer;
-    border:none;
-    font-weight:600;
-    transition:.2s;
-}
-
-.nav-login-btn:hover{
-    background:#4338ca;
-}
-
-.nav-logout-btn{
-    background:#374151;
-    color:#f3f4f6 !important;
-    padding:8px 14px;
-    border-radius:8px;
-    font-size:13.5px;
-    cursor:pointer;
-    border:1px solid #4b5563;
-    font-weight:600;
-    transition:.2s;
-}
-
-.nav-logout-btn:hover{
-    background:#dc2626;
-    border-color:#dc2626;
-    color:white !important;
-}
-
-/* =======================
-   HERO
-======================== */
-.hero{
-    background:linear-gradient(135deg, #eef2ff 0%, #ffffff 100%);
-    padding:80px 0;
-}
-
-.container{
-    width:min(1200px,92%);
-    margin:auto;
-}
-
-.hero-grid{
-    display:grid;
-    grid-template-columns:1.1fr 0.9fr;
-    gap:50px;
-    align-items:center;
-}
-
-.hero-badge{
-    display:inline-block;
-    background:#e0e7ff;
-    color:#4338ca;
-    font-size:13px;
-    font-weight:700;
-    padding:6px 14px;
-    border-radius:20px;
-    margin-bottom:18px;
-}
-
-.hero h1{
-    font-size:48px;
-    line-height:1.18;
-    margin-bottom:20px;
-    color:#111827;
-}
-
-.hero p{
-    font-size:18.5px;
-    color:#4b5563;
-    margin-bottom:32px;
-}
-
-.hero-actions{
-    display:flex;
-    flex-wrap:wrap;
-    gap:14px;
-}
-
-.btn{
-    display:inline-block;
-    padding:14px 28px;
-    border-radius:10px;
-    text-decoration:none;
-    font-weight:600;
-    transition:all 0.2s;
-    cursor:pointer;
-    font-size:16px;
-}
-
-.btn-primary{
-    background:#4f46e5;
-    color:white;
-    border:none;
-    box-shadow:0 4px 14px rgba(79,70,229,0.3);
-}
-
-.btn-primary:hover{
-    background:#4338ca;
-    transform:translateY(-2px);
-}
-
-.btn-secondary{
-    border:2px solid #4f46e5;
-    color:#4f46e5;
-    background:white;
-}
-
-.btn-secondary:hover{
-    background:#eef2ff;
-}
-
-/* =======================
-   DASHBOARD PREVIEW (LIVE DATA)
-======================== */
-.preview{
-    background:white;
-    border-radius:24px;
-    padding:30px;
-    box-shadow:0 20px 50px rgba(0,0,0,.08);
-    border:1px solid #e5e7eb;
-}
-
-.preview-header{
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    margin-bottom:18px;
-    padding-bottom:14px;
-    border-bottom:1px solid #f3f4f6;
-    gap:10px;
-}
-
-.preview-header h3{
-    font-size:18px;
-    color:#111827;
-}
-
-.live-dot{
-    font-size:12px;
-    font-weight:600;
-    color:#10b981;
-    background:#dcfce7;
-    padding:4px 10px;
-    border-radius:12px;
-    white-space:nowrap;
-}
-
-.trial-note{
-    margin-bottom:14px;
-    padding:10px 14px;
-    border-radius:10px;
-    font-size:13px;
-    font-weight:600;
-    background:#eef2ff;
-    color:#3730a3;
-    border:1px solid #c7d2fe;
-}
-
-.trial-note.warn{
-    background:#fef3c7;
-    color:#92400e;
-    border-color:#fcd34d;
-}
-
-.trial-note.expired{
-    background:#fee2e2;
-    color:#991b1b;
-    border-color:#fca5a5;
-}
-
-.metric{
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    padding:13px 0;
-    border-bottom:1px solid #f3f4f6;
-}
-
-.metric:last-child{
-    border:none;
-}
-
-.metric span{
-    color:#4b5563;
-    font-weight:500;
-}
-
-.metric strong{
-    font-size:20px;
-    color:#111827;
-}
-
-/* =======================
-   FEATURES
-======================== */
-.section{
-    padding:80px 0;
-}
-
-.section-title{
-    text-align:center;
-    margin-bottom:50px;
-}
-
-.section-title h2{
-    font-size:38px;
-    margin-bottom:10px;
-    color:#111827;
-}
-
-.section-title p{
-    color:#6b7280;
-    font-size:17px;
-}
-
-.cards{
-    display:grid;
-    grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
-    gap:25px;
-}
-
-.card{
-    display:block;
-    text-decoration:none;
-    color:inherit;
-    background:white;
-    border:1px solid #e5e7eb;
-    border-radius:18px;
-    padding:28px;
-    transition:.25s;
-    cursor:pointer;
-}
-
-.card:hover{
-    transform:translateY(-6px);
-    border-color:#a5b4fc;
-    box-shadow:0 15px 35px rgba(79,70,229,.08);
-}
-
-.card h3{
-    margin-bottom:15px;
-    font-size:20px;
-    color:#111827;
-}
-
-.card ul{
-    padding-left:20px;
-    color:#4b5563;
-}
-
-.card li{
-    margin-bottom:6px;
-}
-
-/* =======================
-   CONTACT & DEMO ACCESS
-======================== */
-.contact{
-    background:#f8fafc;
-    padding:45px;
-    border-radius:24px;
-    border:1px solid #e2e8f0;
-    max-width:750px;
-    margin:auto;
-}
-
-.contact-form{
-    display:grid;
-    gap:16px;
-}
-
-.form-row{
-    display:grid;
-    grid-template-columns:1fr 1fr;
-    gap:16px;
-}
-
-.contact-form input,
-.contact-form textarea{
-    width:100%;
-    padding:14px;
-    border:1px solid #d1d5db;
-    border-radius:10px;
-    font-size:15px;
-    font-family:inherit;
-}
-
-.contact-form input:focus,
-.contact-form textarea:focus{
-    outline:none;
-    border-color:#4f46e5;
-}
-
-.submit-btn{
-    border:none;
-    background:#4f46e5;
-    color:white;
-    padding:15px;
-    border-radius:10px;
-    font-size:16px;
-    font-weight:600;
-    cursor:pointer;
-    transition:background 0.2s;
-}
-
-.submit-btn:hover{
-    background:#4338ca;
-}
-
-.submit-btn:disabled{
-    background:#9ca3af;
-    cursor:not-allowed;
-}
-
-.form-msg{
-    display:none;
-    background:#dcfce7;
-    color:#166534;
-    padding:14px;
-    border-radius:10px;
-    font-weight:600;
-    text-align:center;
-}
-
-/* =======================
-   COMPANY LOGIN MODAL
-======================== */
-.modal-overlay{
-    display:none;
-    position:fixed;
-    inset:0;
-    background:rgba(17,24,39,0.65);
-    backdrop-filter:blur(4px);
-    z-index:2000;
-    align-items:center;
-    justify-content:center;
-    padding:20px;
-}
-
-.modal-overlay.open{
-    display:flex;
-}
-
-.modal-box{
-    background:white;
-    border-radius:20px;
-    width:100%;
-    max-width:440px;
-    padding:32px;
-    box-shadow:0 25px 60px rgba(0,0,0,0.25);
-    position:relative;
-    animation:popIn .2s ease-out;
-}
-
-@keyframes popIn{
-    from{ opacity:0; transform:scale(0.95); }
-    to{ opacity:1; transform:scale(1); }
-}
-
-.modal-close{
-    position:absolute;
-    top:18px;
-    right:20px;
-    background:none;
-    border:none;
-    font-size:22px;
-    color:#9ca3af;
-    cursor:pointer;
-}
-
-.modal-close:hover{
-    color:#111827;
-}
-
-.modal-title{
-    font-size:22px;
-    font-weight:700;
-    color:#111827;
-    margin-bottom:6px;
-}
-
-.modal-sub{
-    font-size:14px;
-    color:#6b7280;
-    margin-bottom:20px;
-}
-
-.login-group{
-    margin-bottom:14px;
-}
-
-.login-group label{
-    display:block;
-    font-size:13px;
-    font-weight:600;
-    color:#374151;
-    margin-bottom:6px;
-}
-
-.login-group input{
-    width:100%;
-    padding:12px 14px;
-    border:1px solid #d1d5db;
-    border-radius:10px;
-    font-size:15px;
-}
-
-.login-group input:focus{
-    outline:none;
-    border-color:#4f46e5;
-}
-
-.login-error{
-    display:none;
-    background:#fee2e2;
-    color:#b91c1c;
-    font-size:13px;
-    font-weight:600;
-    padding:10px 12px;
-    border-radius:8px;
-    margin-bottom:14px;
-}
-
-footer{
-    background:#111827;
-    color:#9ca3af;
-    text-align:center;
-    padding:28px 16px;
-    font-size:14px;
-}
-
-@media (max-width: 960px){
-    .navbar{ padding:14px 18px; flex-direction:column; align-items:flex-start; }
-    .hero-grid{ grid-template-columns:1fr; }
-    .hero h1{ font-size:36px; }
-    .form-row{ grid-template-columns:1fr; }
-}
-</style>
-<script src="i18n.js"></script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AP-Smart — Đăng nhập Hệ thống Công nợ phải trả</title>
+    <style>
+        :root {
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --border: #e2e8f0;
+            --text: #0f172a;
+            --muted: #64748b;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --danger: #dc2626;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .login-wrap {
+            width: 100%;
+            max-width: 960px;
+            display: grid;
+            grid-template-columns: 1.15fr 1fr;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
+        }
+        @media (max-width: 780px) {
+            .login-wrap { grid-template-columns: 1fr; }
+            .intro { display: none; }
+        }
+        .intro {
+            background: linear-gradient(135deg, #eff6ff 0%, #f8fafc 100%);
+            padding: 40px 36px;
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .brand {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 12px;
+        }
+        .intro h1 {
+            font-size: 26px;
+            line-height: 1.3;
+            margin-bottom: 14px;
+            color: var(--text);
+        }
+        .intro p {
+            font-size: 14px;
+            color: var(--muted);
+            line-height: 1.6;
+            margin-bottom: 24px;
+        }
+        .features {
+            list-style: none;
+            display: grid;
+            gap: 10px;
+            font-size: 13.5px;
+            color: #334155;
+        }
+        .features li {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--primary);
+            flex-shrink: 0;
+        }
+        .preview-card {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 14px;
+            margin-top: 24px;
+        }
+        .preview-title {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 10px;
+        }
+        .bar-row {
+            display: grid;
+            grid-template-columns: 82px 1fr 44px;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            margin-bottom: 6px;
+        }
+        .bar-track {
+            height: 8px;
+            background: #f1f5f9;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+        .bar-fill { height: 100%; border-radius: 999px; }
+
+        .form-side {
+            padding: 40px 36px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .form-side h2 { font-size: 22px; margin-bottom: 6px; }
+        .form-side .sub { font-size: 13.5px; color: var(--muted); margin-bottom: 24px; }
+        .field { margin-bottom: 16px; }
+        .field label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 6px;
+        }
+        .field input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.15s;
+        }
+        .field input:focus { border-color: var(--primary); }
+        .btn-submit {
+            width: 100%;
+            padding: 11px;
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 4px;
+        }
+        .btn-submit:hover { background: var(--primary-hover); }
+        .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
+        .error-box {
+            display: none;
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            margin-bottom: 14px;
+        }
+        .footer-note {
+            margin-top: 20px;
+            font-size: 12px;
+            color: var(--muted);
+            text-align: center;
+        }
+    </style>
 </head>
-<body data-title-key="idx.title">
+<body>
+    <div class="login-wrap">
+        <section class="intro">
+            <div>
+                <div class="brand">AP-Smart</div>
+                <h1>Quản trị Công nợ phải trả thông minh</h1>
+                <p>Đồng bộ tài khoản &amp; phân quyền trực tiếp với hệ thống ARSmart trên Supabase. Kiểm soát tuổi nợ, duyệt chi và lập UNC tập trung.</p>
+                <ul class="features">
+                    <li><span class="dot"></span> Phê duyệt hóa đơn theo vai trò (Director / Chief Account)</li>
+                    <li><span class="dot"></span> Phân tích Aging Buckets cảnh báo đỏ từ 61 ngày</li>
+                    <li><span class="dot"></span> Quản lý danh mục nhà cung cấp &amp; VietQR động</li>
+                    <li><span class="dot"></span> Lập đợt thanh toán &amp; đối chiếu UNC tự động</li>
+                </ul>
+            </div>
 
-<nav class="navbar">
-  <a href="index.html" class="logo">
-    AP‑Smart <span>Procure-to-Pay</span>
-  </a>
+            <div class="preview-card">
+                <div class="preview-title">Xem trước phân bổ tuổi nợ (AP Aging)</div>
+                <div class="bar-row">
+                    <span>Chưa đến hạn</span>
+                    <div class="bar-track"><div class="bar-fill" style="width:52%;background:#16a34a;"></div></div>
+                    <span style="text-align:right;font-weight:600;">52%</span>
+                </div>
+                <div class="bar-row">
+                    <span>1–30 ngày</span>
+                    <div class="bar-track"><div class="bar-fill" style="width:24%;background:#3b82f6;"></div></div>
+                    <span style="text-align:right;font-weight:600;">24%</span>
+                </div>
+                <div class="bar-row">
+                    <span>31–60 ngày</span>
+                    <div class="bar-track"><div class="bar-fill" style="width:12%;background:#f59e0b;"></div></div>
+                    <span style="text-align:right;font-weight:600;">12%</span>
+                </div>
+                <div class="bar-row">
+                    <span>61–90 ngày</span>
+                    <div class="bar-track"><div class="bar-fill" style="width:7%;background:#ef4444;"></div></div>
+                    <span style="text-align:right;font-weight:600;">7%</span>
+                </div>
+                <div class="bar-row" style="margin-bottom:0;">
+                    <span>&gt; 90 ngày</span>
+                    <div class="bar-track"><div class="bar-fill" style="width:5%;background:#991b1b;"></div></div>
+                    <span style="text-align:right;font-weight:600;">5%</span>
+                </div>
+            </div>
+        </section>
 
-  <div class="nav-links">
-    <a href="#" onclick="requireCompanyLogin('ap-dashboard.html'); return false;" data-i18n="idx.nav.dashboard">📊 Tổng quan</a>
-    <a href="#" onclick="requireCompanyLogin('vendors.html'); return false;" data-i18n="idx.nav.vendors">🏢 Nhà cung cấp</a>
-    <a href="#" onclick="requireCompanyLogin('ap-invoices.html'); return false;" data-i18n="idx.nav.invoices">📄 Hóa đơn đầu vào</a>
-    <a href="#" onclick="requireCompanyLogin('payments.html'); return false;" data-i18n="idx.nav.payments">💸 Thanh toán & UNC</a>
+        <section class="form-side">
+            <h2>Đăng nhập AP-Smart</h2>
+            <p class="sub">Dùng chung tài khoản email / mật khẩu với ARSmart</p>
 
-    <div class="dropdown">
-      <button type="button" class="dropdown-btn" id="otherMenuBtn" data-i18n="idx.nav.other">
-        ⚙️ Khác ▾
-      </button>
-      <div class="dropdown-menu" id="otherMenu">
-        <a href="#" onclick="requireCompanyLogin('ap-invoices.html'); return false;" data-i18n="idx.nav.drop1">✅ Duyệt chi hàng loạt</a>
-        <a href="#" onclick="requireCompanyLogin('payments.html'); return false;" data-i18n="idx.nav.drop2">📱 Quét VietQR tự động</a>
-        <a href="#" onclick="requireCompanyLogin('vendors.html'); return false;" data-i18n="idx.nav.drop3">🏦 Danh mục TK thụ hưởng</a>
-        <a href="#" onclick="requireCompanyLogin('ap-dashboard.html'); return false;" data-i18n="idx.nav.drop4">📈 Báo cáo tuổi nợ phải trả</a>
-      </div>
+            <div id="errorBox" class="error-box"></div>
+
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <div class="field">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" placeholder="ten@congty.com" required autocomplete="email" />
+                </div>
+                <div class="field">
+                    <label for="password">Mật khẩu</label>
+                    <input type="password" id="password" placeholder="••••••••" required autocomplete="current-password" />
+                </div>
+                <button type="submit" class="btn-submit" id="btnSubmit">Đăng nhập</button>
+            </form>
+
+            <div class="footer-note">
+                Bảo mật dữ liệu đa doanh nghiệp bằng Supabase RLS (<code>company_id</code>)
+            </div>
+        </section>
     </div>
 
-    <a href="index.html" class="active" data-i18n="idx.nav.home">🏠 Trang chủ</a>
-    <span data-lang-mount="dark"></span>
-    <button type="button" class="nav-login-btn" id="authNavBtn" onclick="openLoginModal('ap-dashboard.html')" data-i18n="idx.nav.login">
-      🔐 Đăng nhập Doanh nghiệp
-    </button>
-    <button type="button" class="nav-logout-btn" id="logoutNavBtn" style="display:none;" onclick="logoutCompany()">
-      🚪 Đăng xuất
-    </button>
-  </div>
-</nav>
-
-<section class="hero">
-  <div class="container">
-    <div class="hero-grid">
-      <div>
-        <span class="hero-badge" data-i18n="idx.hero.badge">✨ Procure-to-Pay & Cash Outflow Control</span>
-
-        <h1 data-i18n="idx.hero.h1">
-          Kiểm soát công nợ phải trả & tối ưu dòng tiền chi
-        </h1>
-
-        <p data-i18n="idx.hero.p">
-          Nền tảng quản trị hóa đơn đầu vào, quy trình duyệt chi minh bạch và lập lệnh thanh toán VietQR hàng loạt giúp doanh nghiệp chủ động kế hoạch ngân quỹ và tránh trễ hạn nhà cung cấp.
-        </p>
-
-        <div class="hero-actions">
-          <button type="button" onclick="openLoginModal('ap-dashboard.html')" class="btn btn-primary" data-i18n="idx.hero.ctaPrimary">
-            🚀 Truy cập Hệ thống ngay
-          </button>
-          <a href="#features" class="btn btn-secondary" data-i18n="idx.hero.ctaSecondary">
-            Khám phá tính năng
-          </a>
-        </div>
-      </div>
-
-      <div>
-        <div class="preview">
-          <div class="preview-header">
-            <h3 id="previewCompanyTitle" data-i18n="idx.preview.title">📊 Tổng quan công nợ phải trả</h3>
-            <span class="live-dot" id="syncStatus" data-i18n="idx.preview.sample">● Dữ liệu minh họa</span>
-          </div>
-
-          <div class="trial-note" id="homeTrialInfo" style="display:none;"></div>
-
-          <div class="metric">
-            <span data-i18n="idx.preview.total">Tổng nợ phải trả (Balance Due)</span>
-            <strong id="homeTotalAP" style="color:#4f46e5;">415.16 Tr</strong>
-          </div>
-
-          <div class="metric">
-            <span data-i18n="idx.preview.current">✅ Chưa đến hạn thanh toán</span>
-            <strong id="homeCurrent" style="color:#10b981;">293.06 Tr</strong>
-          </div>
-
-          <div class="metric">
-            <span data-i18n="idx.preview.d30">🟡 Quá hạn 1 - 30 ngày</span>
-            <strong id="home30" style="color:#d97706;">122.10 Tr</strong>
-          </div>
-
-          <div class="metric">
-            <span data-i18n="idx.preview.d60">🟠 Quá hạn 31 - 60 ngày</span>
-            <strong id="home60">0</strong>
-          </div>
-
-          <div class="metric">
-            <span data-i18n="idx.preview.d90">🔴 Quá hạn trên 60 ngày</span>
-            <strong id="home90" style="color:#dc2626;">0</strong>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section id="features" class="section">
-  <div class="container">
-    <div class="section-title">
-      <h2 data-i18n="idx.feat.h2">Tính năng nổi bật</h2>
-      <p data-i18n="idx.feat.p">Số hóa toàn bộ quy trình mua hàng, đối chiếu hóa đơn và thanh toán nhà cung cấp</p>
-    </div>
-
-    <div class="cards">
-      <div onclick="requireCompanyLogin('ap-dashboard.html')" class="card">
-        <h3 data-i18n="idx.feat.c1.h3">📊 Dashboard Dòng Tiền Chi</h3>
-        <ul>
-          <li data-i18n="idx.feat.c1.li1">Tổng hợp dư nợ phải trả tức thời</li>
-          <li data-i18n="idx.feat.c1.li2">Dự báo lịch chi 7 ngày & 30 ngày tới</li>
-          <li data-i18n="idx.feat.c1.li3">Phân tích tuổi nợ & Top nhà cung cấp</li>
-        </ul>
-      </div>
-
-      <div onclick="requireCompanyLogin('vendors.html')" class="card">
-        <h3 data-i18n="idx.feat.c2.h3">🏢 Quản lý Nhà cung cấp</h3>
-        <ul>
-          <li data-i18n="idx.feat.c2.li1">Lưu trữ hồ sơ & kỳ hạn nợ chuẩn</li>
-          <li data-i18n="idx.feat.c2.li2">Quản lý tài khoản thụ hưởng & mã BIN</li>
-          <li data-i18n="idx.feat.c2.li3">Tạo mã VietQR chuẩn Napas tức thì</li>
-        </ul>
-      </div>
-
-      <div onclick="requireCompanyLogin('ap-invoices.html')" class="card">
-        <h3 data-i18n="idx.feat.c3.h3">📄 Hóa đơn Đầu vào & Duyệt chi</h3>
-        <ul>
-          <li data-i18n="idx.feat.c3.li1">Import bảng kê hóa đơn từ Excel</li>
-          <li data-i18n="idx.feat.c3.li2">Tự động tính hạn thanh toán & quá hạn</li>
-          <li data-i18n="idx.feat.c3.li3">Phê duyệt chi trực tuyến có lưu vết</li>
-        </ul>
-      </div>
-
-      <div onclick="requireCompanyLogin('payments.html')" class="card">
-        <h3 data-i18n="idx.feat.c4.h3">💸 Lập Đợt Chi & VietQR</h3>
-        <ul>
-          <li data-i18n="idx.feat.c4.li1">Gom nhiều hóa đơn theo nhà cung cấp</li>
-          <li data-i18n="idx.feat.c4.li2">Quét QR chuyển khoản chính xác từng đồng</li>
-          <li data-i18n="idx.feat.c4.li3">Tự động trừ lùi công nợ sau khi chi</li>
-        </ul>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="section" style="padding-top:20px;">
-  <div class="container">
-    <div class="contact">
-      <div class="section-title" style="margin-bottom:30px;">
-        <h2 data-i18n="idx.contact.h2">Đăng ký triển khai & Dùng thử</h2>
-        <p data-i18n="idx.contact.p">Liên hệ nhận tư vấn tùy chỉnh quy trình AP-Smart cho doanh nghiệp của bạn</p>
-      </div>
-
-      <form class="contact-form" id="trialForm">
-        <div class="form-row">
-          <input type="text" id="trialCompany" data-i18n-ph="idx.contact.company" placeholder="Tên công ty" required>
-          <input type="text" id="trialPerson" data-i18n-ph="idx.contact.person" placeholder="Người liên hệ" required>
-        </div>
-
-        <div class="form-row">
-          <input type="email" id="trialEmail" data-i18n-ph="idx.contact.email" placeholder="Email công việc" required>
-          <input type="tel" id="trialPhone" data-i18n-ph="idx.contact.phone" placeholder="Số điện thoại" required>
-        </div>
-
-        <textarea id="trialDesc" rows="4" data-i18n-ph="idx.contact.desc" placeholder="Mô tả số lượng nhà cung cấp, quy trình duyệt chi hoặc nhu cầu tích hợp ERP/Kế toán của bạn"></textarea>
-
-        <button type="submit" class="submit-btn" id="trialSubmitBtn" data-i18n="idx.contact.submit">
-          Gửi yêu cầu tư vấn & báo giá
-        </button>
-
-        <div class="form-msg" id="formSuccessMsg" data-i18n="idx.contact.success">
-          ✅ Cảm ơn bạn! Yêu cầu của bạn đã được ghi nhận. Chúng tôi sẽ liên hệ trong thời gian sớm nhất.
-        </div>
-      </form>
-    </div>
-  </div>
-</section>
-
-<footer data-i18n="idx.footer">
-  © 2026 AP‑Smart | Quản trị công nợ phải trả thông minh - Tối ưu dòng tiền doanh nghiệp
-</footer>
-
-<!-- MODAL ĐĂNG NHẬP DOANH NGHIỆP -->
-<div class="modal-overlay" id="loginModal">
-  <div class="modal-box">
-    <button type="button" class="modal-close" onclick="closeLoginModal()">&times;</button>
-    <div class="modal-title" data-i18n="idx.modal.title">🔐 Đăng nhập Doanh nghiệp</div>
-    <p class="modal-sub" data-i18n="idx.modal.sub">Nhập tài khoản được cấp để truy cập dữ liệu công nợ riêng của công ty bạn</p>
-
-    <div class="login-error" id="loginError">
-      ❌ Sai tên đăng nhập hoặc mật khẩu! Vui lòng thử lại.
-    </div>
-
-    <form id="companyLoginForm">
-      <div class="login-group">
-        <label for="loginUser" data-i18n="idx.modal.userLabel">Tên đăng nhập (Mã công ty)</label>
-        <input type="text" id="loginUser" placeholder="Nhập tên đăng nhập..." required autocomplete="username">
-      </div>
-      <div class="login-group">
-        <label for="loginPass" data-i18n="idx.modal.passLabel">Mật khẩu</label>
-        <input type="password" id="loginPass" placeholder="Nhập mật khẩu..." required autocomplete="current-password">
-      </div>
-      <button type="submit" class="submit-btn" id="loginSubmitBtn" style="width:100%; margin-top:6px;">
-        Đăng nhập & Vào hệ thống →
-      </button>
-    </form>
-  </div>
-</div>
-
-<script>
-const AP_API_URL = "https://script.google.com/macros/s/AKfycbxtPk_pcNsmDg0pGJ1QdgJNEw993hknbStkxEEbhmf8YBOuM4r-OtmZAGmHCilCq3HKPQ/exec";
-
-const ROLE_VI = {
-  director: "Giám đốc",
-  chief_account: "Kế toán trưởng",
-  chief_acc: "Kế toán trưởng",
-  accountant: "Kế toán viên",
-  viewer: "Chỉ xem"
-};
-
-let targetRedirectUrl = "ap-dashboard.html";
-let lastSyncState = "sample";
-let cachedPreviewNumbers = null;
-
-function getRoleVi(role) {
-  const key = (role || "").trim().toLowerCase();
-  return ROLE_VI[key] || role || "";
-}
-
-function getTrialRemaining(rawExpiry) {
-  if (!rawExpiry) return null;
-  const s = String(rawExpiry).trim();
-  const ymd = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
-  const exp = ymd
-    ? new Date(Number(ymd[1]), Number(ymd[2]) - 1, Number(ymd[3]))
-    : new Date(s);
-  if (Number.isNaN(exp.getTime())) return null;
-
-  const now = new Date();
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const target = new Date(exp.getFullYear(), exp.getMonth(), exp.getDate());
-  const daysLeft = Math.round((target - today) / 86400000);
-  const dd = String(target.getDate()).padStart(2, "0");
-  const mm = String(target.getMonth() + 1).padStart(2, "0");
-  const yyyy = target.getFullYear();
-
-  return { daysLeft, formattedDate: `${dd}/${mm}/${yyyy}` };
-}
-
-function renderHomeTrialBox() {
-  const box = document.getElementById("homeTrialInfo");
-  if (!box) return;
-
-  if (!isCompanyAuthenticated()) {
-    box.style.display = "none";
-    return;
-  }
-
-  const trial = getTrialRemaining(sessionStorage.getItem("ap_expiry_date"));
-  if (!trial) {
-    box.style.display = "none";
-    return;
-  }
-
-  box.style.display = "block";
-  box.className = "trial-note";
-
-  if (trial.daysLeft > 7) {
-    box.textContent = `⏳ Dùng thử đến ngày ${trial.formattedDate} — còn ${trial.daysLeft} ngày dùng thử.`;
-  } else if (trial.daysLeft > 0) {
-    box.classList.add("warn");
-    box.textContent = `⚠️ Sắp hết hạn dùng thử! Dùng thử đến ${trial.formattedDate} — còn ${trial.daysLeft} ngày.`;
-  } else if (trial.daysLeft === 0) {
-    box.classList.add("expired");
-    box.textContent = `🚨 Hôm nay (${trial.formattedDate}) là ngày dùng thử cuối cùng (còn 0 ngày).`;
-  } else {
-    box.classList.add("expired");
-    box.textContent = `⛔ Đã hết hạn dùng thử từ ${trial.formattedDate} (quá ${Math.abs(trial.daysLeft)} ngày).`;
-  }
-}
-
-function shortMoney(v){
-  v = Number(v || 0);
-  const lang = window.getCurrentLang ? window.getCurrentLang() : 'vi';
-  if (lang === 'vi') {
-    if(v >= 1000000000) return (v / 1000000000).toFixed(2) + " Tỷ";
-    if(v >= 1000000) return (v / 1000000).toFixed(2).replace(/\.00$/, "") + " Tr";
-  } else {
-    if(v >= 1000000000) return (v / 1000000000).toFixed(2) + " B";
-    if(v >= 1000000) return (v / 1000000).toFixed(2).replace(/\.00$/, "") + " M";
-  }
-  return new Intl.NumberFormat(lang === 'vi' ? 'vi-VN' : 'en-US').format(v);
-}
-
-function renderPreviewNumbers() {
-  const nums = cachedPreviewNumbers || {
-    total: 415160000,
-    current: 293060000,
-    b30: 122100000,
-    b60: 0,
-    b90: 0
-  };
-  document.getElementById("homeTotalAP").innerText = shortMoney(nums.total);
-  document.getElementById("homeCurrent").innerText = shortMoney(nums.current);
-  document.getElementById("home30").innerText = shortMoney(nums.b30);
-  document.getElementById("home60").innerText = shortMoney(nums.b60);
-  document.getElementById("home90").innerText = shortMoney(nums.b90);
-}
-
-async function syncHomePreview(){
-  const sheetId = sessionStorage.getItem("ap_sheet_id");
-  const companyName = sessionStorage.getItem("ap_company_name");
-
-  if (!sheetId) {
-    lastSyncState = "sample";
-    document.getElementById("syncStatus").innerText = "● Dữ liệu minh họa";
-    return;
-  }
-
-  if (companyName) {
-    document.getElementById("previewCompanyTitle").innerText = `📊 Công nợ: ${companyName}`;
-  }
-  document.getElementById("syncStatus").innerText = "● Đang đồng bộ...";
-
-  try {
-    const res = await fetch(`${AP_API_URL}?action=getInvoices&sheet_id=${encodeURIComponent(sheetId)}`);
-    const json = await res.json();
-    if (json.status !== "success") throw new Error(json.message);
-
-    const invoices = json.data || [];
-    let total = 0, current = 0, b30 = 0, b60 = 0, b90 = 0;
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-
-    invoices.forEach(inv => {
-      const out = Number(inv.balance_due || 0);
-      if(out <= 0) return;
-      total += out;
-
-      if (!inv.due_date) {
-        current += out;
-        return;
-      }
-
-      const due = new Date(inv.due_date);
-      due.setHours(0, 0, 0, 0);
-      const diffDays = Math.floor((today - due) / (1000 * 60 * 60 * 24));
-
-      if(diffDays <= 0) current += out;
-      else if(diffDays <= 30) b30 += out;
-      else if(diffDays <= 60) b60 += out;
-      else b90 += out;
-    });
-
-    cachedPreviewNumbers = { total, current, b30, b60, b90 };
-    renderPreviewNumbers();
-    lastSyncState = "live";
-    document.getElementById("syncStatus").innerText = "● Dữ liệu trực tuyến";
-  } catch (e) {
-    lastSyncState = "sample";
-    document.getElementById("syncStatus").innerText = "● Lỗi đồng bộ";
-  }
-}
-
-function isCompanyAuthenticated() {
-  return Boolean(sessionStorage.getItem("ap_sheet_id") && sessionStorage.getItem("ap_username"));
-}
-
-function updateAuthButton() {
-  const btn = document.getElementById("authNavBtn");
-  const logoutBtn = document.getElementById("logoutNavBtn");
-  const companyName = sessionStorage.getItem("ap_company_name");
-  const user = sessionStorage.getItem("ap_username");
-  const roleText = getRoleVi(sessionStorage.getItem("ap_role"));
-  const trial = getTrialRemaining(sessionStorage.getItem("ap_expiry_date"));
-
-  if (isCompanyAuthenticated()) {
-    const labelName = companyName || user;
-    const rolePart = roleText ? ` • ${roleText}` : "";
-    const trialPart = trial ? ` (${trial.daysLeft >= 0 ? `còn ${trial.daysLeft}n` : "hết hạn"})` : "";
-    btn.innerText = `🏢 ${labelName}${rolePart}${trialPart}`;
-    btn.onclick = () => { window.location.href = "ap-dashboard.html"; };
-    logoutBtn.style.display = "inline-block";
-  } else {
-    btn.innerText = "🔐 Đăng nhập Doanh nghiệp";
-    btn.onclick = () => openLoginModal("ap-dashboard.html");
-    logoutBtn.style.display = "none";
-  }
-
-  renderHomeTrialBox();
-}
-
-function logoutCompany() {
-  sessionStorage.removeItem("ap_sheet_id");
-  sessionStorage.removeItem("ap_company_name");
-  sessionStorage.removeItem("ap_username");
-  sessionStorage.removeItem("ap_role");
-  sessionStorage.removeItem("ap_approve_limit");
-  sessionStorage.removeItem("ap_expiry_date");
-  localStorage.removeItem("ar_smart_user");
-  window.location.reload();
-}
-
-window.onLanguageChanged = function() {
-  updateAuthButton();
-  renderPreviewNumbers();
-};
-
-function requireCompanyLogin(url) {
-  if (isCompanyAuthenticated()) {
-    window.location.href = url;
-  } else {
-    openLoginModal(url);
-  }
-}
-
-function openLoginModal(redirectUrl) {
-  targetRedirectUrl = redirectUrl || "ap-dashboard.html";
-  if (isCompanyAuthenticated()) {
-    window.location.href = targetRedirectUrl;
-    return;
-  }
-  document.getElementById("loginError").style.display = "none";
-  document.getElementById("loginModal").classList.add("open");
-  document.getElementById("loginUser").focus();
-}
-
-function closeLoginModal() {
-  document.getElementById("loginModal").classList.remove("open");
-}
-
-document.addEventListener("DOMContentLoaded", function () {
-  localStorage.setItem("AP_SMART_API_URL", AP_API_URL);
-
-  updateAuthButton();
-  renderPreviewNumbers();
-  syncHomePreview();
-
-  document.getElementById("companyLoginForm").addEventListener("submit", async function(e) {
-    e.preventDefault();
-    const u = document.getElementById("loginUser").value.trim();
-    const p = document.getElementById("loginPass").value.trim();
-    const errBox = document.getElementById("loginError");
-    const submitBtn = document.getElementById("loginSubmitBtn");
-
-    errBox.style.display = "none";
-    submitBtn.disabled = true;
-    submitBtn.innerText = "⏳ Đang xác thực tài khoản...";
-
-    try {
-      const response = await fetch(AP_API_URL, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({
-          action: "login",
-          username: u,
-          password: p
-        })
-      });
-
-      const resJson = await response.json();
-
-      if (resJson.status === "success" && resJson.data && resJson.data.sheet_id) {
-        sessionStorage.setItem("ap_username", resJson.data.username);
-        sessionStorage.setItem("ap_company_name", resJson.data.company_name);
-        sessionStorage.setItem("ap_sheet_id", resJson.data.sheet_id);
-        sessionStorage.setItem("ap_role", resJson.data.role || "director");
-        sessionStorage.setItem("ap_approve_limit", resJson.data.approve_limit || 0);
-        sessionStorage.setItem("ap_expiry_date", resJson.data.expiry_date || "");
-        localStorage.setItem("ar_smart_user", resJson.data.username);
-
-        window.location.href = targetRedirectUrl;
-      } else {
-        errBox.innerText = "❌ " + (resJson.message || "Sai tên đăng nhập hoặc mật khẩu!");
-        errBox.style.display = "block";
-      }
-    } catch (err) {
-      errBox.innerText = "❌ Lỗi kết nối máy chủ xác thực. Vui lòng thử lại sau.";
-      errBox.style.display = "block";
-    } finally {
-      submitBtn.disabled = false;
-      submitBtn.innerText = "Đăng nhập & Vào hệ thống →";
-    }
-  });
-
-  document.getElementById("loginModal").addEventListener("click", function(e) {
-    if (e.target === this) closeLoginModal();
-  });
-
-  const btn = document.getElementById("otherMenuBtn");
-  const menu = document.getElementById("otherMenu");
-
-  btn.addEventListener("click", function (e) {
-    e.stopPropagation();
-    menu.classList.toggle("show");
-  });
-
-  document.addEventListener("click", function (e) {
-    if (!menu.contains(e.target) && !btn.contains(e.target)) {
-      menu.classList.remove("show");
-    }
-  });
-
-  document.getElementById("trialForm").addEventListener("submit", async function (e) {
-    e.preventDefault();
-    const btn = document.getElementById("trialSubmitBtn");
-    const msgEl = document.getElementById("formSuccessMsg");
-    msgEl.style.display = "none";
-
-    const currentLang = window.getCurrentLang ? window.getCurrentLang() : (localStorage.getItem("AP_SMART_LANG") || "vi");
-
-    const payload = {
-      action: "submitTrialRequest",
-      lang: currentLang,
-      data: {
-        company_name: document.getElementById("trialCompany").value.trim(),
-        contact_person: document.getElementById("trialPerson").value.trim(),
-        email: document.getElementById("trialEmail").value.trim(),
-        phone: document.getElementById("trialPhone").value.trim(),
-        notes: document.getElementById("trialDesc").value.trim()
-      }
-    };
-
-    const oldText = btn.innerText;
-    btn.disabled = true;
-    btn.innerText = "⏳ ...";
-
-    try {
-      const res = await fetch(AP_API_URL, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(payload)
-      });
-      const json = await res.json();
-      if (json.status !== "success") throw new Error(json.message || "Submit failed");
-
-      msgEl.style.display = "block";
-      msgEl.style.background = "#dcfce7";
-      msgEl.style.color = "#166534";
-      msgEl.innerText = window.t ? window.t("idx.contact.success") : "✅ Cảm ơn bạn đã gởi yêu cầu. Chúng tôi sẽ liên hệ với bạn trong thời gian sớm nhất.";
-      this.reset();
-    } catch (err) {
-      msgEl.style.display = "block";
-      msgEl.style.background = "#fee2e2";
-      msgEl.style.color = "#991b1b";
-      msgEl.innerText = "❌ " + (err.message || "Error");
-    } finally {
-      btn.disabled = false;
-      btn.innerText = oldText;
-    }
-  });
-});
-</script>
+    <!-- Đúng thứ tự 3 script bắt buộc -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
+    <script src="auth.js"></script>
+
+    <script>
+        async function checkExistingSession() {
+            const sb = window.apAuth.getClient();
+            if (!sb) return;
+            const { data: { session } } = await sb.auth.getSession();
+            if (session && session.user) {
+                window.location.href = 'ap-dashboard.html';
+            }
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const btn = document.getElementById('btnSubmit');
+            const errBox = document.getElementById('errorBox');
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+
+            errBox.style.display = 'none';
+            btn.disabled = true;
+            btn.textContent = 'Đang xác thực...';
+
+            try {
+                await window.apAuth.signIn(email, password);
+                window.location.href = 'ap-dashboard.html';
+            } catch (err) {
+                errBox.textContent = 'Đăng nhập thất bại: ' + (err.message || 'Kiểm tra lại email/mật khẩu.');
+                errBox.style.display = 'block';
+                btn.disabled = false;
+                btn.textContent = 'Đăng nhập';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', checkExistingSession);
+    </script>
 </body>
 </html>
