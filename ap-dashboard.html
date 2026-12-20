@@ -273,7 +273,14 @@
             <a href="payments.html" data-i18n="nav.payments">Thanh toán &amp; UNC</a>
         </nav>
         <div class="topbar-right">
-            <div id="langSwitcher"></div>
+            <select id="langSelect" onchange="if(window.setLang) window.setLang(this.value);" style="padding:6px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:13px;background:#fff;cursor:pointer;">
+    <option value="vi">🇻🇳 Tiếng Việt</option>
+    <option value="en">🇺🇸 English</option>
+    <option value="fr">🇫🇷 Français</option>
+    <option value="ja">🇯🇵 日本語</option>
+    <option value="ko">🇰🇷 한국어</option>
+    <option value="zh">🇨🇳 中文</option>
+</select>
             <span id="userFullName" class="user-name">...</span>
             <span id="userRole" class="role-badge">USER</span>
             <button class="btn-logout" onclick="window.apAuth && window.apAuth.signOut()" >Logout</button>
@@ -353,6 +360,15 @@
     <script src="supabase-config.js"></script>
     <script src="auth.js"></script>
     <script src="i18n_2.js"></script>
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const sel = document.getElementById('langSelect');
+        const saved = localStorage.getItem('ap_lang') || localStorage.getItem('lang') || 'vi';
+        if (sel) sel.value = saved;
+        if (typeof window.setLang === 'function') window.setLang(saved);
+        else if (typeof window.applyTranslations === 'function') window.applyTranslations(saved);
+    });
+</script>
     <script>
         if (window.ChartDataLabels) {
             Chart.register(ChartDataLabels);
