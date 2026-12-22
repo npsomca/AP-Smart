@@ -44,60 +44,64 @@ module.exports = async function handler(req, res) {
     const arrayBuffer = await storageRes.arrayBuffer();
     const base64Pdf = Buffer.from(arrayBuffer).toString('base64');
 
-        // 2. Gọi Gemini API với cơ chế tự động chuyển model dự phòng khi gặp lỗi 503/429
+            // 2. Gọi Gemini API với Fallback khác cụm + retry 2 giây
     const MODELS = [
       'gemini-3.5-flash-lite',
-      'gemini-3.0-flash',
-      'gemini-2.5-flash'
+      'gemini-2.0-flash',
+      'gemini-2.0-flash-lite',
+      'gemini-1.5-flash'
     ];
 
     let geminiData = null;
-    let lastError = 'Unknown error';
-    let lastStatus = 500;
+    let errorsLog = [];
 
     for (const model of MODELS) {
-      const geminiRes = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${geminiKey}`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{
-              parts: [
-                { text: prompt },
-                { inline_data: { mime_type: 'application/pdf', data: base64Pdf } }
-              ]
-            }],
-            generationConfig: {
-              response_mime_type: 'application/json',
-              temperature: 0.1
-            }
-          })
+      try {
+        const geminiRes = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${geminiKey}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{
+                parts: [
+                  { text: prompt },
+                  { inline_data: { mime_type: 'application/pdf', data: base64Pdf } }
+                ]
+              }],
+              generationConfig: {
+                response_mime_type: 'application/json',
+                temperature: 0.1
+              }
+            })
+          }
+        );
+
+        const data = await geminiRes.json();
+        if (geminiRes.ok && data?.candidates?.[0]?.content?.parts?.[0]?.text) {
+          geminiData = data;
+          console.log(`[parse-invoice] Đọc thành công bằng model: ${model}`);
+          break;
         }
-      );
 
-      const data = await geminiRes.json();
-      if (geminiRes.ok && data?.candidates?.[0]?.content?.parts?.[0]?.text) {
-        geminiData = data;
-        break; // Thành công thì dừng vòng lặp ngay
-      }
+        const errMsg = data?.error?.message || `HTTP ${geminiRes.status}`;
+        errorsLog.push(`${model} (${geminiRes.status}): ${errMsg}`);
 
-      lastStatus = geminiRes.status;
-      lastError = data?.error?.message || `HTTP ${geminiRes.status}`;
-
-      // Nếu lỗi quá tải (503) hoặc chạm giới hạn tốc độ (429) thì tự thử model kế tiếp
-      if (geminiRes.status === 503 || geminiRes.status === 429) {
-        console.warn(`[parse-invoice] Model ${model} bận (${geminiRes.status}), đang chuyển sang model dự phòng...`);
-        continue;
-      } else {
-        break; // Lỗi khác (sai key, sai cấu trúc...) thì dừng luôn
+        // Nếu bận (503) hoặc quá giới hạn (429) hoặc model không tồn tại (404) -> nghỉ 1.5s rồi thử model tiếp
+        if ([503, 429, 404].includes(geminiRes.status)) {
+          await new Promise(r => setTimeout(r, 1500));
+          continue;
+        }
+        break;
+      } catch (e) {
+        errorsLog.push(`${model} (fetch error): ${e.message}`);
       }
     }
 
     if (!geminiData) {
       return res.status(500).json({
         ok: false,
-        error: `Lỗi Gemini API (${lastStatus}): ${lastError}`
+        error: `Tất cả model đều lỗi: ${errorsLog.join(' | ')}`
       });
     }
 
