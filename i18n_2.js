@@ -327,7 +327,17 @@
       "dash.prio.late": "Trễ {n} ngày",
       "dash.prio.left": "Còn {n} ngày",
       "dash.prio.approve": "Duyệt →",
-      "dash.prio.payNow": "Chi ngay →"
+      "dash.prio.payNow": "Chi ngay →",
+
+      "io.tbl.vendors": "Nhà cung cấp (ap_vendors)",
+      "io.tbl.invoices": "Hóa đơn đầu vào (ap_invoices)",
+      "io.tbl.items": "Chi tiết dòng HĐ (ap_invoice_items)",
+      "io.tbl.payments": "Thanh toán & UNC (ap_payments)",
+      "io.exportXlsx": "Xuất Excel (.xlsx)",
+      "io.exportCsv": "Xuất CSV",
+      "io.template": "Tải mẫu",
+      "io.import": "Nhập Excel / CSV",
+
     },
 
     en: {
@@ -641,7 +651,17 @@
       "dash.prio.late": "Late {n}d",
       "dash.prio.left": "In {n}d",
       "dash.prio.approve": "Approve →",
-      "dash.prio.payNow": "Pay Now →"
+      "dash.prio.payNow": "Pay Now →",
+
+      "io.tbl.vendors": "Vendors (ap_vendors)",
+      "io.tbl.invoices": "AP Invoices (ap_invoices)",
+      "io.tbl.items": "Invoice Line Items (ap_invoice_items)",
+      "io.tbl.payments": "Payments (ap_payments)",
+      "io.exportXlsx": "Export Excel (.xlsx)",
+      "io.exportCsv": "Export CSV",
+      "io.template": "Template",
+      "io.import": "Import Excel / CSV",
+
     },
 
     fr: {
@@ -955,7 +975,17 @@
       "dash.prio.late": "Retard {n}j",
       "dash.prio.left": "Sous {n}j",
       "dash.prio.approve": "Valider →",
-      "dash.prio.payNow": "Payer →"
+      "dash.prio.payNow": "Payer →",
+      
+      "io.tbl.vendors": "Fournisseurs (ap_vendors)",
+      "io.tbl.invoices": "Factures (ap_invoices)",
+      "io.tbl.items": "Lignes de facture (ap_invoice_items)",
+      "io.tbl.payments": "Paiements (ap_payments)",
+      "io.exportXlsx": "Exporter Excel (.xlsx)",
+      "io.exportCsv": "Exporter CSV",
+      "io.template": "Modèle",
+      "io.import": "Importer Excel / CSV",
+
     },
 
     ja: {
@@ -1269,7 +1299,17 @@
       "dash.prio.late": "{n}日延滞",
       "dash.prio.left": "あと{n}日",
       "dash.prio.approve": "承認 →",
-      "dash.prio.payNow": "今すぐ支払 →"
+      "dash.prio.payNow": "今すぐ支払 →",
+
+      "io.tbl.vendors": "仕入先 (ap_vendors)",
+      "io.tbl.invoices": "仕入請求書 (ap_invoices)",
+      "io.tbl.items": "請求明細 (ap_invoice_items)",
+      "io.tbl.payments": "支払履歴 (ap_payments)",
+      "io.exportXlsx": "Excel出力 (.xlsx)",
+      "io.exportCsv": "CSV出力",
+      "io.template": "テンプレート",
+      "io.import": "Excel / CSV取込",
+
     },
 
     ko: {
@@ -1583,7 +1623,17 @@
       "dash.prio.late": "{n}일 연체",
       "dash.prio.left": "{n}일 남음",
       "dash.prio.approve": "승인 →",
-      "dash.prio.payNow": "즉시 지급 →"
+      "dash.prio.payNow": "즉시 지급 →",
+      
+      "io.tbl.vendors": "공급업체 (ap_vendors)",
+      "io.tbl.invoices": "매입 송장 (ap_invoices)",
+      "io.tbl.items": "송장 상세 항목 (ap_invoice_items)",
+      "io.tbl.payments": "지급 내역 (ap_payments)",
+      "io.exportXlsx": "Excel 내보내기 (.xlsx)",
+      "io.exportCsv": "CSV 내보내기",
+      "io.template": "양식 다운로드",
+      "io.import": "Excel / CSV 가져오기",
+
     },
 
     zh: {
@@ -1897,7 +1947,17 @@
       "dash.prio.late": "逾期 {n} 天",
       "dash.prio.left": "剩 {n} 天",
       "dash.prio.approve": "审批 →",
-      "dash.prio.payNow": "立即付款 →"
+      "dash.prio.payNow": "立即付款 →",
+      
+      "io.tbl.vendors": "供应商 (ap_vendors)",
+      "io.tbl.invoices": "进项发票 (ap_invoices)",
+      "io.tbl.items": "发票明细行 (ap_invoice_items)",
+      "io.tbl.payments": "付款记录 (ap_payments)",
+      "io.exportXlsx": "导出 Excel (.xlsx)",
+      "io.exportCsv": "导出 CSV",
+      "io.template": "下载模板",
+      "io.import": "导入 Excel / CSV",
+
     }
   };
 
