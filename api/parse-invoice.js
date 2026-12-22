@@ -1,4 +1,4 @@
-// api/parse-invoice.js (Vercel Serverless Function - Zero dependencies)
+// api/parse-invoice.js (Zero dependencies, tránh timeout 10s của Vercel Hobby)
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ ok: false, error: 'Method not allowed' });
@@ -17,11 +17,11 @@ module.exports = async function handler(req, res) {
     if (!supabaseUrl || !serviceKey || !geminiKey) {
       return res.status(500).json({
         ok: false,
-        error: 'Thiếu biến môi trường trên Vercel (SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY / GEMINI_API_KEY).'
+        error: 'Thiếu biến môi trường trên Vercel.'
       });
     }
 
-    // 1. Tải file PDF trực tiếp từ private bucket 'ap-invoices' bằng REST API
+    // 1. Tải PDF từ Supabase Storage (bucket private 'ap-invoices')
     const encodedPath = filePath.split('/').map(encodeURIComponent).join('/');
     const storageRes = await fetch(
       `${supabaseUrl}/storage/v1/object/authenticated/ap-invoices/${encodedPath}`,
@@ -37,114 +37,63 @@ module.exports = async function handler(req, res) {
       const errText = await storageRes.text();
       return res.status(500).json({
         ok: false,
-        error: `Không tải được PDF từ Supabase (${storageRes.status}): ${errText}`
+        error: `Lỗi tải PDF (${storageRes.status}): ${errText}`
       });
     }
 
     const arrayBuffer = await storageRes.arrayBuffer();
     const base64Pdf = Buffer.from(arrayBuffer).toString('base64');
 
-            // 2. Gọi Gemini API với Fallback khác cụm + retry 2 giây
-    const MODELS = [
-      'gemini-3.5-flash-lite',
-      'gemini-2.0-flash',
-      'gemini-2.0-flash-lite',
-      'gemini-1.5-flash'
-    ];
+    // 2. Prompt ngắn gọn để AI trả JSON nhanh nhất
+    const prompt = `Đọc toàn bộ các trang hóa đơn GTGT PDF đính kèm và trả về DUY NHẤT JSON:
+{"vendor":{"vendor_name":"","tax_code":"","address":"","bank_account":""},"invoice":{"serial":"","invoice_no":"","invoice_date":"YYYY-MM-DD","subtotal":0,"vat_amount":0,"total_amount":0,"currency":"VND"},"items":[{"description":"","unit":"","quantity":0,"unit_price":0,"amount":0}]}`;
 
+    // 3. Thử tối đa 2 model nhanh nhất, không sleep để tránh timeout 10s
+    const MODELS = ['gemini-2.0-flash', 'gemini-3.5-flash-lite'];
     let geminiData = null;
-    let errorsLog = [];
+    const errors = [];
 
     for (const model of MODELS) {
-      try {
-        const geminiRes = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${geminiKey}`,
-          {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              contents: [{
-                parts: [
-                  { text: prompt },
-                  { inline_data: { mime_type: 'application/pdf', data: base64Pdf } }
-                ]
-              }],
-              generationConfig: {
-                response_mime_type: 'application/json',
-                temperature: 0.1
-              }
-            })
-          }
-        );
-
-        const data = await geminiRes.json();
-        if (geminiRes.ok && data?.candidates?.[0]?.content?.parts?.[0]?.text) {
-          geminiData = data;
-          console.log(`[parse-invoice] Đọc thành công bằng model: ${model}`);
-          break;
+      const r = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${geminiKey}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{
+              parts: [
+                { text: prompt },
+                { inline_data: { mime_type: 'application/pdf', data: base64Pdf } }
+              ]
+            }],
+            generationConfig: {
+              response_mime_type: 'application/json',
+              temperature: 0.1
+            }
+          })
         }
+      );
 
-        const errMsg = data?.error?.message || `HTTP ${geminiRes.status}`;
-        errorsLog.push(`${model} (${geminiRes.status}): ${errMsg}`);
+      const text = await r.text();
+      let data = null;
+      try { data = JSON.parse(text); } catch (_) {}
 
-        // Nếu bận (503) hoặc quá giới hạn (429) hoặc model không tồn tại (404) -> nghỉ 1.5s rồi thử model tiếp
-        if ([503, 429, 404].includes(geminiRes.status)) {
-          await new Promise(r => setTimeout(r, 1500));
-          continue;
-        }
+      if (r.ok && data?.candidates?.[0]?.content?.parts?.[0]?.text) {
+        geminiData = data;
         break;
-      } catch (e) {
-        errorsLog.push(`${model} (fetch error): ${e.message}`);
       }
+
+      errors.push(`${model} (${r.status}): ${data?.error?.message || text.slice(0, 120)}`);
     }
 
     if (!geminiData) {
-      return res.status(500).json({
-        ok: false,
-        error: `Tất cả model đều lỗi: ${errorsLog.join(' | ')}`
-      });
+      return res.status(500).json({ ok: false, error: errors.join(' | ') });
     }
 
-Lưu ý: Đọc đầy đủ mọi dòng hàng xuyên suốt các trang, không bỏ sót dòng nào. Số tiền là số nguyên không có dấu chấm/phẩy.
-`;
-
-    const geminiRes = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${geminiKey}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{
-            parts: [
-              { text: prompt },
-              { inline_data: { mime_type: 'application/pdf', data: base64Pdf } }
-            ]
-          }],
-          generationConfig: {
-            response_mime_type: 'application/json',
-            temperature: 0.1
-          }
-        })
-      }
-    );
-
-    const geminiData = await geminiRes.json();
-    if (!geminiRes.ok) {
-      return res.status(500).json({
-        ok: false,
-        error: `Lỗi Gemini API (${geminiRes.status}): ${geminiData?.error?.message || 'Unknown error'}`
-      });
-    }
-
-    const rawText = geminiData?.candidates?.[0]?.content?.parts?.[0]?.text;
-    if (!rawText) {
-      return res.status(500).json({ ok: false, error: 'Gemini không trả về dữ liệu hợp lệ.' });
-    }
-
+    const rawText = geminiData.candidates[0].content.parts[0].text;
     const parsed = JSON.parse(rawText);
     return res.status(200).json({ ok: true, data: parsed, filePath });
   } catch (err) {
-    console.error('[parse-invoice]', err);
     return res.status(500).json({ ok: false, error: err.message });
   }
 };
