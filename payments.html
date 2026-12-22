@@ -117,6 +117,8 @@
                 <button class="btn btn-outline btn-sm" onclick="loadData()" data-i18n="common.refresh">Làm mới</button>
             </div>
             <div class="table-wrap">
+                <div data-ap-io-mount data-default-table="ap_payments"></div>
+
                 <table>
                     <thead>
                         <tr>
@@ -361,5 +363,8 @@
 
         document.addEventListener('DOMContentLoaded', loadData);
     </script>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+<script src="ap-io.js"></script>
+
 </body>
 </html>
