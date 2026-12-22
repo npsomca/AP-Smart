@@ -49,7 +49,7 @@ module.exports = async function handler(req, res) {
 {"vendor":{"vendor_name":"","tax_code":"","address":"","bank_account":""},"invoice":{"serial":"","invoice_no":"","invoice_date":"YYYY-MM-DD","subtotal":0,"vat_amount":0,"total_amount":0,"currency":"VND"},"items":[{"description":"","unit":"","quantity":0,"unit_price":0,"amount":0}]}`;
 
     // 3. Thử tối đa 2 model nhanh nhất, không sleep để tránh timeout 10s
-    const MODELS = ['gemini-2.0-flash', 'gemini-3.5-flash-lite'];
+    const MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash-lite'];
     let geminiData = null;
     const errors = [];
 
