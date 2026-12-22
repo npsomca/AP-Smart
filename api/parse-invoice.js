@@ -54,14 +54,6 @@ module.exports = async function handler(req, res) {
     const errors = [];
 
     for (const model of MODELS) {
-      const generationConfig = {
-        response_mime_type: 'application/json',
-        temperature: 0.1
-      };
-      if (model === 'gemini-3.8-flash') {
-        generationConfig.thinkingConfig = { thinkingBudget: 0 };
-      }
-
       const r = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${geminiKey}`,
         {
@@ -74,7 +66,10 @@ module.exports = async function handler(req, res) {
                 { inline_data: { mime_type: 'application/pdf', data: base64Pdf } }
               ]
             }],
-            generationConfig
+            generationConfig: {
+              response_mime_type: 'application/json',
+              temperature: 0.1
+            }
           })
         }
       );
