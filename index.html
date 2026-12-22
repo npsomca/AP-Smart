@@ -52,10 +52,25 @@
             justify-content: space-between;
         }
         .brand {
-            font-size: 24px;
-            font-weight: 800;
-            color: var(--primary);
-            margin-bottom: 10px;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+        }
+        .brand-logo {
+            height: 48px;
+            width: auto;
+            max-width: 210px;
+            object-fit: contain;
+            display: block;
+        }
+        .mobile-brand {
+            display: none;
+            justify-content: center;
+            margin-bottom: 16px;
+        }
+        @media (max-width: 780px) {
+            .mobile-brand { display: flex; }
+            .mobile-brand .brand-logo { height: 42px; }
         }
         .badge-hero {
             display: inline-block;
@@ -246,7 +261,10 @@
     <div class="login-wrap">
         <section class="intro">
             <div>
-                <div class="brand">AP-Smart</div>
+                <div class="brand">
+                    <img id="headerLogo" src="./APSmart.png" alt="AP-Smart" class="brand-logo" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+                    <span style="display:none; font-size:24px; font-weight:800; color:#2563eb;">AP-Smart</span>
+                </div>
                 <div class="badge-hero" data-i18n="idx.hero.badge">✨ Procure-to-Pay &amp; Cash Outflow Control</div>
                 <h1 data-i18n="idx.hero.h1">Kiểm soát công nợ phải trả &amp; tối ưu dòng tiền chi</h1>
                 <p data-i18n="idx.hero.p">Nền tảng quản trị hóa đơn đầu vào, quy trình duyệt chi minh bạch và lập lệnh thanh toán VietQR hàng loạt giúp doanh nghiệp chủ động kế hoạch ngân quỹ và tránh trễ hạn nhà cung cấp.</p>
@@ -287,6 +305,10 @@
         </section>
 
         <section class="form-side">
+            <div class="mobile-brand">
+                <img src="./APSmart.png" alt="AP-Smart" class="brand-logo" onerror="this.style.display='none';" />
+            </div>
+
             <!-- Nút chọn 6 ngôn ngữ (tự render bởi i18n_2.js) -->
             <div class="lang-row">
                 <div data-lang-mount="light"></div>
