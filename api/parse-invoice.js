@@ -53,7 +53,16 @@ module.exports = async function handler(req, res) {
     let geminiData = null;
     const errors = [];
 
-    for (const model of MODELS) {
+      for (const model of MODELS) {
+      // Chỉ tắt thinking cho gemini-3.8-flash, tránh lỗi 400 ở gemini-3.5-flash-lite
+      const generationConfig = {
+        response_mime_type: 'application/json',
+        temperature: 0.1
+      };
+      if (model === 'gemini-3.8-flash') {
+        generationConfig.thinkingConfig = { thinkingBudget: 0 };
+      }
+
       const r = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${geminiKey}`,
         {
@@ -66,14 +75,22 @@ module.exports = async function handler(req, res) {
                 { inline_data: { mime_type: 'application/pdf', data: base64Pdf } }
               ]
             }],
-            generationConfig: {
-              response_mime_type: 'application/json',
-              temperature: 0.1,
-              thinkingConfig: { thinkingBudget: 0 }
-            }
+            generationConfig
           })
         }
       );
+
+      const text = await r.text();
+      let data = null;
+      try { data = JSON.parse(text); } catch (_) {}
+
+      if (r.ok && data?.candidates?.[0]?.content?.parts?.[0]?.text) {
+        geminiData = data;
+        break;
+      }
+
+      errors.push(`${model} (${r.status}): ${data?.error?.message || text.slice(0, 120)}`);
+    }
 
       const text = await r.text();
       let data = null;
