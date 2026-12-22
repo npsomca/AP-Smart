@@ -44,35 +44,63 @@ module.exports = async function handler(req, res) {
     const arrayBuffer = await storageRes.arrayBuffer();
     const base64Pdf = Buffer.from(arrayBuffer).toString('base64');
 
-    // 2. Gọi Gemini API bóc tách JSON toàn bộ các trang PDF
-    const prompt = `
-Bạn là chuyên gia kế toán Việt Nam. Hãy đọc toàn bộ các trang của hóa đơn GTGT PDF đính kèm và trả về DUY NHẤT 1 đối tượng JSON (không markdown, không giải thích) theo cấu trúc sau:
-{
-  "vendor": {
-    "vendor_name": "string",
-    "tax_code": "string (chỉ giữ số và dấu gạch nối)",
-    "address": "string",
-    "bank_account": "string"
-  },
-  "invoice": {
-    "serial": "string (ký hiệu hóa đơn, vd 1C26MAA)",
-    "invoice_no": "string (số hóa đơn)",
-    "invoice_date": "YYYY-MM-DD",
-    "subtotal": 0,
-    "vat_amount": 0,
-    "total_amount": 0,
-    "currency": "VND"
-  },
-  "items": [
-    {
-      "description": "string",
-      "unit": "string",
-      "quantity": 0,
-      "unit_price": 0,
-      "amount": 0
+        // 2. Gọi Gemini API với cơ chế tự động chuyển model dự phòng khi gặp lỗi 503/429
+    const MODELS = [
+      'gemini-3.5-flash-lite',
+      'gemini-3.0-flash',
+      'gemini-2.5-flash'
+    ];
+
+    let geminiData = null;
+    let lastError = 'Unknown error';
+    let lastStatus = 500;
+
+    for (const model of MODELS) {
+      const geminiRes = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${geminiKey}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{
+              parts: [
+                { text: prompt },
+                { inline_data: { mime_type: 'application/pdf', data: base64Pdf } }
+              ]
+            }],
+            generationConfig: {
+              response_mime_type: 'application/json',
+              temperature: 0.1
+            }
+          })
+        }
+      );
+
+      const data = await geminiRes.json();
+      if (geminiRes.ok && data?.candidates?.[0]?.content?.parts?.[0]?.text) {
+        geminiData = data;
+        break; // Thành công thì dừng vòng lặp ngay
+      }
+
+      lastStatus = geminiRes.status;
+      lastError = data?.error?.message || `HTTP ${geminiRes.status}`;
+
+      // Nếu lỗi quá tải (503) hoặc chạm giới hạn tốc độ (429) thì tự thử model kế tiếp
+      if (geminiRes.status === 503 || geminiRes.status === 429) {
+        console.warn(`[parse-invoice] Model ${model} bận (${geminiRes.status}), đang chuyển sang model dự phòng...`);
+        continue;
+      } else {
+        break; // Lỗi khác (sai key, sai cấu trúc...) thì dừng luôn
+      }
     }
-  ]
-}
+
+    if (!geminiData) {
+      return res.status(500).json({
+        ok: false,
+        error: `Lỗi Gemini API (${lastStatus}): ${lastError}`
+      });
+    }
+
 Lưu ý: Đọc đầy đủ mọi dòng hàng xuyên suốt các trang, không bỏ sót dòng nào. Số tiền là số nguyên không có dấu chấm/phẩy.
 `;
 
