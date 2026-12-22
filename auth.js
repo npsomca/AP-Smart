@@ -14,7 +14,7 @@
         return page || 'index.html';
     }
 
-        function getSupabaseClient() {
+    function getSupabaseClient() {
         if (window.supabaseClient) return window.supabaseClient;
         if (typeof sbClient !== 'undefined' && sbClient) {
             window.supabaseClient = sbClient;
@@ -27,13 +27,28 @@
             return window.supabaseClient;
         }
         return null;
-        }
+    }
 
     function redirectToLogin() {
         const page = getCurrentPage();
         if (!PUBLIC_PAGES.includes(page)) {
             window.location.href = 'index.html';
         }
+    }
+
+    function applyCompanyLogo(logoUrl) {
+        const defaultLogo = './APSmart.png';
+        const finalUrl = logoUrl ? `${logoUrl}?t=${Date.now()}` : defaultLogo;
+        document.querySelectorAll('#headerLogo, .brand-logo').forEach((img) => {
+            if (img.tagName === 'IMG') {
+                img.src = finalUrl;
+                img.onerror = () => {
+                    if (img.src.indexOf('APSmart.png') === -1) {
+                        img.src = defaultLogo;
+                    }
+                };
+            }
+        });
     }
 
     function renderTrialBanner(profile) {
@@ -79,7 +94,6 @@
     function applyRBAC(role) {
         const normalizedRole = (role || 'viewer').toLowerCase();
 
-        // Ẩn các nút yêu cầu quyền duyệt (director / chief_account)
         document.querySelectorAll('[data-require-role]').forEach((el) => {
             const allowed = el.getAttribute('data-require-role')
                 .split(',')
@@ -89,7 +103,6 @@
             }
         });
 
-        // Khóa nút chỉnh sửa nếu là viewer
         if (normalizedRole === 'viewer') {
             document.querySelectorAll('.btn-edit, .btn-create, .btn-delete, .btn-approve').forEach((el) => {
                 el.disabled = true;
@@ -127,6 +140,21 @@
             return null;
         }
 
+        // Lấy logo riêng của công ty (nếu có) từ bảng companies
+        let companyLogoUrl = null;
+        let companyName = profile.company_name || '';
+        if (profile.company_id) {
+            const { data: comp } = await sb
+                .from('companies')
+                .select('name, logo_url')
+                .eq('id', profile.company_id)
+                .single();
+            if (comp) {
+                companyLogoUrl = comp.logo_url || null;
+                if (!companyName && comp.name) companyName = comp.name;
+            }
+        }
+
         window.currentUser = session.user;
         window.currentProfile = profile;
         window.AP_AUTH = {
@@ -135,10 +163,10 @@
             companyId: String(profile.company_id),
             role: profile.role || 'viewer',
             fullName: profile.full_name || session.user.email,
-            companyName: profile.company_name || ''
+            companyName,
+            companyLogoUrl
         };
 
-        // Cập nhật UI hiển thị tên người dùng / công ty nếu có element tương ứng
         const nameEl = document.getElementById('userFullName') || document.querySelector('.user-name');
         if (nameEl) nameEl.textContent = window.AP_AUTH.fullName;
 
@@ -148,6 +176,7 @@
         const compEl = document.getElementById('companyName') || document.querySelector('.company-name');
         if (compEl && window.AP_AUTH.companyName) compEl.textContent = window.AP_AUTH.companyName;
 
+        applyCompanyLogo(companyLogoUrl);
         renderTrialBanner(profile);
         applyRBAC(window.AP_AUTH.role);
 
@@ -171,19 +200,18 @@
         window.location.href = 'index.html';
     }
 
-    // Export hàm tiện ích global
     window.apAuth = {
         getClient: getSupabaseClient,
         loadSession: loadUserSession,
         signIn,
         signOut,
+        applyCompanyLogo,
         getCompanyId: () => window.AP_AUTH?.companyId || null,
         getRole: () => window.AP_AUTH?.role || 'viewer',
         canApprove: () => ['director', 'chief_account', 'admin'].includes((window.AP_AUTH?.role || '').toLowerCase()),
         canEdit: () => ['director', 'chief_account', 'accountant', 'admin'].includes((window.AP_AUTH?.role || '').toLowerCase())
     };
 
-    // Tự động kiểm tra session khi trang tải xong (trừ index.html)
     document.addEventListener('DOMContentLoaded', () => {
         const page = getCurrentPage();
         if (!PUBLIC_PAGES.includes(page)) {
