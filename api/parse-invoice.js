@@ -53,8 +53,7 @@ module.exports = async function handler(req, res) {
     let geminiData = null;
     const errors = [];
 
-      for (const model of MODELS) {
-      // Chỉ tắt thinking cho gemini-3.8-flash, tránh lỗi 400 ở gemini-3.5-flash-lite
+    for (const model of MODELS) {
       const generationConfig = {
         response_mime_type: 'application/json',
         temperature: 0.1
@@ -79,18 +78,6 @@ module.exports = async function handler(req, res) {
           })
         }
       );
-
-      const text = await r.text();
-      let data = null;
-      try { data = JSON.parse(text); } catch (_) {}
-
-      if (r.ok && data?.candidates?.[0]?.content?.parts?.[0]?.text) {
-        geminiData = data;
-        break;
-      }
-
-      errors.push(`${model} (${r.status}): ${data?.error?.message || text.slice(0, 120)}`);
-    }
 
       const text = await r.text();
       let data = null;
