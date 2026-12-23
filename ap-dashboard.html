@@ -3,19 +3,23 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>AP-Smart | Tổng quan &amp; Aging Report</title>
+    <title>AP-Smart | Tổng quan Dòng tiền Chi &amp; Tuổi nợ (AP Dashboard)</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
     <style>
         :root {
             --bg: #f8fafc;
-            --card: #ffffff;
-            --border: #e2e8f0;
+            --surface: #ffffff;
             --text: #0f172a;
             --muted: #64748b;
+            --border: #e2e8f0;
             --primary: #2563eb;
-            --primary-soft: #eff6ff;
-            --success: #16a34a;
-            --warning: #d97706;
+            --primary-hover: #1d4ed8;
             --danger: #dc2626;
+            --warning: #d97706;
+            --success: #16a34a;
+            --radius: 12px;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
@@ -25,641 +29,591 @@
             min-height: 100vh;
         }
         .topbar {
-            background: #fff;
+            background: var(--surface);
             border-bottom: 1px solid var(--border);
-            padding: 10px 24px;
+            padding: 0 24px;
+            height: 60px;
             display: flex;
             align-items: center;
             justify-content: space-between;
             position: sticky;
             top: 0;
             z-index: 100;
-            gap: 12px;
-            flex-wrap: wrap;
+            gap: 16px;
         }
-        .brand { font-size: 18px; font-weight: 700; color: var(--primary); display: flex; align-items: center; gap: 10px; }
-        .brand-logo { height: 60px; width: auto; max-width: 240px; object-fit: contain; display: block; margin: -10px 0; }
-        .nav { display: flex; gap: 8px; flex-wrap: wrap; }
-        .nav a {
+        .brand {
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--primary);
+            letter-spacing: -0.5px;
+            white-space: nowrap;
+        }
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: nowrap;
+        }
+        .nav-links a {
             text-decoration: none;
             color: var(--muted);
             font-size: 14px;
             font-weight: 500;
-            padding: 6px 12px;
-            border-radius: 6px;
+            padding: 8px 14px;
+            border-radius: 8px;
+            white-space: nowrap;
+            transition: all 0.15s;
         }
-        .nav a:hover, .nav a.active { background: var(--primary-soft); color: var(--primary); }
-        .user-box { display: flex; align-items: center; gap: 10px; font-size: 13px; flex-wrap: wrap; }
-        .user-role {
-            background: #f1f5f9;
-            padding: 2px 8px;
-            border-radius: 999px;
+        .nav-links a:hover { background: #f1f5f9; color: var(--text); }
+        .nav-links a.active {
+            background: #eff6ff;
+            color: var(--primary);
             font-weight: 600;
+        }
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            white-space: nowrap;
+        }
+        .ap-lang-select {
+            padding: 6px 10px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            background: #ffffff;
+            color: var(--text);
+            cursor: pointer;
+            outline: none;
+        }
+        .user-name { font-size: 13px; font-weight: 600; color: var(--text); }
+        .role-badge {
             font-size: 11px;
+            font-weight: 700;
             text-transform: uppercase;
-            color: #334155;
+            background: #f1f5f9;
+            color: #475569;
+            padding: 3px 8px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
         }
         .btn-logout {
+            background: #ffffff;
             border: 1px solid var(--border);
-            background: #fff;
-            padding: 5px 10px;
-            border-radius: 6px;
-            cursor: pointer;
+            color: var(--text);
+            padding: 6px 12px;
+            border-radius: 8px;
             font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
         }
-        .container { max-width: 1440px; margin: 0 auto; padding: 20px 24px; }
-        .header-row {
+        .btn-logout:hover { background: #f1f5f9; }
+
+        .container {
+            max-width: 1380px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+        .page-header {
             display: flex;
-            justify-content: space-between;
             align-items: center;
-            margin-bottom: 16px;
-            flex-wrap: wrap;
+            justify-content: space-between;
+            margin-bottom: 20px;
             gap: 12px;
+            flex-wrap: wrap;
         }
-        .header-row h1 { font-size: 22px; font-weight: 700; }
-        .header-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+        .page-header h1 {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text);
+        }
+        .btn-refresh {
+            background: var(--primary);
+            color: #ffffff;
+            border: none;
+            padding: 9px 18px;
+            border-radius: 8px;
+            font-size: 13.5px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .btn-refresh:hover { background: var(--primary-hover); }
 
-        .btn { border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-weight: 500; font-size: 13px; }
-        .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
-        .btn-success { background: var(--success); color: #fff; }
-        .btn-sm { padding: 6px 10px; font-size: 12px; }
-
-        /* KPI Cards */
         .kpi-grid {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 14px;
-            margin-bottom: 18px;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 16px;
+            margin-bottom: 20px;
         }
-        @media (max-width: 1024px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
-        @media (max-width: 560px) { .kpi-grid { grid-template-columns: 1fr; } }
         .kpi-card {
-            background: var(--card);
+            background: var(--surface);
             border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 16px;
+            border-radius: var(--radius);
+            padding: 18px 20px;
         }
-        .kpi-label { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; margin-bottom: 6px; }
-        .kpi-value { font-size: 22px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
-        .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
-        .kpi-danger .kpi-value { color: var(--danger); }
-        .kpi-warning .kpi-value { color: var(--warning); }
-        .kpi-primary .kpi-value { color: var(--primary); }
+        .kpi-label {
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 8px;
+        }
+        .kpi-value {
+            font-size: 26px;
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 6px;
+        }
+        .kpi-sub { font-size: 12.5px; color: var(--muted); }
+        .text-danger { color: var(--danger); }
+        .text-warning { color: var(--warning); }
+        .text-success { color: var(--success); }
 
-        /* Charts Grid */
         .charts-grid {
             display: grid;
-            grid-template-columns: 1.45fr 1fr;
-            gap: 16px;
-            margin-bottom: 18px;
+            grid-template-columns: 1.35fr 1fr;
+            gap: 18px;
+            margin-bottom: 20px;
         }
-        @media (max-width: 980px) { .charts-grid { grid-template-columns: 1fr; } }
         .card {
-            background: var(--card);
+            background: var(--surface);
             border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 16px 18px;
+            border-radius: var(--radius);
+            padding: 20px;
         }
-        .card-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 14px;
-            gap: 10px;
-            flex-wrap: wrap;
+        .card-title {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            color: var(--text);
         }
-        .card-title { font-size: 15px; font-weight: 700; color: var(--text); }
-        .chart-box { position: relative; height: 290px; width: 100%; }
-        .donut-wrap { position: relative; height: 230px; width: 100%; display: flex; align-items: center; justify-content: center; }
-
-        /* 2-Column Legend for Pie/Doughnut */
-        .legend-2col {
+        .chart-wrap {
+            position: relative;
+            width: 100%;
+            height: 290px;
+        }
+        .donut-wrap {
+            position: relative;
+            width: 100%;
+            height: 230px;
+        }
+        .donut-legend {
             display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 6px 14px;
-            margin-top: 12px;
-            font-size: 12px;
+            grid-template-columns: repeat(2, max-content);
+            justify-content: center;
+            gap: 10px 32px;
+            margin-top: 16px;
         }
         .legend-item {
             display: flex;
             align-items: center;
-            gap: 6px;
-            overflow: hidden;
-            white-space: nowrap;
-            text-overflow: ellipsis;
-        }
-        .legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
-        .legend-name { color: #334155; overflow: hidden; text-overflow: ellipsis; flex: 1; }
-        .legend-val { color: #0f172a; font-weight: 600; font-variant-numeric: tabular-nums; }
-
-        /* Aging Table */
-        .table-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
-        .table-header {
-            padding: 14px 18px;
-            border-bottom: 1px solid var(--border);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
-        .table-controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-        .table-controls input {
-            padding: 6px 10px;
-            border: 1px solid var(--border);
-            border-radius: 6px;
+            gap: 8px;
             font-size: 13px;
-            min-width: 220px;
-        }
-        .table-wrap { overflow-x: auto; }
-        table { width: 100%; border-collapse: collapse; font-size: 13px; }
-        th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); white-space: nowrap; text-align: left; }
-        th { background: #f8fafc; color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; }
-        td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
-        th.col-danger, td.col-danger { color: #b91c1c; }
-        tfoot td { background: #f1f5f9; font-weight: 700; border-top: 2px solid #cbd5e1; }
-        .empty { text-align: center; color: var(--muted); padding: 28px; }
-        select.inline-select {
-            padding: 5px 8px;
-            border: 1px solid var(--border);
-            border-radius: 6px;
-            font-size: 12px;
-            background: #fff;
             color: #334155;
+            white-space: nowrap;
+        }
+        .legend-dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 3px;
+            flex-shrink: 0;
+        }
+
+        .table-wrap { overflow-x: auto; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13.5px;
+        }
+        th, td {
+            padding: 11px 12px;
+            border-bottom: 1px solid var(--border);
+            text-align: left;
+        }
+        th {
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: var(--muted);
+            background: #f8fafc;
+        }
+        td.num, th.num { text-align: right; }
+        .badge {
+            display: inline-block;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 11.5px;
+            font-weight: 600;
+        }
+        .badge-danger { background: #fee2e2; color: #b91c1c; }
+        .badge-warning { background: #fef3c7; color: #92400e; }
+        .badge-info { background: #dbeafe; color: #1e40af; }
+        .empty-state {
+            text-align: center;
+            padding: 28px;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        @media (max-width: 1024px) {
+            .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .charts-grid { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 720px) {
+            .kpi-grid { grid-template-columns: 1fr; }
+            .topbar { padding: 0 12px; overflow-x: auto; }
         }
     </style>
 </head>
-<body>
+<body data-title-key="dash.title">
     <header class="topbar">
-        <div class="brand">
-            <img id="headerLogo" src="./APSmart.png" alt="AP-Smart" class="brand-logo" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';" />
-            <span style="display:none;">AP-Smart</span>
-            <span id="companyName" style="font-size:13px;font-weight:500;color:#64748b;"></span>
-        </div>
-        <nav class="nav">
-            <a href="ap-dashboard.html" class="active">Tổng quan</a>
-            <a href="vendors.html">Nhà cung cấp</a>
-            <a href="ap-invoices.html">Hóa đơn đầu vào</a>
-            <a href="payments.html">Thanh toán &amp; UNC</a>
+        <div class="brand">AP-Smart</div>
+        <nav class="nav-links">
+            <a href="ap-dashboard.html" class="active" data-i18n="nav.dashboard">Tổng quan</a>
+            <a href="vendors.html" data-i18n="nav.vendors">Nhà cung cấp</a>
+            <a href="ap-invoices.html" data-i18n="nav.invoices">Hóa đơn đầu vào</a>
+            <a href="payments.html" data-i18n="nav.payments">Thanh toán &amp; UNC</a>
         </nav>
-        <div class="user-box">
+        <div class="topbar-right">
             <div data-lang-mount="light"></div>
             <span id="userFullName" class="user-name">...</span>
-            <span id="userRole" class="user-role">...</span>
-            <button class="btn-logout" onclick="apAuth.signOut()">Logout</button>
+            <span id="userRole" class="role-badge">USER</span>
+            <button class="btn-logout" onclick="window.apAuth && window.apAuth.signOut()">Logout</button>
         </div>
     </header>
 
     <main class="container">
-        <div class="header-row">
-            <h1>Tổng quan Công nợ Phải trả &amp; Aging Report</h1>
-            <div class="header-actions">
-                <span style="font-size:12px;color:#64748b;">Ngày chốt số liệu:</span>
-                <input type="date" id="asOfDate" class="inline-select" onchange="recomputeAll()" />
-                <button class="btn btn-outline btn-sm" onclick="loadDashboard()">Làm mới</button>
-            </div>
+        <div class="page-header">
+            <h1 data-i18n="dash.h1">Dashboard Quản trị Công nợ Phải trả</h1>
+            <button class="btn-refresh" onclick="loadDashboard()" data-i18n="common.refresh">Làm mới</button>
         </div>
 
-        <!-- KPI Summary -->
         <section class="kpi-grid">
-            <div class="kpi-card kpi-primary">
-                <div class="kpi-label">Tổng nợ phải trả</div>
-                <div class="kpi-value" id="kpiTotalDebt">0 ₫</div>
-                <div class="kpi-sub" id="kpiOpenCount">0 hóa đơn còn nợ</div>
+            <div class="kpi-card">
+                <div class="kpi-label" data-i18n="dash.kpi1">Tổng Nợ Phải Trả</div>
+                <div class="kpi-value" id="kpiTotal">0 ₫</div>
+                <div class="kpi-sub" id="kpiTotalSub">0 hóa đơn đang mở</div>
             </div>
             <div class="kpi-card">
-                <div class="kpi-label">Chưa đến hạn</div>
-                <div class="kpi-value" id="kpiCurrent" style="color:#16a34a;">0 ₫</div>
-                <div class="kpi-sub" id="kpiCurrentPct">0% tổng nợ</div>
+                <div class="kpi-label" data-i18n="dash.kpi2">Nợ Đã Quá Hạn</div>
+                <div class="kpi-value text-danger" id="kpiOverdue">0 ₫</div>
+                <div class="kpi-sub" id="kpiOverdueSub">Chiếm 0% tổng dư nợ</div>
             </div>
-            <div class="kpi-card kpi-warning">
-                <div class="kpi-label">Quá hạn 1 – 60 ngày</div>
-                <div class="kpi-value" id="kpiOver1_60">0 ₫</div>
-                <div class="kpi-sub" id="kpiOver1_60Pct">0% tổng nợ</div>
+            <div class="kpi-card">
+                <div class="kpi-label" data-i18n="dash.kpi3">Dự Chi 7 Ngày Tới</div>
+                <div class="kpi-value text-warning" id="kpiDue7">0 ₫</div>
+                <div class="kpi-sub" data-i18n="dash.kpi3Sub">Bao gồm nợ quá hạn + sắp tới hạn</div>
             </div>
-            <div class="kpi-card kpi-danger">
-                <div class="kpi-label">Cảnh báo đỏ (&gt; 60 ngày)</div>
-                <div class="kpi-value" id="kpiOver60">0 ₫</div>
-                <div class="kpi-sub" id="kpiOver60Pct">0% tổng nợ</div>
+            <div class="kpi-card">
+                <div class="kpi-label" data-i18n="dash.kpi4">Đã Thanh Toán Lũy Kế</div>
+                <div class="kpi-value text-success" id="kpiPaid">0 ₫</div>
+                <div class="kpi-sub" id="kpiPaidSub">0 chứng từ chi tiền</div>
             </div>
         </section>
 
-        <!-- 2 Charts -->
         <section class="charts-grid">
             <div class="card">
-                <div class="card-header">
-                    <div class="card-title">Biểu đồ cột — Phân bổ tuổi nợ phải trả</div>
-                    <span style="font-size:12px;color:#64748b;">% trên đầu cột • Số tiền giữa cột</span>
-                </div>
-                <div class="chart-box">
-                    <canvas id="agingBarChart"></canvas>
+                <div class="card-title" data-i18n="dash.chart1.title">Phân bổ Tuổi nợ Phải trả (AP Aging)</div>
+                <div class="chart-wrap">
+                    <canvas id="agingChart"></canvas>
                 </div>
             </div>
-
             <div class="card">
-                <div class="card-header">
-                    <div class="card-title">Biểu đồ tròn — Tỷ trọng công nợ</div>
-                    <select id="pieModeSelect" class="inline-select" onchange="renderPieChart()">
-                        <option value="vendor_group">Theo nhóm NCC</option>
-                        <option value="status">Theo trạng thái HĐ</option>
-                    </select>
-                </div>
+                <div class="card-title" data-i18n="dash.chart2.title">Cơ cấu Dư nợ theo Nhóm NCC</div>
                 <div class="donut-wrap">
-                    <canvas id="debtPieChart"></canvas>
+                    <canvas id="groupChart"></canvas>
                 </div>
-                <div id="pieLegend" class="legend-2col"></div>
+                <div id="groupLegend" class="donut-legend"></div>
             </div>
         </section>
 
-        <!-- Aging Report Table -->
-        <section class="table-card">
-            <div class="table-header">
-                <div class="card-title">Bảng Aging Report chi tiết theo Nhà cung cấp</div>
-                <div class="table-controls">
-                    <input type="text" id="agingSearch" placeholder="Tìm mã NCC, tên NCC..." oninput="renderAgingTable()" />
-                    <button class="btn btn-success btn-sm" onclick="exportAgingExcel()">↓ Xuất Excel Aging Report</button>
-                </div>
-            </div>
+        <section class="card">
+            <div class="card-title" data-i18n="dash.prio.title">Hóa đơn Ưu tiên Thanh toán</div>
             <div class="table-wrap">
+                <div data-ap-io-mount data-default-table="ap_invoices"></div>
+
                 <table>
                     <thead>
                         <tr>
-                            <th>Mã NCC</th>
-                            <th>Nhà cung cấp</th>
-                            <th>Nhóm NCC</th>
-                            <th class="num">Số HĐ</th>
-                            <th class="num">Chưa đến hạn</th>
-                            <th class="num">1 – 30 ngày</th>
-                            <th class="num">31 – 60 ngày</th>
-                            <th class="num col-danger">61 – 90 ngày</th>
-                            <th class="num col-danger">&gt; 90 ngày</th>
-                            <th class="num">Tổng còn nợ</th>
+                            <th data-i18n="dash.prio.thInv">Số HĐ / NCC</th>
+                            <th data-i18n="dash.prio.thDue">Hạn TT</th>
+                            <th class="num" data-i18n="dash.prio.thBal">Còn nợ</th>
+                            <th data-i18n="dash.prio.thStatus">Trạng thái</th>
                         </tr>
                     </thead>
-                    <tbody id="agingBody">
-                        <tr><td colspan="10" class="empty">Đang tải dữ liệu...</td></tr>
+                    <tbody id="priorityBody">
+                        <tr><td colspan="4" class="empty-state">...</td></tr>
                     </tbody>
-                    <tfoot id="agingFoot"></tfoot>
                 </table>
             </div>
         </section>
     </main>
 
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
-    <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
     <script src="supabase-config.js"></script>
     <script src="auth.js"></script>
     <script src="i18n_2.js"></script>
-
     <script>
-        let allInvoices = [];
-        let openInvoices = [];
-        let agingRows = [];
-        let agingBuckets = [0, 0, 0, 0, 0];
-        let barChartInstance = null;
-        let pieChartInstance = null;
-
-        const BUCKET_LABELS = ['Chưa đến hạn', '1–30 ngày', '31–60 ngày', '61–90 ngày', '> 90 ngày'];
-        const BUCKET_COLORS = ['#16a34a', '#3b82f6', '#f59e0b', '#ef4444', '#991b1b'];
-        const PIE_COLORS = ['#2563eb', '#16a34a', '#f59e0b', '#dc2626', '#7c3aed', '#0891b2', '#db2777', '#64748b'];
-
-        function fmtMoney(v) {
-            return Math.round(Number(v || 0)).toLocaleString('vi-VN') + ' ₫';
+        if (window.ChartDataLabels) {
+            Chart.register(ChartDataLabels);
         }
 
-        function fmtShortMoney(v) {
-            const n = Number(v || 0);
-            if (n >= 1e9) return (n / 1e9).toFixed(2).replace(/\.00$/, '') + ' tỷ';
-            if (n >= 1e6) return (n / 1e6).toFixed(1).replace(/\.0$/, '') + ' tr';
-            if (n >= 1e3) return Math.round(n / 1e3) + ' k';
-            return n === 0 ? '0' : String(Math.round(n));
-        }
+        let agingChartInstance = null;
+        let groupChartInstance = null;
+        let cachedInvoices = [];
 
-        function getRemaining(inv) {
-            const rem = inv.remaining_amount !== undefined && inv.remaining_amount !== null
-                ? Number(inv.remaining_amount)
-                : Number(inv.total_amount || 0) - Number(inv.paid_amount || 0);
-            return Math.max(0, rem);
-        }
-
-        function getOverdueDays(dueStr, asOfDate) {
-            if (!dueStr) return 0;
-            const due = new Date(dueStr + 'T00:00:00');
-            const diffMs = asOfDate.getTime() - due.getTime();
-            return Math.floor(diffMs / (1000 * 60 * 60 * 24));
-        }
-
-        // Plugin vẽ % trên đầu cột và số tiền ở giữa cột
-        const barLabelsPlugin = {
-            id: 'barLabelsPlugin',
-            afterDatasetsDraw(chart) {
-                const { ctx } = chart;
-                const ds = chart.data.datasets[0];
-                const meta = chart.getDatasetMeta(0);
-                const total = ds.data.reduce((a, b) => a + b, 0);
-
-                ctx.save();
-                ctx.textAlign = 'center';
-
-                meta.data.forEach((bar, i) => {
-                    const val = ds.data[i] || 0;
-                    const pct = total > 0 ? ((val / total) * 100).toFixed(1) + '%' : '0%';
-
-                    // % ở trên đầu cột
-                    ctx.fillStyle = '#0f172a';
-                    ctx.font = 'bold 12px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
-                    ctx.textBaseline = 'bottom';
-                    ctx.fillText(pct, bar.x, bar.y - 6);
-
-                    // Số tiền ở giữa cột (nếu cột đủ cao)
-                    const barHeight = bar.base - bar.y;
-                    if (val > 0 && barHeight >= 28) {
-                        ctx.fillStyle = '#ffffff';
-                        ctx.font = 'bold 11px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
-                        ctx.textBaseline = 'middle';
-                        ctx.fillText(fmtShortMoney(val), bar.x, bar.y + barHeight / 2);
-                    }
-                });
-                ctx.restore();
+        function tr(key, vars, fallback) {
+            if (typeof window.t === 'function') {
+                const res = window.t(key, vars);
+                if (res && res !== key) return res;
             }
-        };
-
-        async function loadDashboard() {
-            await window.apAuthReady;
-            const sb = window.apAuth.getClient();
-            const companyId = window.apAuth.getCompanyId();
-            if (!sb || !companyId) return;
-
-            const { data, error } = await sb
-                .from('ap_invoices')
-                .select('*')
-                .eq('company_id', companyId)
-                .order('due_date', { ascending: true });
-
-            if (error) {
-                document.getElementById('agingBody').innerHTML =
-                    `<tr><td colspan="10" class="empty">Lỗi tải dữ liệu: ${error.message}</td></tr>`;
-                return;
-            }
-
-            allInvoices = data || [];
-            recomputeAll();
+            return fallback || key;
         }
 
-        function recomputeAll() {
-            const asOfStr = document.getElementById('asOfDate').value || new Date().toISOString().split('T')[0];
-            const asOfDate = new Date(asOfStr + 'T00:00:00');
+        function fmtVND(val) {
+            return new Intl.NumberFormat('vi-VN').format(Math.round(val || 0)) + ' ₫';
+        }
 
-            openInvoices = allInvoices.filter(inv => {
-                if (inv.status === 'Đã thanh toán') return false;
-                return getRemaining(inv) > 0;
-            });
+        function fmtShort(val) {
+            const n = Number(val || 0);
+            if (n >= 1e9) return (n / 1e9).toFixed(1) + 'Tỷ';
+            if (n >= 1e6) return (n / 1e6).toFixed(1) + tr('common.million', null, 'Tr');
+            if (n >= 1e3) return (n / 1e3).toFixed(0) + 'K';
+            return n.toString();
+        }
 
-            agingBuckets = [0, 0, 0, 0, 0];
-            const vendorMap = {};
+        function renderDashboard() {
+            const list = cachedInvoices || [];
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
 
-            openInvoices.forEach(inv => {
-                const rem = getRemaining(inv);
-                const days = getOverdueDays(inv.due_date, asOfDate);
+            let totalPayable = 0;
+            let overdueTotal = 0;
+            let due7Total = 0;
+            let paidTotal = 0;
+            let openCount = 0;
+            let pendingCount = 0;
 
-                let bIdx = 0;
-                if (days <= 0) bIdx = 0;
-                else if (days <= 30) bIdx = 1;
-                else if (days <= 60) bIdx = 2;
-                else if (days <= 90) bIdx = 3;
-                else bIdx = 4;
+            const l1 = tr('dash.chart1.l1', null, 'Chưa đến hạn');
+            const l2 = tr('dash.chart1.l2', null, 'Quá hạn 1 - 30 ngày');
+            const l3 = tr('dash.chart1.l3', null, 'Quá hạn 31 - 60 ngày');
+            const l4 = '61–90 ' + tr('common.days', null, 'ngày');
+            const l5 = '> 90 ' + tr('common.days', null, 'ngày');
 
-                agingBuckets[bIdx] += rem;
+            const buckets = {
+                [l1]: 0,
+                [l2]: 0,
+                [l3]: 0,
+                [l4]: 0,
+                [l5]: 0
+            };
+            const groupMap = {};
+            const priorityRows = [];
 
-                const code = inv.vendor_code || 'UNKNOWN';
-                if (!vendorMap[code]) {
-                    vendorMap[code] = {
-                        vendor_code: code,
-                        vendor_name: inv.vendor_name || code,
-                        vendor_group: inv.vendor_group || 'Khác',
-                        count: 0,
-                        b: [0, 0, 0, 0, 0],
-                        total: 0
-                    };
+            list.forEach((inv) => {
+                const total = Number(inv.total_amount || 0);
+                const paid = Number(inv.paid_amount || 0);
+                const balance = Math.max(0, total - paid);
+                paidTotal += paid;
+
+                if (inv.approval_status === 'pending' || inv.status === 'Chờ duyệt') {
+                    pendingCount++;
                 }
-                vendorMap[code].count += 1;
-                vendorMap[code].b[bIdx] += rem;
-                vendorMap[code].total += rem;
+                if (balance <= 0) return;
+
+                openCount++;
+                totalPayable += balance;
+
+                const grp = inv.vendor_group || 'Khác';
+                groupMap[grp] = (groupMap[grp] || 0) + balance;
+
+                const due = inv.due_date ? new Date(inv.due_date) : null;
+                let diffDays = 0;
+                if (due) {
+                    due.setHours(0, 0, 0, 0);
+                    diffDays = Math.floor((today - due) / 86400000);
+                }
+
+                if (diffDays <= 0) {
+                    buckets[l1] += balance;
+                } else if (diffDays <= 30) {
+                    buckets[l2] += balance;
+                    overdueTotal += balance;
+                } else if (diffDays <= 60) {
+                    buckets[l3] += balance;
+                    overdueTotal += balance;
+                } else if (diffDays <= 90) {
+                    buckets[l4] += balance;
+                    overdueTotal += balance;
+                } else {
+                    buckets[l5] += balance;
+                    overdueTotal += balance;
+                }
+
+                if (diffDays >= -7) {
+                    due7Total += balance;
+                    priorityRows.push({ ...inv, balance, diffDays });
+                }
             });
 
-            agingRows = Object.values(vendorMap).sort((a, b) => b.total - a.total);
+            // KPIs (dịch đúng theo 6 ngôn ngữ trong i18n_2.js)
+            document.getElementById('kpiTotal').textContent = fmtVND(totalPayable);
+            document.getElementById('kpiTotalSub').textContent = tr('dash.kpi1Sub', { n: openCount }, `${openCount} hóa đơn đang mở`);
+            document.getElementById('kpiOverdue').textContent = fmtVND(overdueTotal);
+            const ovPct = totalPayable > 0 ? ((overdueTotal / totalPayable) * 100).toFixed(1) : '0.0';
+            document.getElementById('kpiOverdueSub').textContent = tr('dash.kpi2Sub', { p: ovPct }, `Chiếm ${ovPct}% tổng dư nợ`);
+            document.getElementById('kpiDue7').textContent = fmtVND(due7Total);
+            document.getElementById('kpiPaid').textContent = fmtVND(paidTotal);
+            document.getElementById('kpiPaidSub').textContent = tr('dash.kpi4Sub', { n: pendingCount }, `${pendingCount} chứng từ chi tiền`);
 
-            const totalDebt = agingBuckets.reduce((a, b) => a + b, 0);
-            const cur = agingBuckets[0];
-            const o1_60 = agingBuckets[1] + agingBuckets[2];
-            const o60 = agingBuckets[3] + agingBuckets[4];
-
-            document.getElementById('kpiTotalDebt').textContent = fmtMoney(totalDebt);
-            document.getElementById('kpiOpenCount').textContent = `${openInvoices.length} hóa đơn còn nợ`;
-            document.getElementById('kpiCurrent').textContent = fmtMoney(cur);
-            document.getElementById('kpiCurrentPct').textContent = totalDebt > 0 ? `${((cur / totalDebt) * 100).toFixed(1)}% tổng nợ` : '0% tổng nợ';
-            document.getElementById('kpiOver1_60').textContent = fmtMoney(o1_60);
-            document.getElementById('kpiOver1_60Pct').textContent = totalDebt > 0 ? `${((o1_60 / totalDebt) * 100).toFixed(1)}% tổng nợ` : '0% tổng nợ';
-            document.getElementById('kpiOver60').textContent = fmtMoney(o60);
-            document.getElementById('kpiOver60Pct').textContent = totalDebt > 0 ? `${((o60 / totalDebt) * 100).toFixed(1)}% tổng nợ` : '0% tổng nợ';
-
-            renderBarChart();
-            renderPieChart();
-            renderAgingTable();
-        }
-
-        function renderBarChart() {
-            const ctx = document.getElementById('agingBarChart').getContext('2d');
-            if (barChartInstance) barChartInstance.destroy();
-
-            barChartInstance = new Chart(ctx, {
+            // 1. Aging Bar Chart: % trên đầu cột, số tiền giữa cột
+            if (agingChartInstance) agingChartInstance.destroy();
+            agingChartInstance = new Chart(document.getElementById('agingChart'), {
                 type: 'bar',
                 data: {
-                    labels: BUCKET_LABELS,
+                    labels: Object.keys(buckets),
                     datasets: [{
-                        label: 'Công nợ phải trả',
-                        data: agingBuckets,
-                        backgroundColor: BUCKET_COLORS,
-                        borderRadius: 6,
-                        maxBarThickness: 72
+                        label: tr('dash.chart1.ds', null, 'Dư nợ'),
+                        data: Object.values(buckets),
+                        backgroundColor: ['#16a34a', '#3b82f6', '#f59e0b', '#ef4444', '#991b1b'],
+                        borderRadius: 6
                     }]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
-                    layout: { padding: { top: 24 } },
                     plugins: {
                         legend: { display: false },
-                        tooltip: {
-                            callbacks: {
-                                label: c => fmtMoney(c.raw)
+                        datalabels: {
+                            labels: {
+                                percent: {
+                                    anchor: 'end',
+                                    align: 'top',
+                                    offset: 2,
+                                    color: '#1e293b',
+                                    font: { size: 11, weight: '700' },
+                                    formatter: (v) => {
+                                        if (!v || totalPayable === 0) return '';
+                                        return `${((v / totalPayable) * 100).toFixed(1)}%`;
+                                    }
+                                },
+                                amount: {
+                                    anchor: 'center',
+                                    align: 'center',
+                                    color: '#ffffff',
+                                    font: { size: 11, weight: '700' },
+                                    formatter: (v) => (v && totalPayable > 0 && (v / totalPayable) >= 0.05 ? fmtShort(v) : '')
+                                }
                             }
                         }
                     },
                     scales: {
                         y: {
                             beginAtZero: true,
-                            ticks: { callback: v => fmtShortMoney(v) },
-                            grid: { color: '#f1f5f9' }
-                        },
-                        x: {
-                            grid: { display: false }
+                            grace: '12%',
+                            ticks: { callback: (v) => fmtShort(v) }
                         }
                     }
-                },
-                plugins: [barLabelsPlugin]
-            });
-        }
-
-        function renderPieChart() {
-            const mode = document.getElementById('pieModeSelect').value;
-            const grouped = {};
-
-            openInvoices.forEach(inv => {
-                const key = mode === 'status' ? (inv.status || 'Khác') : (inv.vendor_group || 'Khác');
-                grouped[key] = (grouped[key] || 0) + getRemaining(inv);
+                }
             });
 
-            const entries = Object.entries(grouped).sort((a, b) => b[1] - a[1]);
-            const labels = entries.map(e => e[0]);
-            const values = entries.map(e => e[1]);
-            const total = values.reduce((a, b) => a + b, 0);
-            const colors = labels.map((_, i) => PIE_COLORS[i % PIE_COLORS.length]);
+            // 2. Doughnut Chart + 2-Column Legend
+            const groupColors = ['#2563eb', '#16a34a', '#f59e0b', '#8b5cf6', '#ec4899', '#64748b'];
+            const groupLabels = Object.keys(groupMap);
+            const groupValues = Object.values(groupMap);
 
-            const ctx = document.getElementById('debtPieChart').getContext('2d');
-            if (pieChartInstance) pieChartInstance.destroy();
-
-            pieChartInstance = new Chart(ctx, {
+            if (groupChartInstance) groupChartInstance.destroy();
+            groupChartInstance = new Chart(document.getElementById('groupChart'), {
                 type: 'doughnut',
                 data: {
-                    labels: labels.length ? labels : ['Không có nợ'],
+                    labels: groupLabels.length ? groupLabels : [tr('dash.chart2.empty', null, 'Chưa có dữ liệu')],
                     datasets: [{
-                        data: values.length ? values : [1],
-                        backgroundColor: values.length ? colors : ['#e2e8f0'],
-                        borderWidth: 2,
-                        borderColor: '#ffffff'
+                        data: groupValues.length ? groupValues : [1],
+                        backgroundColor: groupColors
                     }]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
-                    cutout: '58%',
                     plugins: {
                         legend: { display: false },
-                        tooltip: {
-                            callbacks: {
-                                label: c => {
-                                    if (!values.length) return '0 ₫';
-                                    const pct = total > 0 ? ((c.raw / total) * 100).toFixed(1) : '0';
-                                    return `${c.label}: ${fmtMoney(c.raw)} (${pct}%)`;
-                                }
+                        datalabels: {
+                            color: '#ffffff',
+                            font: { size: 11, weight: '700' },
+                            textAlign: 'center',
+                            formatter: (v) => {
+                                if (!groupValues.length || totalPayable === 0) return '';
+                                const p = ((v / totalPayable) * 100).toFixed(1);
+                                return p >= 5 ? `${fmtShort(v)}\n${p}%` : '';
                             }
                         }
                     }
                 }
             });
 
-            const legendEl = document.getElementById('pieLegend');
-            if (!entries.length) {
-                legendEl.innerHTML = `<div style="color:#64748b;grid-column:1/-1;text-align:center;">Không có công nợ mở</div>`;
-                return;
+            document.getElementById('groupLegend').innerHTML = groupLabels.map((lbl, idx) => `
+                <div class="legend-item">
+                    <span class="legend-dot" style="background:${groupColors[idx % groupColors.length]};"></span>
+                    <span>${lbl}</span>
+                </div>
+            `).join('');
+
+            // Priority Table
+            const tbody = document.getElementById('priorityBody');
+            priorityRows.sort((a, b) => b.diffDays - a.diffDays);
+            if (!priorityRows.length) {
+                tbody.innerHTML = `<tr><td colspan="4" class="empty-state">${tr('dash.prio.empty', null, 'Không có hóa đơn cần thanh toán.')}</td></tr>`;
+            } else {
+                tbody.innerHTML = priorityRows.slice(0, 15).map((r) => {
+                    const dayBadge = r.diffDays > 0
+                        ? `<span class="badge badge-danger">${tr('dash.prio.late', { n: r.diffDays }, `Trễ ${r.diffDays} ngày`)}</span>`
+                        : `<span class="badge badge-warning">${tr('dash.prio.left', { n: Math.abs(r.diffDays) }, `Còn ${Math.abs(r.diffDays)} ngày`)}</span>`;
+                    return `
+                        <tr>
+                            <td><strong>${r.invoice_no || '-'}</strong><br/><span style="color:#64748b;font-size:12px;">${r.vendor_name || '-'}</span></td>
+                            <td>${r.due_date || '-'}<br/>${dayBadge}</td>
+                            <td class="num"><strong>${fmtVND(r.balance)}</strong></td>
+                            <td><span class="badge badge-info">${r.status || 'Mở'}</span></td>
+                        </tr>
+                    `;
+                }).join('');
             }
-            legendEl.innerHTML = entries.map(([name, val], i) => {
-                const pct = total > 0 ? ((val / total) * 100).toFixed(1) + '%' : '0%';
-                return `
-                    <div class="legend-item" title="${name}: ${fmtMoney(val)}">
-                        <span class="legend-dot" style="background:${colors[i]}"></span>
-                        <span class="legend-name">${name}</span>
-                        <span class="legend-val">${pct}</span>
-                    </div>
-                `;
-            }).join('');
         }
 
-        function renderAgingTable() {
-            const q = (document.getElementById('agingSearch').value || '').toLowerCase();
-            const filtered = agingRows.filter(r => {
-                if (!q) return true;
-                return `${r.vendor_code} ${r.vendor_name} ${r.vendor_group}`.toLowerCase().includes(q);
-            });
+        async function loadDashboard() {
+            const tbody = document.getElementById('priorityBody');
+            try {
+                if (window.apAuthReady) await window.apAuthReady;
+                const sb = window.apAuth ? window.apAuth.getClient() : null;
+                const companyId = window.apAuth ? window.apAuth.getCompanyId() : null;
+                if (!sb || !companyId) return;
 
-            const body = document.getElementById('agingBody');
-            const foot = document.getElementById('agingFoot');
+                const { data: invoices, error } = await sb
+                    .from('ap_invoices')
+                    .select('*')
+                    .eq('company_id', companyId)
+                    .order('due_date', { ascending: true });
 
-            if (!filtered.length) {
-                body.innerHTML = `<tr><td colspan="10" class="empty">Không có nhà cung cấp nào còn công nợ phù hợp.</td></tr>`;
-                foot.innerHTML = '';
-                return;
+                if (error) throw error;
+                cachedInvoices = invoices || [];
+                renderDashboard();
+            } catch (err) {
+                console.error('[AP-Dashboard]', err);
+                tbody.innerHTML = `<tr><td colspan="4" class="empty-state">${err.message || err}</td></tr>`;
             }
-
-            let sumCount = 0;
-            const sumB = [0, 0, 0, 0, 0];
-            let sumTotal = 0;
-
-            body.innerHTML = filtered.map(r => {
-                sumCount += r.count;
-                r.b.forEach((v, i) => sumB[i] += v);
-                sumTotal += r.total;
-                return `
-                    <tr>
-                        <td><strong>${r.vendor_code}</strong></td>
-                        <td>${r.vendor_name}</td>
-                        <td>${r.vendor_group}</td>
-                        <td class="num">${r.count}</td>
-                        <td class="num">${r.b[0] ? fmtMoney(r.b[0]) : '—'}</td>
-                        <td class="num">${r.b[1] ? fmtMoney(r.b[1]) : '—'}</td>
-                        <td class="num">${r.b[2] ? fmtMoney(r.b[2]) : '—'}</td>
-                        <td class="num col-danger">${r.b[3] ? fmtMoney(r.b[3]) : '—'}</td>
-                        <td class="num col-danger">${r.b[4] ? fmtMoney(r.b[4]) : '—'}</td>
-                        <td class="num"><strong>${fmtMoney(r.total)}</strong></td>
-                    </tr>
-                `;
-            }).join('');
-
-            foot.innerHTML = `
-                <tr>
-                    <td colspan="3">TỔNG CỘNG (${filtered.length} NCC)</td>
-                    <td class="num">${sumCount}</td>
-                    <td class="num">${fmtMoney(sumB[0])}</td>
-                    <td class="num">${fmtMoney(sumB[1])}</td>
-                    <td class="num">${fmtMoney(sumB[2])}</td>
-                    <td class="num col-danger">${fmtMoney(sumB[3])}</td>
-                    <td class="num col-danger">${fmtMoney(sumB[4])}</td>
-                    <td class="num">${fmtMoney(sumTotal)}</td>
-                </tr>
-            `;
         }
 
-        function exportAgingExcel() {
-            if (!agingRows.length) return alert('Chưa có dữ liệu Aging Report để xuất.');
-            if (typeof XLSX === 'undefined') return alert('Chưa tải được thư viện SheetJS.');
-
-            const asOf = document.getElementById('asOfDate').value || new Date().toISOString().split('T')[0];
-            const rows = agingRows.map((r, i) => ({
-                'STT': i + 1,
-                'Mã NCC': r.vendor_code,
-                'Nhà cung cấp': r.vendor_name,
-                'Nhóm NCC': r.vendor_group,
-                'Số HĐ còn nợ': r.count,
-                'Chưa đến hạn': r.b[0],
-                '1 - 30 ngày': r.b[1],
-                '31 - 60 ngày': r.b[2],
-                '61 - 90 ngày': r.b[3],
-                'Trên 90 ngày': r.b[4],
-                'Tổng còn nợ': r.total
-            }));
-
-            const wb = XLSX.utils.book_new();
-            const ws = XLSX.utils.json_to_sheet(rows);
-            XLSX.utils.book_append_sheet(wb, ws, 'AgingReport');
-            XLSX.writeFile(wb, `APSmart_AgingReport_${asOf}.xlsx`);
-        }
+        // Tự động vẽ lại KPI, biểu đồ & bảng ngay khi đổi ngôn ngữ
+        window.onLanguageChanged = function() {
+            if (cachedInvoices.length) renderDashboard();
+        };
 
         document.addEventListener('DOMContentLoaded', () => {
-            document.getElementById('asOfDate').value = new Date().toISOString().split('T')[0];
             loadDashboard();
         });
     </script>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+<script src="ap-io.js"></script>
+
 </body>
 </html>
