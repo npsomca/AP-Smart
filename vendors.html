@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>AP-Smart | Hóa đơn Đầu vào</title>
+    <title>AP-Smart | Quản lý Nhà cung cấp</title>
     <style>
         :root {
             --bg: #f8fafc;
@@ -13,20 +13,14 @@
             --muted: #64748b;
             --primary: #2563eb;
             --primary-soft: #eff6ff;
-            --success: #16a34a;
             --danger: #dc2626;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; }
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background: var(--bg);
-            color: var(--text);
-            min-height: 100vh;
-        }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
         .topbar {
             background: #fff;
             border-bottom: 1px solid var(--border);
-            padding: 10px 24px;
+            padding: 12px 24px;
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -37,202 +31,60 @@
             flex-wrap: wrap;
         }
         .brand { font-size: 18px; font-weight: 700; color: var(--primary); display: flex; align-items: center; gap: 10px; }
-        .brand-logo {height: 60px; width: auto; max-width: 240px; object-fit: contain; display: block;margin: -10px 0;}
         .nav { display: flex; gap: 8px; flex-wrap: wrap; }
-        .nav a {
-            text-decoration: none;
-            color: var(--muted);
-            font-size: 14px;
-            font-weight: 500;
-            padding: 6px 12px;
-            border-radius: 6px;
-        }
+        .nav a { text-decoration: none; color: var(--muted); font-size: 14px; font-weight: 500; padding: 6px 12px; border-radius: 6px; }
         .nav a:hover, .nav a.active { background: var(--primary-soft); color: var(--primary); }
         .user-box { display: flex; align-items: center; gap: 10px; font-size: 13px; flex-wrap: wrap; }
-        .user-role {
-            background: #f1f5f9;
-            padding: 2px 8px;
-            border-radius: 999px;
-            font-weight: 600;
-            font-size: 11px;
-            text-transform: uppercase;
-            color: #334155;
-        }
-        .ap-lang-select {
-            background: #f8fafc;
-            border: 1px solid var(--border);
-            border-radius: 6px;
-            padding: 5px 8px;
-            font-size: 12px;
-            font-weight: 600;
-            color: #334155;
-            cursor: pointer;
-        }
-        .btn-logout {
-            border: 1px solid var(--border);
-            background: #fff;
-            padding: 5px 10px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 13px;
-        }
-        .container { max-width: 1440px; margin: 0 auto; padding: 20px 24px; }
-        .header-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 16px;
-            flex-wrap: wrap;
-            gap: 12px;
-        }
+        .user-role { background: #f1f5f9; padding: 2px 8px; border-radius: 999px; font-weight: 600; font-size: 11px; text-transform: uppercase; color: #334155; }
+        .ap-lang-select { background: #f8fafc; border: 1px solid var(--border); border-radius: 6px; padding: 5px 8px; font-size: 12px; font-weight: 600; color: #334155; cursor: pointer; }
+        .btn-logout { border: 1px solid var(--border); background: #fff; padding: 5px 10px; border-radius: 6px; cursor: pointer; font-size: 13px; }
+
+        .container { max-width: 1400px; margin: 0 auto; padding: 20px 24px; }
+        .header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 12px; }
         .header-row h1 { font-size: 22px; font-weight: 700; }
-        .header-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
-        .btn { border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-weight: 500; font-size: 13px; transition: opacity 0.15s; }
-        .btn:hover { opacity: 0.92; }
-        .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+        .btn { border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-weight: 500; font-size: 13px; }
         .btn-primary { background: var(--primary); color: #fff; }
-        .btn-success { background: var(--success); color: #fff; }
         .btn-danger { background: var(--danger); color: #fff; }
-        .btn-ai { background: #0f766e; color: #fff; font-weight: 600; }
         .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
-        .btn-sm { padding: 4px 7px; font-size: 12px; }
+        .btn-sm { padding: 4px 8px; font-size: 12px; }
 
-        .toolbar {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-            margin-bottom: 14px;
-            background: #fff;
-            border: 1px solid var(--border);
-            padding: 12px;
-            border-radius: 10px;
-        }
-        .toolbar input, .toolbar select {
-            padding: 7px 10px;
-            border: 1px solid var(--border);
-            border-radius: 6px;
-            font-size: 13px;
-            background: #fff;
-        }
-        .toolbar input { flex: 1; min-width: 220px; }
-
-        .pdf-status-bar {
-            display: none;
-            padding: 10px 14px;
-            margin-bottom: 14px;
-            border-radius: 8px;
-            font-size: 13px;
-            font-weight: 500;
-            border: 1px solid #bfdbfe;
-            background: #eff6ff;
-            color: #1e40af;
-        }
-        .pdf-status-bar.error {
-            border-color: #fca5a5;
-            background: #fee2e2;
-            color: #991b1b;
-        }
+        .toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; background: #fff; border: 1px solid var(--border); padding: 12px; border-radius: 10px; }
+        .toolbar input, .toolbar select { padding: 7px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; background: #fff; }
+        .toolbar input { flex: 1; min-width: 240px; }
 
         .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
         .table-wrap { overflow-x: auto; }
         table { width: 100%; border-collapse: collapse; font-size: 13px; }
         th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
         th { background: #f8fafc; color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; }
-        td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
-        .action-group { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
-
         .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
-        .b-pending { background: #fef3c7; color: #92400e; }
-        .b-approved { background: #dcfce7; color: #166534; }
-        .b-dispute { background: #fee2e2; color: #991b1b; }
-        .b-paid { background: #dbeafe; color: #1e40af; }
+        .b-active { background: #dcfce7; color: #166534; }
+        .b-inactive { background: #f1f5f9; color: #475569; }
         .empty { text-align: center; color: var(--muted); padding: 28px; }
 
-        .modal-backdrop {
-            position: fixed;
-            inset: 0;
-            background: rgba(15, 23, 42, 0.45);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            z-index: 1000;
-            padding: 16px;
-        }
+        .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); display: none; align-items: center; justify-content: center; z-index: 1000; padding: 16px; }
         .modal-backdrop.open { display: flex; }
-        .modal {
-            background: #fff;
-            border-radius: 12px;
-            width: 100%;
-            max-width: 860px;
-            max-height: 92vh;
-            overflow-y: auto;
-            padding: 20px;
-        }
-        .modal-lg { max-width: 1080px; }
-        .modal-sm { max-width: 560px; }
-        .modal-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 16px;
-            border-bottom: 1px solid var(--border);
-            padding-bottom: 10px;
-        }
-        .modal-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
-        .modal-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 16px; }
-        @media (max-width: 720px) { .modal-grid, .modal-grid-2 { grid-template-columns: 1fr; } }
+        .modal { background: #fff; border-radius: 12px; width: 100%; max-width: 680px; max-height: 92vh; overflow-y: auto; padding: 20px; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+        .modal-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+        @media (max-width: 600px) { .modal-grid { grid-template-columns: 1fr; } }
         .field label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
-        .field input, .field select, .field textarea {
-            width: 100%;
-            padding: 7px 10px;
-            border: 1px solid var(--border);
-            border-radius: 6px;
-            font-size: 13px;
-        }
-        .items-section { border-top: 1px solid var(--border); padding-top: 14px; margin-top: 8px; }
-        .modal-footer {
-            display: flex;
-            justify-content: flex-end;
-            gap: 10px;
-            margin-top: 18px;
-            border-top: 1px solid var(--border);
-            padding-top: 12px;
-        }
-        .vendor-alert {
-            background: #fef3c7;
-            border: 1px solid #fcd34d;
-            color: #92400e;
-            padding: 10px 12px;
-            border-radius: 8px;
-            font-size: 13px;
-            margin-bottom: 14px;
-            line-height: 1.45;
-        }
-        .batch-summary {
-            display: flex;
-            gap: 16px;
-            flex-wrap: wrap;
-            background: #f8fafc;
-            border: 1px solid var(--border);
-            padding: 10px 14px;
-            border-radius: 8px;
-            margin-bottom: 14px;
-            font-size: 13px;
-        }
+        .field input, .field select { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; }
+        .full { grid-column: 1 / -1; }
+        .modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; border-top: 1px solid var(--border); padding-top: 12px; }
     </style>
 </head>
-<body data-title-key="inv.title">
+<body data-title-key="ven.title">
     <header class="topbar">
         <div class="brand">
-            <img id="headerLogo" src="./APSmart.png" alt="AP-Smart" class="brand-logo" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';" />
-            <span style="display:none;">AP-Smart</span>
+            <span>AP-Smart</span>
             <span id="companyName" style="font-size:13px;font-weight:500;color:#64748b;"></span>
         </div>
         <nav class="nav">
             <a href="ap-dashboard.html" data-i18n="nav.dashboard">Tổng quan</a>
-            <a href="vendors.html" data-i18n="nav.vendors">Nhà cung cấp</a>
-            <a href="ap-invoices.html" class="active" data-i18n="nav.invoices">Hóa đơn đầu vào</a>
+            <a href="vendors.html" class="active" data-i18n="nav.vendors">Nhà cung cấp</a>
+            <a href="ap-invoices.html" data-i18n="nav.invoices">Hóa đơn đầu vào</a>
             <a href="payments.html" data-i18n="nav.payments">Thanh toán &amp; UNC</a>
         </nav>
         <div class="user-box">
@@ -245,208 +97,114 @@
 
     <main class="container">
         <div class="header-row">
-            <h1 data-i18n="inv.h1">Hóa đơn Đầu vào &amp; Duyệt chi</h1>
-            <div class="header-actions">
-                <label class="btn btn-ai btn-create" style="margin:0;">
-                    📄 Đọc PDF bằng AI (Nhiều file)
-                    <input type="file" id="pdfUploadInput" accept="application/pdf" multiple onchange="handlePdfUpload(event)" hidden />
-                </label>
-                <button class="btn btn-primary btn-create" onclick="openModal()" data-i18n="inv.createBtn">+ Nhập Hóa đơn</button>
-            </div>
+            <h1 data-i18n="ven.h1">Danh mục Nhà cung cấp</h1>
+            <button class="btn btn-primary btn-create" onclick="openModal()" data-i18n="ven.addBtn">+ Thêm Nhà cung cấp</button>
         </div>
 
-        <div id="pdfStatusBar" class="pdf-status-bar"></div>
-
         <div class="toolbar">
-            <input type="text" id="searchInput" data-i18n-ph="inv.searchPh" placeholder="Tìm số HĐ, tên NCC..." oninput="renderTable()" />
-            <select id="statusFilter" onchange="renderTable()">
-                <option value="" data-i18n="inv.allStatus">Tất cả trạng thái</option>
-                <option value="Chờ duyệt" data-i18n="inv.st.pending">Chờ duyệt</option>
-                <option value="Đã duyệt" data-i18n="inv.st.approved">Đã duyệt</option>
-                <option value="Đang thanh toán" data-i18n="inv.st.partial">Trả 1 phần</option>
-                <option value="Đã thanh toán" data-i18n="inv.st.paid">Hoàn tất</option>
-                <option value="Tranh chấp" data-i18n="inv.badge.disputed">Khiếu nại</option>
+            <input type="text" id="searchInput" data-i18n-ph="ven.searchPh" placeholder="Tìm mã NCC, tên, MST..." oninput="renderTable()" />
+            <select id="groupFilter" onchange="renderTable()">
+                <option value="" data-i18n="ven.allCat">Tất cả nhóm</option>
+                <option value="Nguyên vật liệu" data-i18n="ven.cat.raw">Nguyên vật liệu</option>
+                <option value="Vận chuyển / Logistics" data-i18n="ven.cat.log">Vận chuyển</option>
+                <option value="Dịch vụ / IT" data-i18n="ven.cat.srv">Dịch vụ</option>
+                <option value="Khác" data-i18n="ven.cat.ovh">Chi phí vận hành</option>
             </select>
-            <button class="btn btn-outline" onclick="loadData()" data-i18n="common.refresh">Làm mới</button>
+            <button class="btn btn-outline" onclick="loadVendors()" data-i18n="common.refresh">Làm mới</button>
         </div>
 
         <div class="card">
-            <div style="padding:12px 12px 0;">
-                <div data-ap-io-mount data-default-table="ap_invoices"></div>
-            </div>
             <div class="table-wrap">
+                
+                <div data-ap-io-mount data-default-table="ap_vendors"></div>
+
                 <table>
                     <thead>
                         <tr>
-                            <th data-i18n="inv.th.id">Số HĐ</th>
-                            <th data-i18n="inv.modal.invDate">Ngày HĐ</th>
-                            <th data-i18n="inv.th.due">Hạn TT</th>
-                            <th data-i18n="inv.th.vendor">Nhà cung cấp</th>
+                            <th data-i18n="ven.th.id">Mã NCC</th>
+                            <th data-i18n="ven.th.name">Nhà cung cấp</th>
                             <th>MST</th>
-                            <th class="num" data-i18n="inv.th.total">Tổng tiền</th>
-                            <th class="num" data-i18n="inv.badge.paid">Đã trả</th>
-                            <th class="num" data-i18n="inv.th.balance">Còn nợ</th>
-                            <th data-i18n="inv.th.status">Trạng thái</th>
-                            <th data-i18n="inv.th.action">Thao tác</th>
+                            <th data-i18n="ven.th.cat">Phân loại</th>
+                            <th data-i18n="ven.th.bank">Tài khoản thụ hưởng</th>
+                            <th data-i18n="ven.th.terms">Hạn nợ</th>
+                            <th data-i18n="ven.th.status">Trạng thái</th>
+                            <th data-i18n="ven.th.action">Thao tác</th>
                         </tr>
                     </thead>
-                    <tbody id="invoicesBody">
-                        <tr><td colspan="10" class="empty">...</td></tr>
+                    <tbody id="vendorsBody">
+                        <tr><td colspan="8" class="empty">...</td></tr>
                     </tbody>
                 </table>
             </div>
         </div>
     </main>
 
-    <!-- Modal Nhập / Xem trước 1 Hóa đơn -->
-    <div class="modal-backdrop" id="invoiceModal">
+    <div class="modal-backdrop" id="vendorModal">
         <div class="modal">
             <div class="modal-header">
-                <h2 id="modalTitle" style="font-size:17px;" data-i18n="inv.modal.title">Nhập Hóa đơn Đầu vào mới</h2>
+                <h2 id="modalTitle" style="font-size:17px;" data-i18n="ven.modal.addTitle">Thêm Nhà cung cấp</h2>
                 <button class="btn btn-outline btn-sm" onclick="closeModal()" data-i18n="common.close">Đóng</button>
             </div>
-            <form id="invoiceForm" onsubmit="saveInvoice(event)">
-                <input type="hidden" id="pdfUrlField" />
+            <form id="vendorForm" onsubmit="saveVendor(event)">
+                <input type="hidden" id="editId" />
                 <div class="modal-grid">
                     <div class="field">
-                        <label data-i18n="inv.modal.invNo">Số hóa đơn VAT</label>
-                        <input type="text" id="invoiceNo" required />
-                    </div>
-                    <div class="field">
-                        <label>Series</label>
-                        <input type="text" id="invoiceSeries" placeholder="1C26TAA" />
-                    </div>
-                    <div class="field">
-                        <label data-i18n="inv.modal.vendor">Nhà cung cấp</label>
-                        <select id="vendorSelect" required onchange="onVendorSelect()"></select>
-                    </div>
-                    <div class="field">
-                        <label data-i18n="inv.modal.invDate">Ngày hóa đơn</label>
-                        <input type="date" id="invoiceDate" required onchange="autoCalcDueDate()" />
-                    </div>
-                    <div class="field">
-                        <label data-i18n="inv.modal.dueDate">Hạn thanh toán</label>
-                        <input type="date" id="dueDate" required />
+                        <label data-i18n="ven.th.id">Mã NCC *</label>
+                        <input type="text" id="vendorCode" required placeholder="NCC001" />
                     </div>
                     <div class="field">
                         <label data-i18n="ven.modal.tax">Mã số thuế</label>
-                        <input type="text" id="vendorTaxCode" />
+                        <input type="text" id="taxCode" />
+                    </div>
+                    <div class="field full">
+                        <label data-i18n="ven.modal.name">Tên Nhà cung cấp *</label>
+                        <input type="text" id="vendorName" required />
                     </div>
                     <div class="field">
-                        <label data-i18n="inv.modal.sub">Tiền hàng trước thuế</label>
-                        <input type="number" step="0.01" id="subtotal" value="0" oninput="calcTotal()" />
+                        <label data-i18n="ven.modal.cat">Nhóm NCC</label>
+                        <select id="vendorGroup">
+                            <option value="Nguyên vật liệu" data-i18n="ven.cat.raw">Nguyên vật liệu</option>
+                            <option value="Vận chuyển / Logistics" data-i18n="ven.cat.log">Vận chuyển</option>
+                            <option value="Dịch vụ / IT" data-i18n="ven.cat.srv">Dịch vụ</option>
+                            <option value="Khác" selected data-i18n="ven.cat.ovh">Chi phí vận hành</option>
+                        </select>
                     </div>
                     <div class="field">
-                        <label>VAT (%)</label>
-                        <input type="number" step="0.01" id="vatRate" value="8" oninput="calcTotal()" />
+                        <label data-i18n="ven.modal.terms">Số ngày công nợ</label>
+                        <input type="number" id="paymentTerms" value="30" min="0" />
                     </div>
                     <div class="field">
-                        <label data-i18n="inv.modal.total">Tổng cộng</label>
-                        <input type="number" step="0.01" id="totalAmount" required />
+                        <label data-i18n="ven.modal.bank">Ngân hàng</label>
+                        <input type="text" id="bankName" />
                     </div>
-                </div>
-                <div class="field" style="margin-bottom:12px;">
-                    <label data-i18n="inv.modal.desc">Ghi chú</label>
-                    <textarea id="notes" rows="2"></textarea>
-                </div>
-                <div class="items-section">
-                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-                        <strong style="font-size:13px;">Chi tiết dòng hàng (ap_invoice_items)</strong>
-                        <button type="button" class="btn btn-outline btn-sm" onclick="addItemRow()">+ Row</button>
+                    <div class="field">
+                        <label data-i18n="ven.modal.bin">Mã BIN VietQR</label>
+                        <input type="text" id="bankBin" placeholder="970436" />
                     </div>
-                    <div class="table-wrap">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th data-i18n="inv.modal.desc">Diễn giải</th>
-                                    <th style="width:90px;">Qty</th>
-                                    <th style="width:130px;">Price</th>
-                                    <th style="width:130px;" class="num" data-i18n="inv.th.total">Total</th>
-                                    <th style="width:45px;"></th>
-                                </tr>
-                            </thead>
-                            <tbody id="itemsBody"></tbody>
-                        </table>
+                    <div class="field">
+                        <label data-i18n="ven.modal.acc">Số tài khoản</label>
+                        <input type="text" id="bankAccount" />
+                    </div>
+                    <div class="field">
+                        <label>Account Holder</label>
+                        <input type="text" id="accountHolder" />
+                    </div>
+                    <div class="field">
+                        <label data-i18n="ven.modal.person">Người liên hệ</label>
+                        <input type="text" id="contactName" />
+                    </div>
+                    <div class="field">
+                        <label data-i18n="ven.modal.phone">Số điện thoại</label>
+                        <input type="text" id="phone" />
+                    </div>
+                    <div class="field full">
+                        <label data-i18n="ven.modal.email">Email</label>
+                        <input type="email" id="email" />
                     </div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-outline" onclick="closeModal()" data-i18n="common.cancel">Hủy</button>
-                    <button type="submit" class="btn btn-primary" data-i18n="inv.modal.saveBtn">Lưu Hóa đơn</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- Modal Xem trước & Lưu Hàng loạt PDF -->
-    <div class="modal-backdrop" id="batchPdfModal">
-        <div class="modal modal-lg">
-            <div class="modal-header">
-                <h2 style="font-size:17px;">Kết quả đọc hàng loạt hóa đơn PDF</h2>
-                <button class="btn btn-outline btn-sm" onclick="closeBatchModal()">Đóng</button>
-            </div>
-            <div id="batchSummary" class="batch-summary"></div>
-            <div class="table-wrap">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>File PDF</th>
-                            <th>Số HĐ / Ký hiệu</th>
-                            <th>Ngày HĐ</th>
-                            <th>Nhà cung cấp / MST</th>
-                            <th class="num">Tổng tiền</th>
-                            <th>Số dòng</th>
-                            <th>Trạng thái</th>
-                            <th>Thao tác</th>
-                        </tr>
-                    </thead>
-                    <tbody id="batchResultsBody"></tbody>
-                </table>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-outline" onclick="closeBatchModal()">Đóng</button>
-                <button type="button" id="btnSaveAllBatch" class="btn btn-success" onclick="saveAllReadyBatch()">Lưu tất cả hóa đơn sẵn sàng</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Modal Tự động bật khi PDF có Nhà cung cấp chưa tồn tại -->
-    <div class="modal-backdrop" id="quickVendorModal">
-        <div class="modal modal-sm">
-            <div class="modal-header">
-                <h2 style="font-size:16px;">Tạo nhanh Nhà cung cấp mới</h2>
-                <button class="btn btn-outline btn-sm" onclick="closeQuickVendorModal()">Đóng</button>
-            </div>
-            <div id="quickVendorAlert" class="vendor-alert"></div>
-            <form id="quickVendorForm" onsubmit="saveQuickVendor(event)">
-                <div class="modal-grid-2">
-                    <div class="field">
-                        <label>Mã NCC (vendor_code) *</label>
-                        <input type="text" id="qvCode" required placeholder="VD: NCC-012" />
-                    </div>
-                    <div class="field">
-                        <label>Mã số thuế (tax_code)</label>
-                        <input type="text" id="qvTaxCode" />
-                    </div>
-                    <div class="field" style="grid-column: 1 / -1;">
-                        <label>Tên Nhà cung cấp *</label>
-                        <input type="text" id="qvName" required />
-                    </div>
-                    <div class="field">
-                        <label>Nhóm NCC</label>
-                        <input type="text" id="qvGroup" value="Khác" />
-                    </div>
-                    <div class="field">
-                        <label>Số ngày nợ (Payment Terms)</label>
-                        <input type="number" id="qvTerms" value="30" />
-                    </div>
-                    <div class="field" style="grid-column: 1 / -1;">
-                        <label>Số tài khoản ngân hàng (nếu có trên HĐ)</label>
-                        <input type="text" id="qvBankAcc" />
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-outline" onclick="closeQuickVendorModal()">Hủy</button>
-                    <button type="submit" class="btn btn-success">Lưu vào ap_vendors &amp; Tiếp tục</button>
+                    <button type="submit" class="btn btn-primary" data-i18n="ven.modal.saveBtn">Lưu</button>
                 </div>
             </form>
         </div>
@@ -458,620 +216,130 @@
     <script src="i18n_2.js"></script>
 
     <script>
-        let allInvoices = [];
         let allVendors = [];
-        let pendingParsedPdf = null;
-        let pendingPdfFilePath = null;
-        let pendingBatchIndex = null;
-        let batchItems = [];
 
-        function fmtMoney(val) {
-            return Number(val || 0).toLocaleString('vi-VN') + ' ₫';
-        }
-
-        function setPdfStatus(msg, isError = false) {
-            const bar = document.getElementById('pdfStatusBar');
-            if (!msg) {
-                bar.style.display = 'none';
-                return;
-            }
-            bar.textContent = msg;
-            bar.className = isError ? 'pdf-status-bar error' : 'pdf-status-bar';
-            bar.style.display = 'block';
-        }
-
-        function getStatusInfo(status) {
-            if (status === 'Đã duyệt') return { cls: 'b-approved', text: window.t('inv.badge.approved') };
-            if (status === 'Tranh chấp') return { cls: 'b-dispute', text: window.t('inv.badge.disputed') };
-            if (status === 'Đã thanh toán') return { cls: 'b-paid', text: window.t('inv.badge.paid') };
-            if (status === 'Đang thanh toán') return { cls: 'b-pending', text: window.t('inv.badge.partial') };
-            return { cls: 'b-pending', text: window.t('inv.badge.pending') };
-        }
-
-        function renderVendorDropdown(selectedCode = '') {
-            const sel = document.getElementById('vendorSelect');
-            sel.innerHTML = `<option value="">${window.t('inv.modal.selectVendor')}</option>` +
-                allVendors.map(v => `<option value="${v.vendor_code}" ${v.vendor_code === selectedCode ? 'selected' : ''}>${v.vendor_code} — ${v.vendor_name}</option>`).join('');
-        }
-
-        async function loadData() {
+        async function loadVendors() {
             await window.apAuthReady;
             const sb = window.apAuth.getClient();
             const companyId = window.apAuth.getCompanyId();
             if (!sb || !companyId) return;
 
-            const [invRes, venRes] = await Promise.all([
-                sb.from('ap_invoices').select('*').eq('company_id', companyId).order('created_at', { ascending: false }),
-                sb.from('ap_vendors').select('*').eq('company_id', companyId).eq('is_active', true).order('vendor_name')
-            ]);
-
-            if (invRes.error) {
-                document.getElementById('invoicesBody').innerHTML =
-                    `<tr><td colspan="10" class="empty">${invRes.error.message}</td></tr>`;
+            const { data, error } = await sb.from('ap_vendors').select('*').eq('company_id', companyId).order('vendor_code');
+            if (error) {
+                document.getElementById('vendorsBody').innerHTML = `<tr><td colspan="8" class="empty">${error.message}</td></tr>`;
                 return;
             }
-            allInvoices = invRes.data || [];
-            allVendors = venRes.data || [];
-
-            renderVendorDropdown();
+            allVendors = data || [];
             renderTable();
         }
 
         function renderTable() {
             const q = (document.getElementById('searchInput').value || '').toLowerCase();
-            const st = document.getElementById('statusFilter').value;
-            const canApprove = window.apAuth.canApprove();
+            const grp = document.getElementById('groupFilter').value;
             const canEdit = window.apAuth.canEdit();
 
-            const filtered = allInvoices.filter(inv => {
-                if (st && inv.status !== st) return false;
+            const filtered = allVendors.filter(v => {
+                if (grp && v.vendor_group !== grp) return false;
                 if (q) {
-                    const hay = `${inv.invoice_no} ${inv.vendor_name} ${inv.vendor_code} ${inv.vendor_tax_code || ''}`.toLowerCase();
+                    const hay = `${v.vendor_code} ${v.vendor_name} ${v.tax_code || ''} ${v.bank_account || ''}`.toLowerCase();
                     if (!hay.includes(q)) return false;
                 }
                 return true;
             });
 
-            const body = document.getElementById('invoicesBody');
+            const body = document.getElementById('vendorsBody');
             if (!filtered.length) {
-                body.innerHTML = `<tr><td colspan="10" class="empty">${window.t('inv.emptyTitle')}</td></tr>`;
+                body.innerHTML = `<tr><td colspan="8" class="empty">${window.t('ven.emptyTitle')}</td></tr>`;
                 return;
             }
 
-            body.innerHTML = filtered.map(inv => {
-                const rem = Number(inv.remaining_amount ?? (inv.total_amount - inv.paid_amount));
-                const si = getStatusInfo(inv.status);
-                return `
-                    <tr>
-                        <td><strong>${inv.invoice_no}</strong>${inv.invoice_series ? `<div style="font-size:11px;color:#64748b;">${inv.invoice_series}</div>` : ''}</td>
-                        <td>${inv.invoice_date || ''}</td>
-                        <td>${inv.due_date || ''}</td>
-                        <td>${inv.vendor_name}</td>
-                        <td>${inv.vendor_tax_code || ''}</td>
-                        <td class="num">${fmtMoney(inv.total_amount)}</td>
-                        <td class="num">${fmtMoney(inv.paid_amount)}</td>
-                        <td class="num"><strong>${fmtMoney(rem)}</strong></td>
-                        <td><span class="badge ${si.cls}">${si.text}</span></td>
-                        <td>
-                            <div class="action-group">
-                                ${canApprove && inv.approval_status === 'pending' ? `<button class="btn btn-success btn-sm btn-approve" onclick="approveInvoice('${inv.id}')">${window.t('inv.btn.approve')}</button>` : ''}
-                                ${canEdit ? `<button class="btn btn-outline btn-sm btn-edit" onclick="disputeInvoice('${inv.id}')">${window.t('inv.badge.disputed')}</button>` : ''}
-                                ${canEdit ? `<button class="btn btn-danger btn-sm btn-delete" onclick="deleteInvoice('${inv.id}', '${inv.invoice_no}')">${window.t('common.clear')}</button>` : ''}
-                            </div>
-                        </td>
-                    </tr>
-                `;
-            }).join('');
+            body.innerHTML = filtered.map(v => `
+                <tr>
+                    <td><strong>${v.vendor_code}</strong></td>
+                    <td>${v.vendor_name}</td>
+                    <td>${v.tax_code || ''}</td>
+                    <td>${v.vendor_group || ''}</td>
+                    <td>${v.bank_account ? `${v.bank_name || v.bank_bin || ''} — ${v.bank_account}` : window.t('ven.noBank')}</td>
+                    <td>${v.payment_terms_days ?? 30} ${window.t('common.days')}</td>
+                    <td><span class="badge ${v.is_active ? 'b-active' : 'b-inactive'}">${v.is_active ? window.t('ven.st.active') : window.t('ven.st.inactive')}</span></td>
+                    <td>
+                        ${canEdit ? `<button class="btn btn-outline btn-sm btn-edit" onclick="openModal('${v.id}')">${window.t('ven.editBtn')}</button>` : ''}
+                        ${canEdit ? `<button class="btn btn-danger btn-sm btn-delete" onclick="deleteVendor('${v.id}', '${v.vendor_code}')">${window.t('common.clear')}</button>` : ''}
+                    </td>
+                </tr>
+            `).join('');
         }
 
-        // ====== LUỒNG UPLOAD NHIỀU PDF & ĐỌC BẰNG AI (BATCH) ======
-        async function handlePdfUpload(event) {
-            const files = Array.from(event.target.files || []);
-            if (!files.length) return;
-            event.target.value = '';
-
-            const sb = window.apAuth.getClient();
-            const companyId = window.apAuth.getCompanyId();
-            if (!sb || !companyId) return setPdfStatus('Vui lòng đăng nhập lại.', true);
-
-            // Nếu chỉ chọn 1 file thì giữ nguyên trải nghiệm mở thẳng form xem trước
-            if (files.length === 1) {
-                const file = files[0];
-                try {
-                    setPdfStatus(`Đang tải file "${file.name}" lên Supabase...`);
-                    const { parsed, filePath } = await uploadAndParseOnePdf(sb, companyId, file);
-                    setPdfStatus('');
-                    const taxCode = (parsed.vendor?.tax_code || '').trim();
-                    const matched = taxCode ? allVendors.find(v => (v.tax_code || '').trim() === taxCode) : null;
-                    if (matched) {
-                        fillInvoiceFromPdf(parsed, matched, filePath);
-                    } else {
-                        pendingParsedPdf = parsed;
-                        pendingPdfFilePath = filePath;
-                        pendingBatchIndex = null;
-                        openQuickVendorModal(parsed.vendor || {});
-                    }
-                } catch (err) {
-                    console.error('[PDF Parse]', err);
-                    setPdfStatus('Lỗi đọc hóa đơn PDF: ' + err.message, true);
-                }
-                return;
-            }
-
-            // Nếu chọn từ 2 file trở lên -> chạy tuần tự & gom vào bảng Batch
-            batchItems = [];
-            let okCount = 0;
-            let errCount = 0;
-
-            for (let i = 0; i < files.length; i++) {
-                const file = files[i];
-                setPdfStatus(`Đang xử lý file ${i + 1}/${files.length}: "${file.name}"... (Đã xong: ${okCount}, Lỗi: ${errCount})`);
-                try {
-                    const { parsed, filePath } = await uploadAndParseOnePdf(sb, companyId, file);
-                    const taxCode = (parsed.vendor?.tax_code || '').trim();
-                    const matched = taxCode ? allVendors.find(v => (v.tax_code || '').trim() === taxCode) : null;
-                    batchItems.push({
-                        fileName: file.name,
-                        filePath,
-                        parsed,
-                        vendor: matched || null,
-                        status: matched ? 'ready' : 'missing_vendor',
-                        error: null
-                    });
-                    okCount++;
-                } catch (err) {
-                    batchItems.push({
-                        fileName: file.name,
-                        filePath: null,
-                        parsed: null,
-                        vendor: null,
-                        status: 'error',
-                        error: err.message
-                    });
-                    errCount++;
+        function openModal(id = null) {
+            document.getElementById('vendorForm').reset();
+            document.getElementById('editId').value = id || '';
+            document.getElementById('modalTitle').textContent = id ? window.t('ven.modal.editTitle') : window.t('ven.modal.addTitle');
+            if (id) {
+                const v = allVendors.find(x => x.id === id);
+                if (v) {
+                    document.getElementById('vendorCode').value = v.vendor_code || '';
+                    document.getElementById('vendorName').value = v.vendor_name || '';
+                    document.getElementById('taxCode').value = v.tax_code || '';
+                    document.getElementById('vendorGroup').value = v.vendor_group || 'Khác';
+                    document.getElementById('paymentTerms').value = v.payment_terms_days ?? 30;
+                    document.getElementById('bankName').value = v.bank_name || '';
+                    document.getElementById('bankBin').value = v.bank_bin || '';
+                    document.getElementById('bankAccount').value = v.bank_account || '';
+                    document.getElementById('accountHolder').value = v.account_holder || '';
+                    document.getElementById('contactName').value = v.contact_name || '';
+                    document.getElementById('phone').value = v.phone || '';
+                    document.getElementById('email').value = v.email || '';
                 }
             }
-
-            setPdfStatus('');
-            renderBatchModal();
-            document.getElementById('batchPdfModal').classList.add('open');
-        }
-
-        async function uploadAndParseOnePdf(sb, companyId, file) {
-            const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
-            const filePath = `${companyId}/${Date.now()}_${Math.random().toString(36).slice(2, 6)}_${safeName}`;
-
-            const { error: upErr } = await sb.storage
-                .from('ap-invoices')
-                .upload(filePath, file, { contentType: 'application/pdf', upsert: false });
-            if (upErr) throw new Error('Lỗi upload Storage: ' + upErr.message);
-
-            const resp = await fetch('/api/parse-invoice', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ filePath })
-            });
-
-            const text = await resp.text();
-            let result = null;
-            try { result = JSON.parse(text); } catch (_) {}
-
-            if (!resp.ok || !result?.ok) {
-                throw new Error(result?.error || `HTTP ${resp.status}: ${text.slice(0, 120)}`);
-            }
-            return { parsed: result.data, filePath };
-        }
-
-        function renderBatchModal() {
-            const readyCount = batchItems.filter(x => x.status === 'ready').length;
-            const missCount = batchItems.filter(x => x.status === 'missing_vendor').length;
-            const savedCount = batchItems.filter(x => x.status === 'saved').length;
-            const errCount = batchItems.filter(x => x.status === 'error').length;
-
-            document.getElementById('batchSummary').innerHTML = `
-                <span><strong>Tổng file:</strong> ${batchItems.length}</span>
-                <span style="color:#166534;"><strong>Sẵn sàng lưu:</strong> ${readyCount}</span>
-                <span style="color:#92400e;"><strong>Thiếu NCC:</strong> ${missCount}</span>
-                <span style="color:#1e40af;"><strong>Đã lưu:</strong> ${savedCount}</span>
-                <span style="color:#991b1b;"><strong>Lỗi:</strong> ${errCount}</span>
-            `;
-
-            const btnAll = document.getElementById('btnSaveAllBatch');
-            btnAll.disabled = readyCount === 0;
-            btnAll.textContent = `Lưu tất cả hóa đơn sẵn sàng (${readyCount})`;
-
-            const body = document.getElementById('batchResultsBody');
-            body.innerHTML = batchItems.map((it, idx) => {
-                if (it.status === 'error') {
-                    return `
-                        <tr>
-                            <td>${it.fileName}</td>
-                            <td colspan="5" style="color:#991b1b;white-space:normal;">${it.error}</td>
-                            <td><span class="badge b-dispute">Lỗi đọc</span></td>
-                            <td>—</td>
-                        </tr>
-                    `;
-                }
-                const inv = it.parsed?.invoice || {};
-                const ven = it.vendor || it.parsed?.vendor || {};
-                const total = Number(inv.total_amount || (Number(inv.subtotal || 0) + Number(inv.vat_amount || 0)));
-                const lineCount = (it.parsed?.items || []).length;
-
-                let badgeHtml = `<span class="badge b-approved">Sẵn sàng</span>`;
-                let actionHtml = `<button class="btn btn-outline btn-sm" onclick="openBatchItemForm(${idx})">Xem/Sửa</button>`;
-                if (it.status === 'missing_vendor') {
-                    badgeHtml = `<span class="badge b-pending">Chưa có NCC</span>`;
-                    actionHtml = `<button class="btn btn-primary btn-sm" onclick="openQuickVendorForBatch(${idx})">+ Tạo NCC</button>`;
-                } else if (it.status === 'saved') {
-                    badgeHtml = `<span class="badge b-paid">Đã lưu</span>`;
-                    actionHtml = `—`;
-                }
-
-                return `
-                    <tr>
-                        <td title="${it.fileName}">${it.fileName.length > 26 ? it.fileName.slice(0, 24) + '…' : it.fileName}</td>
-                        <td><strong>${inv.invoice_no || '—'}</strong><div style="font-size:11px;color:#64748b;">${inv.serial || ''}</div></td>
-                        <td>${inv.invoice_date || '—'}</td>
-                        <td>${ven.vendor_name || '—'}<div style="font-size:11px;color:#64748b;">MST: ${ven.tax_code || '—'}</div></td>
-                        <td class="num"><strong>${fmtMoney(total)}</strong></td>
-                        <td class="num">${lineCount}</td>
-                        <td>${badgeHtml}</td>
-                        <td>${actionHtml}</td>
-                    </tr>
-                `;
-            }).join('');
-        }
-
-        function closeBatchModal() {
-            document.getElementById('batchPdfModal').classList.remove('open');
-        }
-
-        function openQuickVendorForBatch(idx) {
-            const it = batchItems[idx];
-            if (!it) return;
-            pendingBatchIndex = idx;
-            pendingParsedPdf = null;
-            pendingPdfFilePath = null;
-            openQuickVendorModal(it.parsed?.vendor || {});
-        }
-
-        function openBatchItemForm(idx) {
-            const it = batchItems[idx];
-            if (!it || !it.vendor) return;
-            closeBatchModal();
-            fillInvoiceFromPdf(it.parsed, it.vendor, it.filePath);
-        }
-
-        async function saveAllReadyBatch() {
-            const sb = window.apAuth.getClient();
-            const companyId = window.apAuth.getCompanyId();
-            const btnAll = document.getElementById('btnSaveAllBatch');
-            btnAll.disabled = true;
-            btnAll.textContent = 'Đang lưu...';
-
-            for (let i = 0; i < batchItems.length; i++) {
-                const it = batchItems[i];
-                if (it.status !== 'ready' || !it.vendor) continue;
-                try {
-                    const inv = it.parsed?.invoice || {};
-                    const v = it.vendor;
-                    const invDate = inv.invoice_date || new Date().toISOString().split('T')[0];
-                    const term = Number(v.payment_terms_days || 30);
-                    const dt = new Date(invDate);
-                    dt.setDate(dt.getDate() + term);
-                    const dueDate = dt.toISOString().split('T')[0];
-
-                    const sub = Number(inv.subtotal || 0);
-                    const vat = Number(inv.vat_amount || 0);
-                    const total = Number(inv.total_amount || sub + vat);
-                    const vatRate = sub > 0 ? Math.round((vat / sub) * 100) : 0;
-
-                    const payload = {
-                        company_id: companyId,
-                        invoice_no: String(inv.invoice_no || '').trim(),
-                        invoice_series: inv.serial || null,
-                        invoice_date: invDate,
-                        due_date: dueDate,
-                        vendor_code: v.vendor_code,
-                        vendor_name: v.vendor_name,
-                        vendor_tax_code: v.tax_code || it.parsed?.vendor?.tax_code || null,
-                        vendor_group: v.vendor_group || 'Khác',
-                        subtotal: sub,
-                        vat_rate: vatRate,
-                        vat_amount: Math.max(0, total - sub),
-                        total_amount: total,
-                        pdf_url: it.filePath,
-                        created_by: window.AP_AUTH?.email || null
-                    };
-
-                    const { data: inserted, error } = await sb.from('ap_invoices').insert(payload).select().single();
-                    if (error) throw error;
-
-                    const itemRows = (it.parsed?.items || []).map((row, idx) => ({
-                        company_id: companyId,
-                        invoice_id: inserted.id,
-                        line_no: idx + 1,
-                        description: row.description || '',
-                        quantity: Number(row.quantity || 1),
-                        unit_price: Number(row.unit_price || 0),
-                        amount: Number(row.amount || (Number(row.quantity || 1) * Number(row.unit_price || 0))),
-                        total_line_amount: Number(row.amount || (Number(row.quantity || 1) * Number(row.unit_price || 0)))
-                    })).filter(r => r.description);
-
-                    if (itemRows.length) await sb.from('ap_invoice_items').insert(itemRows);
-                    it.status = 'saved';
-                } catch (err) {
-                    it.status = 'error';
-                    it.error = 'Lỗi lưu DB: ' + err.message;
-                }
-            }
-
-            renderBatchModal();
-            loadData();
-        }
-
-        function openQuickVendorModal(vendorInfo) {
-            const autoCode = 'NCC-' + String(allVendors.length + 1).padStart(3, '0');
-            document.getElementById('qvCode').value = autoCode;
-            document.getElementById('qvTaxCode').value = vendorInfo.tax_code || '';
-            document.getElementById('qvName').value = vendorInfo.vendor_name || '';
-            document.getElementById('qvGroup').value = 'Khác';
-            document.getElementById('qvTerms').value = 30;
-            document.getElementById('qvBankAcc').value = vendorInfo.bank_account || '';
-
-            document.getElementById('quickVendorAlert').textContent =
-                `Chưa tìm thấy nhà cung cấp có MST "${vendorInfo.tax_code || 'không rõ'}" trong hệ thống. Vui lòng kiểm tra thông tin dưới đây và bấm Lưu để thêm vào ap_vendors trước khi lưu hóa đơn.`;
-            document.getElementById('quickVendorModal').classList.add('open');
-        }
-
-        function closeQuickVendorModal() {
-            document.getElementById('quickVendorModal').classList.remove('open');
-        }
-
-        async function saveQuickVendor(e) {
-            e.preventDefault();
-            const sb = window.apAuth.getClient();
-            const companyId = window.apAuth.getCompanyId();
-
-            const payload = {
-                company_id: companyId,
-                vendor_code: document.getElementById('qvCode').value.trim(),
-                vendor_name: document.getElementById('qvName').value.trim(),
-                tax_code: document.getElementById('qvTaxCode').value.trim() || null,
-                vendor_group: document.getElementById('qvGroup').value.trim() || 'Khác',
-                payment_terms_days: Number(document.getElementById('qvTerms').value || 30),
-                is_active: true
-            };
-
-            const bankAcc = document.getElementById('qvBankAcc').value.trim();
-            if (bankAcc) payload.bank_account = bankAcc;
-
-            const { data: newVendor, error } = await sb
-                .from('ap_vendors')
-                .insert(payload)
-                .select()
-                .single();
-
-            if (error) return alert('Lỗi tạo NCC: ' + error.message);
-
-            allVendors.push(newVendor);
-            renderVendorDropdown(newVendor.vendor_code);
-            closeQuickVendorModal();
-
-            // Nếu tạo NCC từ bảng Batch -> tự cập nhật mọi dòng cùng MST sang 'ready'
-            if (pendingBatchIndex !== null) {
-                const newTax = (newVendor.tax_code || '').trim();
-                batchItems.forEach(it => {
-                    if (it.status === 'missing_vendor') {
-                        const itTax = (it.parsed?.vendor?.tax_code || '').trim();
-                        if ((newTax && itTax === newTax) || it === batchItems[pendingBatchIndex]) {
-                            it.vendor = newVendor;
-                            it.status = 'ready';
-                        }
-                    }
-                });
-                pendingBatchIndex = null;
-                renderBatchModal();
-                return;
-            }
-
-            if (pendingParsedPdf) {
-                fillInvoiceFromPdf(pendingParsedPdf, newVendor, pendingPdfFilePath);
-                pendingParsedPdf = null;
-                pendingPdfFilePath = null;
-            }
-        }
-
-        function fillInvoiceFromPdf(parsed, vendor, filePath) {
-            openModal();
-            const inv = parsed.invoice || {};
-            document.getElementById('pdfUrlField').value = filePath || '';
-            document.getElementById('invoiceNo').value = inv.invoice_no || '';
-            document.getElementById('invoiceSeries').value = inv.serial || '';
-            document.getElementById('vendorSelect').value = vendor.vendor_code;
-            document.getElementById('vendorTaxCode').value = vendor.tax_code || parsed.vendor?.tax_code || '';
-            if (inv.invoice_date) document.getElementById('invoiceDate').value = inv.invoice_date;
-            autoCalcDueDate(vendor.payment_terms_days || 30);
-
-            const sub = Number(inv.subtotal || 0);
-            const vat = Number(inv.vat_amount || 0);
-            const total = Number(inv.total_amount || sub + vat);
-            document.getElementById('subtotal').value = sub;
-            document.getElementById('vatRate').value = sub > 0 ? Math.round((vat / sub) * 100) : 0;
-            document.getElementById('totalAmount').value = total;
-
-            const body = document.getElementById('itemsBody');
-            body.innerHTML = '';
-            const items = parsed.items || [];
-            if (items.length) {
-                items.forEach(it => {
-                    addItemRow(it.description || '', it.quantity || 1, it.unit_price || 0);
-                });
-            } else {
-                addItemRow();
-            }
-            recalcItems(false);
-        }
-
-        // ====== MODAL HÓA ĐƠN ======
-        function openModal() {
-            document.getElementById('invoiceForm').reset();
-            document.getElementById('pdfUrlField').value = '';
-            document.getElementById('itemsBody').innerHTML = '';
-            document.getElementById('invoiceDate').value = new Date().toISOString().split('T')[0];
-            autoCalcDueDate();
-            addItemRow();
-            document.getElementById('invoiceModal').classList.add('open');
+            document.getElementById('vendorModal').classList.add('open');
         }
 
         function closeModal() {
-            document.getElementById('invoiceModal').classList.remove('open');
+            document.getElementById('vendorModal').classList.remove('open');
         }
 
-        function onVendorSelect() {
-            const v = allVendors.find(x => x.vendor_code === document.getElementById('vendorSelect').value);
-            if (v) {
-                document.getElementById('vendorTaxCode').value = v.tax_code || '';
-                autoCalcDueDate(v.payment_terms_days || 30);
-            }
-        }
-
-        function autoCalcDueDate(days) {
-            const dStr = document.getElementById('invoiceDate').value;
-            if (!dStr) return;
-            const v = allVendors.find(x => x.vendor_code === document.getElementById('vendorSelect').value);
-            const term = Number(days ?? v?.payment_terms_days ?? 30);
-            const dt = new Date(dStr);
-            dt.setDate(dt.getDate() + term);
-            document.getElementById('dueDate').value = dt.toISOString().split('T')[0];
-        }
-
-        function calcTotal() {
-            const sub = Number(document.getElementById('subtotal').value || 0);
-            const rate = Number(document.getElementById('vatRate').value || 0);
-            document.getElementById('totalAmount').value = Math.round(sub * (1 + rate / 100));
-        }
-
-        function addItemRow(desc = '', qty = 1, price = 0) {
-            const tr = document.createElement('tr');
-            tr.innerHTML = `
-                <td><input type="text" class="item-desc" value="${String(desc).replace(/"/g, '&quot;')}" style="width:100%;padding:5px;border:1px solid #e2e8f0;border-radius:4px;" /></td>
-                <td><input type="number" class="item-qty" value="${qty}" step="0.01" oninput="recalcItems(true)" style="width:100%;padding:5px;border:1px solid #e2e8f0;border-radius:4px;" /></td>
-                <td><input type="number" class="item-price" value="${price}" step="0.01" oninput="recalcItems(true)" style="width:100%;padding:5px;border:1px solid #e2e8f0;border-radius:4px;" /></td>
-                <td class="num item-amt">${(qty * price).toLocaleString('vi-VN')}</td>
-                <td><button type="button" class="btn btn-outline btn-sm" onclick="this.closest('tr').remove();recalcItems(true);">×</button></td>
-            `;
-            document.getElementById('itemsBody').appendChild(tr);
-        }
-
-        function recalcItems(updateHeader = true) {
-            let sum = 0;
-            document.querySelectorAll('#itemsBody tr').forEach(tr => {
-                const qty = Number(tr.querySelector('.item-qty').value || 0);
-                const price = Number(tr.querySelector('.item-price').value || 0);
-                const amt = qty * price;
-                tr.querySelector('.item-amt').textContent = amt.toLocaleString('vi-VN');
-                sum += amt;
-            });
-            if (updateHeader && sum > 0) {
-                document.getElementById('subtotal').value = sum;
-                calcTotal();
-            }
-        }
-
-        async function saveInvoice(e) {
+        async function saveVendor(e) {
             e.preventDefault();
             const sb = window.apAuth.getClient();
             const companyId = window.apAuth.getCompanyId();
-            const vCode = document.getElementById('vendorSelect').value;
-            const v = allVendors.find(x => x.vendor_code === vCode);
-            const sub = Number(document.getElementById('subtotal').value || 0);
-            const vatRate = Number(document.getElementById('vatRate').value || 0);
-            const total = Number(document.getElementById('totalAmount').value || 0);
-            const pdfUrl = document.getElementById('pdfUrlField').value.trim() || null;
-
+            const editId = document.getElementById('editId').value;
             const payload = {
                 company_id: companyId,
-                invoice_no: document.getElementById('invoiceNo').value.trim(),
-                invoice_series: document.getElementById('invoiceSeries').value.trim() || null,
-                invoice_date: document.getElementById('invoiceDate').value,
-                due_date: document.getElementById('dueDate').value,
-                vendor_code: vCode,
-                vendor_name: v ? v.vendor_name : vCode,
-                vendor_tax_code: document.getElementById('vendorTaxCode').value.trim() || null,
-                vendor_group: v ? (v.vendor_group || 'Khác') : 'Khác',
-                subtotal: sub,
-                vat_rate: vatRate,
-                vat_amount: Math.max(0, total - sub),
-                total_amount: total,
-                notes: document.getElementById('notes').value.trim() || null,
-                created_by: window.AP_AUTH?.email || null
+                vendor_code: document.getElementById('vendorCode').value.trim(),
+                vendor_name: document.getElementById('vendorName').value.trim(),
+                tax_code: document.getElementById('taxCode').value.trim() || null,
+                vendor_group: document.getElementById('vendorGroup').value,
+                payment_terms_days: Number(document.getElementById('paymentTerms').value || 30),
+                bank_name: document.getElementById('bankName').value.trim() || null,
+                bank_bin: document.getElementById('bankBin').value.trim() || null,
+                bank_account: document.getElementById('bankAccount').value.trim() || null,
+                account_holder: document.getElementById('accountHolder').value.trim() || null,
+                contact_name: document.getElementById('contactName').value.trim() || null,
+                phone: document.getElementById('phone').value.trim() || null,
+                email: document.getElementById('email').value.trim() || null,
+                updated_at: new Date().toISOString()
             };
-            if (pdfUrl) payload.pdf_url = pdfUrl;
-
-            const { data: inserted, error } = await sb.from('ap_invoices').insert(payload).select().single();
-            if (error) return alert(error.message);
-
-            const itemRows = [];
-            document.querySelectorAll('#itemsBody tr').forEach((tr, idx) => {
-                const desc = tr.querySelector('.item-desc').value.trim();
-                const qty = Number(tr.querySelector('.item-qty').value || 0);
-                const price = Number(tr.querySelector('.item-price').value || 0);
-                if (desc) {
-                    itemRows.push({
-                        company_id: companyId,
-                        invoice_id: inserted.id,
-                        line_no: idx + 1,
-                        description: desc,
-                        quantity: qty,
-                        unit_price: price,
-                        amount: qty * price,
-                        total_line_amount: qty * price
-                    });
-                }
-            });
-            if (itemRows.length) await sb.from('ap_invoice_items').insert(itemRows);
-
+            const res = editId
+                ? await sb.from('ap_vendors').update(payload).eq('id', editId)
+                : await sb.from('ap_vendors').insert(payload);
+            if (res.error) return alert(res.error.message);
             closeModal();
-            loadData();
+            loadVendors();
         }
 
-        async function approveInvoice(id) {
-            const sb = window.apAuth.getClient();
-            const { error } = await sb.from('ap_invoices').update({
-                status: 'Đã duyệt',
-                approval_status: 'approved',
-                approved_by: window.AP_AUTH?.email || null,
-                approved_at: new Date().toISOString()
-            }).eq('id', id);
-            if (error) alert(error.message);
-            else loadData();
-        }
-
-        async function disputeInvoice(id) {
-            const note = prompt('Note / Reason:');
-            if (note === null) return;
-            const sb = window.apAuth.getClient();
-            const { error } = await sb.from('ap_invoices').update({ status: 'Tranh chấp', dispute_note: note }).eq('id', id);
-            if (error) alert(error.message);
-            else loadData();
-        }
-
-        async function deleteInvoice(id, no) {
-            if (!confirm(`Delete ${no}?`)) return;
-            const sb = window.apAuth.getClient();
-            const { error } = await sb.from('ap_invoices').delete().eq('id', id);
-            if (error) alert(error.message);
-            else loadData();
+        async function deleteVendor(id, code) {
+            if (!confirm(`Delete ${code}?`)) return;
+            await window.apAuth.getClient().from('ap_vendors').delete().eq('id', id);
+            loadVendors();
         }
 
         window.onLanguageChanged = function() {
             renderTable();
         };
 
-        document.addEventListener('DOMContentLoaded', loadData);
+        document.addEventListener('DOMContentLoaded', loadVendors);
     </script>
-    <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
-    <script src="ap-io.js"></script>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+<script src="ap-io.js"></script>
 </body>
 </html>
