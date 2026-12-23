@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AP-Smart | Aging Report</title>
+    <style>
+        :root {
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --border: #e2e8f0;
+            --text: #0f172a;
+            --muted: #64748b;
+            --primary: #2563eb;
+            --primary-soft: #eff6ff;
+            --success: #16a34a;
+            --warning: #d97706;
+            --danger: #dc2626;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+        .topbar {
+            background: #fff;
+            border-bottom: 1px solid var(--border);
+            padding: 10px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .brand { font-size: 18px; font-weight: 700; color: var(--primary); display: flex; align-items: center; gap: 10px; }
+        .brand-logo { height: 60px; width: auto; max-width: 240px; object-fit: contain; display: block; margin: -10px 0; }
+        .nav { display: flex; gap: 8px; flex-wrap: wrap; }
+        .nav a {
+            text-decoration: none;
+            color: var(--muted);
+            font-size: 14px;
+            font-weight: 500;
+            padding: 6px 12px;
+            border-radius: 6px;
+        }
+        .nav a:hover, .nav a.active { background: var(--primary-soft); color: var(--primary); }
+        .user-box { display: flex; align-items: center; gap: 10px; font-size: 13px; flex-wrap: wrap; }
+        .user-role {
+            background: #f1f5f9;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-weight: 600;
+            font-size: 11px;
+            text-transform: uppercase;
+            color: #334155;
+        }
+        .ap-lang-select {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 5px 8px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #334155;
+            cursor: pointer;
+        }
+        .btn-logout {
+            border: 1px solid var(--border);
+            background: #fff;
+            padding: 5px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+        .container { max-width: 1440px; margin: 0 auto; padding: 20px 24px; }
+        .header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .header-row h1 { font-size: 22px; font-weight: 700; }
+        .header-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+        .btn { border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-weight: 500; font-size: 13px; }
+        .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
+        .btn-success { background: var(--success); color: #fff; }
+        .btn-sm { padding: 6px 10px; font-size: 12px; }
+        select.inline-select, input.inline-date {
+            padding: 6px 10px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 13px;
+            background: #fff;
+            color: #334155;
+        }
+
+        /* KPI Cards */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+        @media (max-width: 1024px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 560px) { .kpi-grid { grid-template-columns: 1fr; } }
+        .kpi-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 16px;
+        }
+        .kpi-label { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; margin-bottom: 6px; }
+        .kpi-value { font-size: 22px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+        .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+        .kpi-danger .kpi-value { color: var(--danger); }
+        .kpi-warning .kpi-value { color: var(--warning); }
+        .kpi-primary .kpi-value { color: var(--primary); }
+
+        /* Aging Table */
+        .table-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+        .table-header {
+            padding: 14px 18px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .card-title { font-size: 15px; font-weight: 700; color: var(--text); }
+        .table-controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+        .table-controls input {
+            padding: 6px 10px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 13px;
+            min-width: 240px;
+        }
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); white-space: nowrap; text-align: left; }
+        th { background: #f8fafc; color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; }
+        td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+        th.col-danger, td.col-danger { color: #b91c1c; }
+        tfoot td { background: #f1f5f9; font-weight: 700; border-top: 2px solid #cbd5e1; }
+        .empty { text-align: center; color: var(--muted); padding: 28px; }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <div class="brand">
+            <img id="headerLogo" src="./APSmart.png" alt="AP-Smart" class="brand-logo" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';" />
+            <span style="display:none;">AP-Smart</span>
+            <span id="companyName" style="font-size:13px;font-weight:500;color:#64748b;"></span>
+        </div>
+        <nav class="nav">
+            <a href="ap-dashboard.html" data-i18n="nav.dashboard">Tổng quan</a>
+            <a href="vendors.html" data-i18n="nav.vendors">Nhà cung cấp</a>
+            <a href="ap-invoices.html" data-i18n="nav.invoices">Hóa đơn đầu vào</a>
+            <a href="payments.html" data-i18n="nav.payments">Thanh toán &amp; UNC</a>
+            <a href="ap-aging.html" class="active" data-ag="nav.aging">Báo cáo tuổi nợ</a>
+        </nav>
+        <div class="user-box">
+            <div data-lang-mount="light"></div>
+            <span id="userFullName" class="user-name">...</span>
+            <span id="userRole" class="user-role">...</span>
+            <button class="btn-logout" onclick="apAuth.signOut()">Logout</button>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="header-row">
+            <h1 data-ag="page.title">Báo cáo Tuổi nợ Phải trả (AP Aging Report)</h1>
+            <div class="header-actions">
+                <span style="font-size:13px;color:#64748b;" data-ag="asOf">Ngày chốt số liệu:</span>
+                <input type="date" id="asOfDate" class="inline-date" onchange="recomputeAging()" />
+                <button class="btn btn-outline btn-sm" onclick="loadAging()" data-ag="btn.refresh">Làm mới</button>
+            </div>
+        </div>
+
+        <!-- KPI Summary -->
+        <section class="kpi-grid">
+            <div class="kpi-card kpi-primary">
+                <div class="kpi-label" data-ag="kpi.total">Tổng nợ phải trả</div>
+                <div class="kpi-value" id="kpiTotalDebt">0 ₫</div>
+                <div class="kpi-sub" id="kpiOpenCount">0</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label" data-ag="kpi.current">Chưa đến hạn</div>
+                <div class="kpi-value" id="kpiCurrent" style="color:#16a34a;">0 ₫</div>
+                <div class="kpi-sub" id="kpiCurrentPct">0%</div>
+            </div>
+            <div class="kpi-card kpi-warning">
+                <div class="kpi-label" data-ag="kpi.over1_60">Quá hạn 1 – 60 ngày</div>
+                <div class="kpi-value" id="kpiOver1_60">0 ₫</div>
+                <div class="kpi-sub" id="kpiOver1_60Pct">0%</div>
+            </div>
+            <div class="kpi-card kpi-danger">
+                <div class="kpi-label" data-ag="kpi.over60">Cảnh báo đỏ (&gt; 60 ngày)</div>
+                <div class="kpi-value" id="kpiOver60">0 ₫</div>
+                <div class="kpi-sub" id="kpiOver60Pct">0%</div>
+            </div>
+        </section>
+
+        <!-- Aging Report Table -->
+        <section class="table-card">
+            <div class="table-header">
+                <div class="card-title" data-ag="table.title">Chi tiết tuổi nợ theo Nhà cung cấp</div>
+                <div class="table-controls">
+                    <input type="text" id="agingSearch" data-ag-ph="searchPh" placeholder="Tìm mã NCC, tên NCC..." oninput="renderAgingTable()" />
+                    <button class="btn btn-success btn-sm" onclick="exportAgingExcel()" data-ag="btn.export">↓ Xuất Excel (.xlsx)</button>
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th data-ag="th.code">Mã NCC</th>
+                            <th data-ag="th.vendor">Nhà cung cấp</th>
+                            <th data-ag="th.group">Nhóm NCC</th>
+                            <th class="num" data-ag="th.count">Số HĐ</th>
+                            <th class="num" data-ag="th.b0">Chưa đến hạn</th>
+                            <th class="num" data-ag="th.b1">1 – 30 ngày</th>
+                            <th class="num" data-ag="th.b2">31 – 60 ngày</th>
+                            <th class="num col-danger" data-ag="th.b3">61 – 90 ngày</th>
+                            <th class="num col-danger" data-ag="th.b4">&gt; 90 ngày</th>
+                            <th class="num" data-ag="th.total">Tổng còn nợ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="agingBody">
+                        <tr><td colspan="10" class="empty">...</td></tr>
+                    </tbody>
+                    <tfoot id="agingFoot"></tfoot>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+    <script src="supabase-config.js"></script>
+    <script src="auth.js"></script>
+    <script src="i18n_2.js"></script>
+
+    <script>
+        // Bộ từ điển 6 ngôn ngữ riêng cho trang Aging Report (đồng bộ với dropdown của i18n_2.js)
+        const AG_DICT = {
+            vi: {
+                'nav.aging': 'Báo cáo tuổi nợ',
+                'page.title': 'Báo cáo Tuổi nợ Phải trả (AP Aging Report)',
+                'asOf': 'Ngày chốt số liệu:',
+                'btn.refresh': 'Làm mới',
+                'btn.export': '↓ Xuất Excel (.xlsx)',
+                'searchPh': 'Tìm mã NCC, tên NCC, nhóm...',
+                'kpi.total': 'Tổng nợ phải trả',
+                'kpi.current': 'Chưa đến hạn',
+                'kpi.over1_60': 'Quá hạn 1 – 60 ngày',
+                'kpi.over60': 'Cảnh báo đỏ (> 60 ngày)',
+                'kpi.invCount': '{n} hóa đơn còn nợ',
+                'kpi.ofTotal': '{p}% tổng nợ',
+                'table.title': 'Chi tiết tuổi nợ theo Nhà cung cấp',
+                'th.code': 'Mã NCC',
+                'th.vendor': 'Nhà cung cấp',
+                'th.group': 'Nhóm NCC',
+                'th.count': 'Số HĐ',
+                'th.b0': 'Chưa đến hạn',
+                'th.b1': '1 – 30 ngày',
+                'th.b2': '31 – 60 ngày',
+                'th.b3': '61 – 90 ngày',
+                'th.b4': '> 90 ngày',
+                'th.total': 'Tổng còn nợ',
+                'foot.total': 'TỔNG CỘNG ({n} NCC)',
+                'empty': 'Không có nhà cung cấp nào còn công nợ phù hợp.'
+            },
+            en: {
+                'nav.aging': 'Aging Report',
+                'page.title': 'Accounts Payable Aging Report',
+                'asOf': 'As of date:',
+                'btn.refresh': 'Refresh',
+                'btn.export': '↓ Export Excel (.xlsx)',
+                'searchPh': 'Search vendor code, name, group...',
+                'kpi.total': 'Total Payable',
+                'kpi.current': 'Current (Not Due)',
+                'kpi.over1_60': 'Overdue 1 – 60 Days',
+                'kpi.over60': 'Red Alert (> 60 Days)',
+                'kpi.invCount': '{n} open invoices',
+                'kpi.ofTotal': '{p}% of total debt',
+                'table.title': 'Aging Breakdown by Vendor',
+                'th.code': 'Vendor Code',
+                'th.vendor': 'Vendor Name',
+                'th.group': 'Group',
+                'th.count': 'Invoices',
+                'th.b0': 'Current',
+                'th.b1': '1 – 30 Days',
+                'th.b2': '31 – 60 Days',
+                'th.b3': '61 – 90 Days',
+                'th.b4': '> 90 Days',
+                'th.total': 'Total Balance',
+                'foot.total': 'GRAND TOTAL ({n} vendors)',
+                'empty': 'No vendors with matching open balances.'
+            },
+            zh: {
+                'nav.aging': '账龄报告',
+                'page.title': '应付账款账龄报告 (AP Aging)',
+                'asOf': '截止日期：',
+                'btn.refresh': '刷新',
+                'btn.export': '↓ 导出 Excel (.xlsx)',
+                'searchPh': '搜索供应商代码、名称、组...',
+                'kpi.total': '应付总额',
+                'kpi.current': '未到期',
+                'kpi.over1_60': '逾期 1 – 60 天',
+                'kpi.over60': '红色警报 (> 60 天)',
+                'kpi.invCount': '{n} 张未结发票',
+                'kpi.ofTotal': '占总欠款 {p}%',
+                'table.title': '按供应商统计账龄明细',
+                'th.code': '供应商代码',
+                'th.vendor': '供应商名称',
+                'th.group': '分组',
+                'th.count': '发票数',
+                'th.b0': '未到期',
+                'th.b1': '1 – 30 天',
+                'th.b2': '31 – 60 天',
+                'th.b3': '61 – 90 天',
+                'th.b4': '> 90 天',
+                'th.total': '未付总额',
+                'foot.total': '合计 ({n} 家供应商)',
+                'empty': '没有符合条件的未结供应商。'
+            },
+            ja: {
+                'nav.aging': 'エイジング表',
+                'page.title': '買掛金エイジングレポート (AP Aging)',
+                'asOf': '基準日：',
+                'btn.refresh': '更新',
+                'btn.export': '↓ Excel出力 (.xlsx)',
+                'searchPh': '仕入先コード、名称、グループ検索...',
+                'kpi.total': '買掛金合計',
+                'kpi.current': '期日前',
+                'kpi.over1_60': '遅延 1 – 60日',
+                'kpi.over60': '警告 (> 60日)',
+                'kpi.invCount': '未払請求書 {n} 件',
+                'kpi.ofTotal': '全体の {p}%',
+                'table.title': '仕入先別エイジング明細',
+                'th.code': 'コード',
+                'th.vendor': '仕入先名',
+                'th.group': 'グループ',
+                'th.count': '件数',
+                'th.b0': '期日前',
+                'th.b1': '1 – 30日',
+                'th.b2': '31 – 60日',
+                'th.b3': '61 – 90日',
+                'th.b4': '> 90日',
+                'th.total': '残高合計',
+                'foot.total': '合計 ({n} 社)',
+                'empty': '該当する未払仕入先はありません。'
+            },
+            ko: {
+                'nav.aging': '연령분석표',
+                'page.title': '매입채무 연령분석 보고서 (AP Aging)',
+                'asOf': '기준일:',
+                'btn.refresh': '새로고침',
+                'btn.export': '↓ Excel 내보내기 (.xlsx)',
+                'searchPh': '거래처 코드, 이름, 그룹 검색...',
+                'kpi.total': '총 미지급금',
+                'kpi.current': '만기 전',
+                'kpi.over1_60': '연체 1 – 60일',
+                'kpi.over60': '적색 경고 (> 60일)',
+                'kpi.invCount': '미결 청구서 {n}건',
+                'kpi.ofTotal': '전체의 {p}%',
+                'table.title': '거래처별 연령분석 상세',
+                'th.code': '코드',
+                'th.vendor': '거래처명',
+                'th.group': '그룹',
+                'th.count': '건수',
+                'th.b0': '만기 전',
+                'th.b1': '1 – 30일',
+                'th.b2': '31 – 60일',
+                'th.b3': '61 – 90일',
+                'th.b4': '> 90일',
+                'th.total': '총 잔액',
+                'foot.total': '총계 ({n}개 거래처)',
+                'empty': '해당하는 미결 거래처가 없습니다.'
+            },
+            th: {
+                'nav.aging': 'รายงานอายุหนี้',
+                'page.title': 'รายงานอายุเจ้าหนี้การค้า (AP Aging)',
+                'asOf': 'ณ วันที่:',
+                'btn.refresh': 'รีเฟรช',
+                'btn.export': '↓ ส่งออก Excel (.xlsx)',
+                'searchPh': 'ค้นหารหัสผู้ขาย ชื่อ กลุ่ม...',
+                'kpi.total': 'เจ้าหนี้คงค้างรวม',
+                'kpi.current': 'ยังไม่ครบกำหนด',
+                'kpi.over1_60': 'เกินกำหนด 1 – 60 วัน',
+                'kpi.over60': 'แจ้งเตือนสีแดง (> 60 วัน)',
+                'kpi.invCount': '{n} ใบแจ้งหนี้ค้างชำระ',
+                'kpi.ofTotal': '{p}% ของยอดรวม',
+                'table.title': 'รายละเอียดอายุหนี้ตามผู้ขาย',
+                'th.code': 'รหัสผู้ขาย',
+                'th.vendor': 'ชื่อผู้ขาย',
+                'th.group': 'กลุ่ม',
+                'th.count': 'จำนวนบิล',
+                'th.b0': 'ยังไม่ครบกำหนด',
+                'th.b1': '1 – 30 วัน',
+                'th.b2': '31 – 60 วัน',
+                'th.b3': '61 – 90 วัน',
+                'th.b4': '> 90 วัน',
+                'th.total': 'ยอดคงค้างรวม',
+                'foot.total': 'รวมทั้งหมด ({n} ราย)',
+                'empty': 'ไม่พบผู้ขายที่มียอดค้างชำระ'
+            }
+        };
+
+        let allInvoices = [];
+        let agingRows = [];
+        let openCount = 0;
+        let agingBuckets = [0, 0, 0, 0, 0];
+
+        function getCurrentLang() {
+            const sel = document.querySelector('.ap-lang-select');
+            if (sel && AG_DICT[sel.value]) return sel.value;
+            const stored = localStorage.getItem('ap_lang') || localStorage.getItem('lang') || document.documentElement.lang || 'vi';
+            return AG_DICT[stored] ? stored : 'vi';
+        }
+
+        function agT(key, vars = {}) {
+            const lang = getCurrentLang();
+            let s = (AG_DICT[lang] && AG_DICT[lang][key]) || AG_DICT.vi[key] || key;
+            Object.entries(vars).forEach(([k, v]) => {
+                s = s.replace(`{${k}}`, v);
+            });
+            return s;
+        }
+
+        function applyAgingTranslations() {
+            document.querySelectorAll('[data-ag]').forEach(el => {
+                el.textContent = agT(el.getAttribute('data-ag'));
+            });
+            document.querySelectorAll('[data-ag-ph]').forEach(el => {
+                el.placeholder = agT(el.getAttribute('data-ag-ph'));
+            });
+            document.title = 'AP-Smart | ' + agT('nav.aging');
+            updateKpiSubtexts();
+            renderAgingTable();
+        }
+
+        function fmtMoney(v) {
+            return Math.round(Number(v || 0)).toLocaleString('vi-VN') + ' ₫';
+        }
+
+        function getRemaining(inv) {
+            const rem = inv.remaining_amount !== undefined && inv.remaining_amount !== null
+                ? Number(inv.remaining_amount)
+                : Number(inv.total_amount || 0) - Number(inv.paid_amount || 0);
+            return Math.max(0, rem);
+        }
+
+        function getOverdueDays(dueStr, asOfDate) {
+            if (!dueStr) return 0;
+            const due = new Date(dueStr + 'T00:00:00');
+            return Math.floor((asOfDate.getTime() - due.getTime()) / (1000 * 60 * 60 * 24));
+        }
+
+        async function loadAging() {
+            await window.apAuthReady;
+            const sb = window.apAuth.getClient();
+            const companyId = window.apAuth.getCompanyId();
+            if (!sb || !companyId) return;
+
+            const { data, error } = await sb
+                .from('ap_invoices')
+                .select('*')
+                .eq('company_id', companyId)
+                .order('due_date', { ascending: true });
+
+            if (error) {
+                document.getElementById('agingBody').innerHTML =
+                    `<tr><td colspan="10" class="empty">${error.message}</td></tr>`;
+                return;
+            }
+            allInvoices = data || [];
+            recomputeAging();
+        }
+
+        function recomputeAging() {
+            const asOfStr = document.getElementById('asOfDate').value || new Date().toISOString().split('T')[0];
+            const asOfDate = new Date(asOfStr + 'T00:00:00');
+
+            const openInvoices = allInvoices.filter(inv => inv.status !== 'Đã thanh toán' && getRemaining(inv) > 0);
+            openCount = openInvoices.length;
+            agingBuckets = [0, 0, 0, 0, 0];
+            const vendorMap = {};
+
+            openInvoices.forEach(inv => {
+                const rem = getRemaining(inv);
+                const days = getOverdueDays(inv.due_date, asOfDate);
+
+                let bIdx = 0;
+                if (days <= 0) bIdx = 0;
+                else if (days <= 30) bIdx = 1;
+                else if (days <= 60) bIdx = 2;
+                else if (days <= 90) bIdx = 3;
+                else bIdx = 4;
+
+                agingBuckets[bIdx] += rem;
+
+                const code = inv.vendor_code || 'UNKNOWN';
+                if (!vendorMap[code]) {
+                    vendorMap[code] = {
+                        vendor_code: code,
+                        vendor_name: inv.vendor_name || code,
+                        vendor_group: inv.vendor_group || 'Khác',
+                        count: 0,
+                        b: [0, 0, 0, 0, 0],
+                        total: 0
+                    };
+                }
+                vendorMap[code].count += 1;
+                vendorMap[code].b[bIdx] += rem;
+                vendorMap[code].total += rem;
+            });
+
+            agingRows = Object.values(vendorMap).sort((a, b) => b.total - a.total);
+            updateKpiSubtexts();
+            renderAgingTable();
+        }
+
+        function updateKpiSubtexts() {
+            const totalDebt = agingBuckets.reduce((a, b) => a + b, 0);
+            const cur = agingBuckets[0];
+            const o1_60 = agingBuckets[1] + agingBuckets[2];
+            const o60 = agingBuckets[3] + agingBuckets[4];
+
+            document.getElementById('kpiTotalDebt').textContent = fmtMoney(totalDebt);
+            document.getElementById('kpiOpenCount').textContent = agT('kpi.invCount', { n: openCount });
+            document.getElementById('kpiCurrent').textContent = fmtMoney(cur);
+            document.getElementById('kpiCurrentPct').textContent = agT('kpi.ofTotal', { p: totalDebt > 0 ? ((cur / totalDebt) * 100).toFixed(1) : '0.0' });
+            document.getElementById('kpiOver1_60').textContent = fmtMoney(o1_60);
+            document.getElementById('kpiOver1_60Pct').textContent = agT('kpi.ofTotal', { p: totalDebt > 0 ? ((o1_60 / totalDebt) * 100).toFixed(1) : '0.0' });
+            document.getElementById('kpiOver60').textContent = fmtMoney(o60);
+            document.getElementById('kpiOver60Pct').textContent = agT('kpi.ofTotal', { p: totalDebt > 0 ? ((o60 / totalDebt) * 100).toFixed(1) : '0.0' });
+        }
+
+        function renderAgingTable() {
+            const q = (document.getElementById('agingSearch').value || '').toLowerCase();
+            const filtered = agingRows.filter(r => {
+                if (!q) return true;
+                return `${r.vendor_code} ${r.vendor_name} ${r.vendor_group}`.toLowerCase().includes(q);
+            });
+
+            const body = document.getElementById('agingBody');
+            const foot = document.getElementById('agingFoot');
+
+            if (!filtered.length) {
+                body.innerHTML = `<tr><td colspan="10" class="empty">${agT('empty')}</td></tr>`;
+                foot.innerHTML = '';
+                return;
+            }
+
+            let sumCount = 0;
+            const sumB = [0, 0, 0, 0, 0];
+            let sumTotal = 0;
+
+            body.innerHTML = filtered.map(r => {
+                sumCount += r.count;
+                r.b.forEach((v, i) => sumB[i] += v);
+                sumTotal += r.total;
+                return `
+                    <tr>
+                        <td><strong>${r.vendor_code}</strong></td>
+                        <td>${r.vendor_name}</td>
+                        <td>${r.vendor_group}</td>
+                        <td class="num">${r.count}</td>
+                        <td class="num">${r.b[0] ? fmtMoney(r.b[0]) : '—'}</td>
+                        <td class="num">${r.b[1] ? fmtMoney(r.b[1]) : '—'}</td>
+                        <td class="num">${r.b[2] ? fmtMoney(r.b[2]) : '—'}</td>
+                        <td class="num col-danger">${r.b[3] ? fmtMoney(r.b[3]) : '—'}</td>
+                        <td class="num col-danger">${r.b[4] ? fmtMoney(r.b[4]) : '—'}</td>
+                        <td class="num"><strong>${fmtMoney(r.total)}</strong></td>
+                    </tr>
+                `;
+            }).join('');
+
+            foot.innerHTML = `
+                <tr>
+                    <td colspan="3">${agT('foot.total', { n: filtered.length })}</td>
+                    <td class="num">${sumCount}</td>
+                    <td class="num">${fmtMoney(sumB[0])}</td>
+                    <td class="num">${fmtMoney(sumB[1])}</td>
+                    <td class="num">${fmtMoney(sumB[2])}</td>
+                    <td class="num col-danger">${fmtMoney(sumB[3])}</td>
+                    <td class="num col-danger">${fmtMoney(sumB[4])}</td>
+                    <td class="num">${fmtMoney(sumTotal)}</td>
+                </tr>
+            `;
+        }
+
+        function exportAgingExcel() {
+            if (!agingRows.length) return;
+            if (typeof XLSX === 'undefined') return alert('SheetJS (XLSX) not loaded.');
+            const asOf = document.getElementById('asOfDate').value || new Date().toISOString().split('T')[0];
+            const rows = agingRows.map((r, i) => ({
+                'No.': i + 1,
+                [agT('th.code')]: r.vendor_code,
+                [agT('th.vendor')]: r.vendor_name,
+                [agT('th.group')]: r.vendor_group,
+                [agT('th.count')]: r.count,
+                [agT('th.b0')]: r.b[0],
+                [agT('th.b1')]: r.b[1],
+                [agT('th.b2')]: r.b[2],
+                [agT('th.b3')]: r.b[3],
+                [agT('th.b4')]: r.b[4],
+                [agT('th.total')]: r.total
+            }));
+            const wb = XLSX.utils.book_new();
+            const ws = XLSX.utils.json_to_sheet(rows);
+            XLSX.utils.book_append_sheet(wb, ws, 'AgingReport');
+            XLSX.writeFile(wb, `APSmart_AgingReport_${asOf}.xlsx`);
+        }
+
+        // Bắt sự kiện đổi ngôn ngữ từ dropdown i18n_2.js
+        window.onLanguageChanged = function() {
+            applyAgingTranslations();
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('asOfDate').value = new Date().toISOString().split('T')[0];
+            applyAgingTranslations();
+            loadAging();
+        });
+    </script>
+</body>
+</html>
