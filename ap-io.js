@@ -220,3 +220,123 @@
     window.apIO = { exportData, downloadTemplate, importData, mountAll };
     document.addEventListener('DOMContentLoaded', mountAll);
 })();
+
+// ====== XUẤT 1 FILE EXCEL GỒM 2 SHEET: HÓA ĐƠN & CHI TIẾT DÒNG HÀNG ======
+window.exportInvoicesWithItemsExcel = async function () {
+    const sb = window.apAuth?.getClient?.();
+    const companyId = window.apAuth?.getCompanyId?.();
+    if (!sb || !companyId) {
+        return alert('Vui lòng đăng nhập lại trước khi xuất Excel.');
+    }
+
+    if (typeof XLSX === 'undefined') {
+        return alert('Chưa tải được thư viện SheetJS (XLSX).');
+    }
+
+    try {
+        // 1. Lấy đồng thời 2 bảng từ Supabase theo company_id
+        const [invRes, itemRes] = await Promise.all([
+            sb.from('ap_invoices')
+              .select('*')
+              .eq('company_id', companyId)
+              .order('invoice_date', { ascending: false }),
+            sb.from('ap_invoice_items')
+              .select('*')
+              .eq('company_id', companyId)
+              .order('line_no', { ascending: true })
+        ]);
+
+        if (invRes.error) throw invRes.error;
+        if (itemRes.error) throw itemRes.error;
+
+        const invoices = invRes.data || [];
+        const items = itemRes.data || [];
+
+        if (!invoices.length) {
+            return alert('Chưa có dữ liệu hóa đơn nào để xuất.');
+        }
+
+        // Map nhanh thông tin hóa đơn theo id để ghép sang Sheet 2
+        const invMap = {};
+        invoices.forEach(inv => {
+            invMap[inv.id] = inv;
+        });
+
+        // 2. Dữ liệu Sheet 1: Hóa đơn (ap_invoices)
+        const sheet1Rows = invoices.map((inv, idx) => ({
+            'STT': idx + 1,
+            'Số HĐ': inv.invoice_no || '',
+            'Ký hiệu': inv.invoice_series || '',
+            'Ngày HĐ': inv.invoice_date || '',
+            'Hạn TT': inv.due_date || '',
+            'Mã NCC': inv.vendor_code || '',
+            'Nhà cung cấp': inv.vendor_name || '',
+            'MST': inv.vendor_tax_code || '',
+            'Nhóm NCC': inv.vendor_group || '',
+            'Tiền hàng': Number(inv.subtotal || 0),
+            'VAT (%)': Number(inv.vat_rate || 0),
+            'Tiền thuế': Number(inv.vat_amount || 0),
+            'Tổng tiền': Number(inv.total_amount || 0),
+            'Đã trả': Number(inv.paid_amount || 0),
+            'Còn nợ': Number(inv.remaining_amount ?? (Number(inv.total_amount || 0) - Number(inv.paid_amount || 0))),
+            'Trạng thái': inv.status || '',
+            'Ghi chú': inv.notes || '',
+            'File PDF': inv.pdf_url || ''
+        }));
+
+        // 3. Dữ liệu Sheet 2: Chi tiết dòng hàng (ap_invoice_items)
+        const sheet2Rows = items.map((it, idx) => {
+            const parent = invMap[it.invoice_id] || {};
+            return {
+                'STT': idx + 1,
+                'Số HĐ': parent.invoice_no || '',
+                'Ký hiệu': parent.invoice_series || '',
+                'Ngày HĐ': parent.invoice_date || '',
+                'Nhà cung cấp': parent.vendor_name || '',
+                'Dòng số': it.line_no || '',
+                'Diễn giải': it.description || '',
+                'ĐVT': it.unit || '',
+                'Số lượng': Number(it.quantity || 0),
+                'Đơn giá': Number(it.unit_price || 0),
+                'Thành tiền': Number(it.amount || it.total_line_amount || 0)
+            };
+        });
+
+        // 4. Tạo Workbook 2 sheet và tải file về máy
+        const wb = XLSX.utils.book_new();
+        const ws1 = XLSX.utils.json_to_sheet(sheet1Rows);
+        const ws2 = XLSX.utils.json_to_sheet(sheet2Rows.length ? sheet2Rows : [{ 'Thông báo': 'Chưa có dòng hàng chi tiết' }]);
+
+        XLSX.utils.book_append_sheet(wb, ws1, 'HoaDon');
+        XLSX.utils.book_append_sheet(wb, ws2, 'ChiTietDongHang');
+
+        const today = new Date().toISOString().split('T')[0];
+        XLSX.writeFile(wb, `APSmart_HoaDon_Va_ChiTiet_${today}.xlsx`);
+    } catch (err) {
+        console.error('[Export 2 Sheets]', err);
+        alert('Lỗi xuất Excel 2 sheet: ' + err.message);
+    }
+};
+
+// Tự động chèn nút "Xuất HĐ + Chi tiết (2 sheet)" cạnh thanh ap-io trên trang ap-invoices.html
+document.addEventListener('DOMContentLoaded', () => {
+    const mount = document.querySelector('[data-ap-io-mount][data-default-table="ap_invoices"]');
+    if (!mount) return;
+    if (document.getElementById('btnExport2Sheets')) return;
+
+    const btn = document.createElement('button');
+    btn.id = 'btnExport2Sheets';
+    btn.type = 'button';
+    btn.className = 'btn btn-outline';
+    btn.style.marginLeft = '6px';
+    btn.style.marginBottom = '8px';
+    btn.style.borderColor = '#16a34a';
+    btn.style.color = '#166534';
+    btn.style.fontWeight = '600';
+    btn.textContent = '↓ Xuất Excel 2 sheet (HĐ + Chi tiết)';
+    btn.onclick = window.exportInvoicesWithItemsExcel;
+
+    // Chèn ngay bên dưới thanh công cụ ap-io để không làm vỡ bố cục cũ
+    mount.insertAdjacentElement('afterend', btn);
+});
+
