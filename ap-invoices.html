@@ -169,6 +169,7 @@
             overflow-y: auto;
             padding: 20px;
         }
+        .modal-lg { max-width: 1080px; }
         .modal-sm { max-width: 560px; }
         .modal-header {
             display: flex;
@@ -208,6 +209,17 @@
             margin-bottom: 14px;
             line-height: 1.45;
         }
+        .batch-summary {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            padding: 10px 14px;
+            border-radius: 8px;
+            margin-bottom: 14px;
+            font-size: 13px;
+        }
     </style>
 </head>
 <body data-title-key="inv.title">
@@ -236,8 +248,8 @@
             <h1 data-i18n="inv.h1">Hóa đơn Đầu vào &amp; Duyệt chi</h1>
             <div class="header-actions">
                 <label class="btn btn-ai btn-create" style="margin:0;">
-                    📄 Đọc PDF bằng AI
-                    <input type="file" id="pdfUploadInput" accept="application/pdf" onchange="handlePdfUpload(event)" hidden />
+                    📄 Đọc PDF bằng AI (Nhiều file)
+                    <input type="file" id="pdfUploadInput" accept="application/pdf" multiple onchange="handlePdfUpload(event)" hidden />
                 </label>
                 <button class="btn btn-primary btn-create" onclick="openModal()" data-i18n="inv.createBtn">+ Nhập Hóa đơn</button>
             </div>
@@ -286,7 +298,7 @@
         </div>
     </main>
 
-    <!-- Modal Nhập / Xem trước Hóa đơn -->
+    <!-- Modal Nhập / Xem trước 1 Hóa đơn -->
     <div class="modal-backdrop" id="invoiceModal">
         <div class="modal">
             <div class="modal-header">
@@ -365,6 +377,38 @@
         </div>
     </div>
 
+    <!-- Modal Xem trước & Lưu Hàng loạt PDF -->
+    <div class="modal-backdrop" id="batchPdfModal">
+        <div class="modal modal-lg">
+            <div class="modal-header">
+                <h2 style="font-size:17px;">Kết quả đọc hàng loạt hóa đơn PDF</h2>
+                <button class="btn btn-outline btn-sm" onclick="closeBatchModal()">Đóng</button>
+            </div>
+            <div id="batchSummary" class="batch-summary"></div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>File PDF</th>
+                            <th>Số HĐ / Ký hiệu</th>
+                            <th>Ngày HĐ</th>
+                            <th>Nhà cung cấp / MST</th>
+                            <th class="num">Tổng tiền</th>
+                            <th>Số dòng</th>
+                            <th>Trạng thái</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody id="batchResultsBody"></tbody>
+                </table>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline" onclick="closeBatchModal()">Đóng</button>
+                <button type="button" id="btnSaveAllBatch" class="btn btn-success" onclick="saveAllReadyBatch()">Lưu tất cả hóa đơn sẵn sàng</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Modal Tự động bật khi PDF có Nhà cung cấp chưa tồn tại -->
     <div class="modal-backdrop" id="quickVendorModal">
         <div class="modal modal-sm">
@@ -418,6 +462,8 @@
         let allVendors = [];
         let pendingParsedPdf = null;
         let pendingPdfFilePath = null;
+        let pendingBatchIndex = null;
+        let batchItems = [];
 
         function fmtMoney(val) {
             return Number(val || 0).toLocaleString('vi-VN') + ' ₫';
@@ -518,60 +564,250 @@
             }).join('');
         }
 
-        // ====== LUỒNG UPLOAD PDF & ĐỌC BẰNG AI ======
+        // ====== LUỒNG UPLOAD NHIỀU PDF & ĐỌC BẰNG AI (BATCH) ======
         async function handlePdfUpload(event) {
-            const file = event.target.files?.[0];
-            if (!file) return;
+            const files = Array.from(event.target.files || []);
+            if (!files.length) return;
             event.target.value = '';
 
             const sb = window.apAuth.getClient();
             const companyId = window.apAuth.getCompanyId();
             if (!sb || !companyId) return setPdfStatus('Vui lòng đăng nhập lại.', true);
 
-            try {
-                setPdfStatus(`Đang tải file "${file.name}" lên kho lưu trữ Supabase...`);
-                const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
-                const filePath = `${companyId}/${Date.now()}_${safeName}`;
-
-                const { error: upErr } = await sb.storage
-                    .from('ap-invoices')
-                    .upload(filePath, file, { contentType: 'application/pdf', upsert: false });
-
-                if (upErr) throw new Error('Lỗi upload Supabase Storage: ' + upErr.message);
-
-                setPdfStatus('Đang nhờ Gemini AI đọc toàn bộ các trang hóa đơn PDF...');
-                const resp = await fetch('/api/parse-invoice', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ filePath })
-                });
-
-                const result = await resp.json();
-                if (!resp.ok || !result.ok) {
-                    throw new Error(result.error || 'Không bóc tách được hóa đơn PDF.');
+            // Nếu chỉ chọn 1 file thì giữ nguyên trải nghiệm mở thẳng form xem trước
+            if (files.length === 1) {
+                const file = files[0];
+                try {
+                    setPdfStatus(`Đang tải file "${file.name}" lên Supabase...`);
+                    const { parsed, filePath } = await uploadAndParseOnePdf(sb, companyId, file);
+                    setPdfStatus('');
+                    const taxCode = (parsed.vendor?.tax_code || '').trim();
+                    const matched = taxCode ? allVendors.find(v => (v.tax_code || '').trim() === taxCode) : null;
+                    if (matched) {
+                        fillInvoiceFromPdf(parsed, matched, filePath);
+                    } else {
+                        pendingParsedPdf = parsed;
+                        pendingPdfFilePath = filePath;
+                        pendingBatchIndex = null;
+                        openQuickVendorModal(parsed.vendor || {});
+                    }
+                } catch (err) {
+                    console.error('[PDF Parse]', err);
+                    setPdfStatus('Lỗi đọc hóa đơn PDF: ' + err.message, true);
                 }
-
-                const parsed = result.data;
-                setPdfStatus('');
-
-                // Đối chiếu MST trong danh sách ap_vendors của công ty
-                const taxCode = (parsed.vendor?.tax_code || '').trim();
-                const matched = taxCode
-                    ? allVendors.find(v => (v.tax_code || '').trim() === taxCode)
-                    : null;
-
-                if (matched) {
-                    fillInvoiceFromPdf(parsed, matched, filePath);
-                } else {
-                    // Chưa có NCC -> lưu tạm dữ liệu PDF & bật Modal tạo nhanh NCC
-                    pendingParsedPdf = parsed;
-                    pendingPdfFilePath = filePath;
-                    openQuickVendorModal(parsed.vendor || {});
-                }
-            } catch (err) {
-                console.error('[PDF Parse]', err);
-                setPdfStatus('Lỗi đọc hóa đơn PDF: ' + err.message, true);
+                return;
             }
+
+            // Nếu chọn từ 2 file trở lên -> chạy tuần tự & gom vào bảng Batch
+            batchItems = [];
+            let okCount = 0;
+            let errCount = 0;
+
+            for (let i = 0; i < files.length; i++) {
+                const file = files[i];
+                setPdfStatus(`Đang xử lý file ${i + 1}/${files.length}: "${file.name}"... (Đã xong: ${okCount}, Lỗi: ${errCount})`);
+                try {
+                    const { parsed, filePath } = await uploadAndParseOnePdf(sb, companyId, file);
+                    const taxCode = (parsed.vendor?.tax_code || '').trim();
+                    const matched = taxCode ? allVendors.find(v => (v.tax_code || '').trim() === taxCode) : null;
+                    batchItems.push({
+                        fileName: file.name,
+                        filePath,
+                        parsed,
+                        vendor: matched || null,
+                        status: matched ? 'ready' : 'missing_vendor',
+                        error: null
+                    });
+                    okCount++;
+                } catch (err) {
+                    batchItems.push({
+                        fileName: file.name,
+                        filePath: null,
+                        parsed: null,
+                        vendor: null,
+                        status: 'error',
+                        error: err.message
+                    });
+                    errCount++;
+                }
+            }
+
+            setPdfStatus('');
+            renderBatchModal();
+            document.getElementById('batchPdfModal').classList.add('open');
+        }
+
+        async function uploadAndParseOnePdf(sb, companyId, file) {
+            const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+            const filePath = `${companyId}/${Date.now()}_${Math.random().toString(36).slice(2, 6)}_${safeName}`;
+
+            const { error: upErr } = await sb.storage
+                .from('ap-invoices')
+                .upload(filePath, file, { contentType: 'application/pdf', upsert: false });
+            if (upErr) throw new Error('Lỗi upload Storage: ' + upErr.message);
+
+            const resp = await fetch('/api/parse-invoice', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ filePath })
+            });
+
+            const text = await resp.text();
+            let result = null;
+            try { result = JSON.parse(text); } catch (_) {}
+
+            if (!resp.ok || !result?.ok) {
+                throw new Error(result?.error || `HTTP ${resp.status}: ${text.slice(0, 120)}`);
+            }
+            return { parsed: result.data, filePath };
+        }
+
+        function renderBatchModal() {
+            const readyCount = batchItems.filter(x => x.status === 'ready').length;
+            const missCount = batchItems.filter(x => x.status === 'missing_vendor').length;
+            const savedCount = batchItems.filter(x => x.status === 'saved').length;
+            const errCount = batchItems.filter(x => x.status === 'error').length;
+
+            document.getElementById('batchSummary').innerHTML = `
+                <span><strong>Tổng file:</strong> ${batchItems.length}</span>
+                <span style="color:#166534;"><strong>Sẵn sàng lưu:</strong> ${readyCount}</span>
+                <span style="color:#92400e;"><strong>Thiếu NCC:</strong> ${missCount}</span>
+                <span style="color:#1e40af;"><strong>Đã lưu:</strong> ${savedCount}</span>
+                <span style="color:#991b1b;"><strong>Lỗi:</strong> ${errCount}</span>
+            `;
+
+            const btnAll = document.getElementById('btnSaveAllBatch');
+            btnAll.disabled = readyCount === 0;
+            btnAll.textContent = `Lưu tất cả hóa đơn sẵn sàng (${readyCount})`;
+
+            const body = document.getElementById('batchResultsBody');
+            body.innerHTML = batchItems.map((it, idx) => {
+                if (it.status === 'error') {
+                    return `
+                        <tr>
+                            <td>${it.fileName}</td>
+                            <td colspan="5" style="color:#991b1b;white-space:normal;">${it.error}</td>
+                            <td><span class="badge b-dispute">Lỗi đọc</span></td>
+                            <td>—</td>
+                        </tr>
+                    `;
+                }
+                const inv = it.parsed?.invoice || {};
+                const ven = it.vendor || it.parsed?.vendor || {};
+                const total = Number(inv.total_amount || (Number(inv.subtotal || 0) + Number(inv.vat_amount || 0)));
+                const lineCount = (it.parsed?.items || []).length;
+
+                let badgeHtml = `<span class="badge b-approved">Sẵn sàng</span>`;
+                let actionHtml = `<button class="btn btn-outline btn-sm" onclick="openBatchItemForm(${idx})">Xem/Sửa</button>`;
+                if (it.status === 'missing_vendor') {
+                    badgeHtml = `<span class="badge b-pending">Chưa có NCC</span>`;
+                    actionHtml = `<button class="btn btn-primary btn-sm" onclick="openQuickVendorForBatch(${idx})">+ Tạo NCC</button>`;
+                } else if (it.status === 'saved') {
+                    badgeHtml = `<span class="badge b-paid">Đã lưu</span>`;
+                    actionHtml = `—`;
+                }
+
+                return `
+                    <tr>
+                        <td title="${it.fileName}">${it.fileName.length > 26 ? it.fileName.slice(0, 24) + '…' : it.fileName}</td>
+                        <td><strong>${inv.invoice_no || '—'}</strong><div style="font-size:11px;color:#64748b;">${inv.serial || ''}</div></td>
+                        <td>${inv.invoice_date || '—'}</td>
+                        <td>${ven.vendor_name || '—'}<div style="font-size:11px;color:#64748b;">MST: ${ven.tax_code || '—'}</div></td>
+                        <td class="num"><strong>${fmtMoney(total)}</strong></td>
+                        <td class="num">${lineCount}</td>
+                        <td>${badgeHtml}</td>
+                        <td>${actionHtml}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function closeBatchModal() {
+            document.getElementById('batchPdfModal').classList.remove('open');
+        }
+
+        function openQuickVendorForBatch(idx) {
+            const it = batchItems[idx];
+            if (!it) return;
+            pendingBatchIndex = idx;
+            pendingParsedPdf = null;
+            pendingPdfFilePath = null;
+            openQuickVendorModal(it.parsed?.vendor || {});
+        }
+
+        function openBatchItemForm(idx) {
+            const it = batchItems[idx];
+            if (!it || !it.vendor) return;
+            closeBatchModal();
+            fillInvoiceFromPdf(it.parsed, it.vendor, it.filePath);
+        }
+
+        async function saveAllReadyBatch() {
+            const sb = window.apAuth.getClient();
+            const companyId = window.apAuth.getCompanyId();
+            const btnAll = document.getElementById('btnSaveAllBatch');
+            btnAll.disabled = true;
+            btnAll.textContent = 'Đang lưu...';
+
+            for (let i = 0; i < batchItems.length; i++) {
+                const it = batchItems[i];
+                if (it.status !== 'ready' || !it.vendor) continue;
+                try {
+                    const inv = it.parsed?.invoice || {};
+                    const v = it.vendor;
+                    const invDate = inv.invoice_date || new Date().toISOString().split('T')[0];
+                    const term = Number(v.payment_terms_days || 30);
+                    const dt = new Date(invDate);
+                    dt.setDate(dt.getDate() + term);
+                    const dueDate = dt.toISOString().split('T')[0];
+
+                    const sub = Number(inv.subtotal || 0);
+                    const vat = Number(inv.vat_amount || 0);
+                    const total = Number(inv.total_amount || sub + vat);
+                    const vatRate = sub > 0 ? Math.round((vat / sub) * 100) : 0;
+
+                    const payload = {
+                        company_id: companyId,
+                        invoice_no: String(inv.invoice_no || '').trim(),
+                        invoice_series: inv.serial || null,
+                        invoice_date: invDate,
+                        due_date: dueDate,
+                        vendor_code: v.vendor_code,
+                        vendor_name: v.vendor_name,
+                        vendor_tax_code: v.tax_code || it.parsed?.vendor?.tax_code || null,
+                        vendor_group: v.vendor_group || 'Khác',
+                        subtotal: sub,
+                        vat_rate: vatRate,
+                        vat_amount: Math.max(0, total - sub),
+                        total_amount: total,
+                        pdf_url: it.filePath,
+                        created_by: window.AP_AUTH?.email || null
+                    };
+
+                    const { data: inserted, error } = await sb.from('ap_invoices').insert(payload).select().single();
+                    if (error) throw error;
+
+                    const itemRows = (it.parsed?.items || []).map((row, idx) => ({
+                        company_id: companyId,
+                        invoice_id: inserted.id,
+                        line_no: idx + 1,
+                        description: row.description || '',
+                        quantity: Number(row.quantity || 1),
+                        unit_price: Number(row.unit_price || 0),
+                        amount: Number(row.amount || (Number(row.quantity || 1) * Number(row.unit_price || 0))),
+                        total_line_amount: Number(row.amount || (Number(row.quantity || 1) * Number(row.unit_price || 0)))
+                    })).filter(r => r.description);
+
+                    if (itemRows.length) await sb.from('ap_invoice_items').insert(itemRows);
+                    it.status = 'saved';
+                } catch (err) {
+                    it.status = 'error';
+                    it.error = 'Lỗi lưu DB: ' + err.message;
+                }
+            }
+
+            renderBatchModal();
+            loadData();
         }
 
         function openQuickVendorModal(vendorInfo) {
@@ -622,6 +858,23 @@
             renderVendorDropdown(newVendor.vendor_code);
             closeQuickVendorModal();
 
+            // Nếu tạo NCC từ bảng Batch -> tự cập nhật mọi dòng cùng MST sang 'ready'
+            if (pendingBatchIndex !== null) {
+                const newTax = (newVendor.tax_code || '').trim();
+                batchItems.forEach(it => {
+                    if (it.status === 'missing_vendor') {
+                        const itTax = (it.parsed?.vendor?.tax_code || '').trim();
+                        if ((newTax && itTax === newTax) || it === batchItems[pendingBatchIndex]) {
+                            it.vendor = newVendor;
+                            it.status = 'ready';
+                        }
+                    }
+                });
+                pendingBatchIndex = null;
+                renderBatchModal();
+                return;
+            }
+
             if (pendingParsedPdf) {
                 fillInvoiceFromPdf(pendingParsedPdf, newVendor, pendingPdfFilePath);
                 pendingParsedPdf = null;
@@ -647,7 +900,6 @@
             document.getElementById('vatRate').value = sub > 0 ? Math.round((vat / sub) * 100) : 0;
             document.getElementById('totalAmount').value = total;
 
-            // Đổ toàn bộ dòng hàng đọc từ PDF (2-3 trang)
             const body = document.getElementById('itemsBody');
             body.innerHTML = '';
             const items = parsed.items || [];
