@@ -452,6 +452,14 @@
         </div>
     </div>
 
+    //đây là dòng thêm vào sau, nếu không ok thì xóa đi làm lại
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script>
+        if (window.pdfjsLib) {
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        }
+    </script>
+    
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="supabase-config.js"></script>
     <script src="auth.js"></script>
@@ -599,37 +607,43 @@
             }
 
             // Nếu chọn từ 2 file trở lên -> chạy tuần tự & gom vào bảng Batch
-            batchItems = [];
-            let okCount = 0;
-            let errCount = 0;
+                        const CONCURRENCY = 3;
+            batchItems = new Array(files.length);
+            let doneCount = 0, okCount = 0, errCount = 0;
 
-            for (let i = 0; i < files.length; i++) {
-                const file = files[i];
-                setPdfStatus(`Đang xử lý file ${i + 1}/${files.length}: "${file.name}"... (Đã xong: ${okCount}, Lỗi: ${errCount})`);
+            async function processOne(file, idx) {
                 try {
                     const { parsed, filePath } = await uploadAndParseOnePdf(sb, companyId, file);
                     const taxCode = (parsed.vendor?.tax_code || '').trim();
                     const matched = taxCode ? allVendors.find(v => (v.tax_code || '').trim() === taxCode) : null;
-                    batchItems.push({
+                    batchItems[idx] = {
                         fileName: file.name,
                         filePath,
                         parsed,
                         vendor: matched || null,
                         status: matched ? 'ready' : 'missing_vendor',
                         error: null
-                    });
+                    };
                     okCount++;
                 } catch (err) {
-                    batchItems.push({
+                    batchItems[idx] = {
                         fileName: file.name,
                         filePath: null,
                         parsed: null,
                         vendor: null,
                         status: 'error',
-                        error: err.message
-                    });
+                        error: err.name === 'AbortError' ? 'Quá thời gian chờ (25s)' : err.message
+                    };
                     errCount++;
+                } finally {
+                    doneCount++;
+                    setPdfStatus(`Đang đọc song song... Hoàn tất ${doneCount}/${files.length} file (OK: ${okCount}, Lỗi: ${errCount})`);
                 }
+            }
+
+            for (let i = 0; i < files.length; i += CONCURRENCY) {
+                const chunk = files.slice(i, i + CONCURRENCY);
+                await Promise.allSettled(chunk.map((file, j) => processOne(file, i + j)));
             }
 
             setPdfStatus('');
@@ -637,20 +651,43 @@
             document.getElementById('batchPdfModal').classList.add('open');
         }
 
+                async function extractTextFromPdf(file) {
+            if (!window.pdfjsLib) return '';
+            try {
+                const arrayBuffer = await file.arrayBuffer();
+                const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+                let fullText = '';
+                for (let p = 1; p <= pdf.numPages; p++) {
+                    const page = await pdf.getPage(p);
+                    const content = await page.getTextContent();
+                    fullText += `\n--- TRANG ${p} ---\n` + content.items.map(it => it.str).join(' ');
+                }
+                return fullText.trim();
+            } catch (_) {
+                return '';
+            }
+        }
+
         async function uploadAndParseOnePdf(sb, companyId, file) {
             const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
             const filePath = `${companyId}/${Date.now()}_${Math.random().toString(36).slice(2, 6)}_${safeName}`;
 
-            const { error: upErr } = await sb.storage
-                .from('ap-invoices')
-                .upload(filePath, file, { contentType: 'application/pdf', upsert: false });
-            if (upErr) throw new Error('Lỗi upload Storage: ' + upErr.message);
+            // Chạy song song: bóc text bằng pdf.js + upload file gốc lên Supabase Storage cùng lúc
+            const [rawText, upRes] = await Promise.all([
+                extractTextFromPdf(file),
+                sb.storage.from('ap-invoices').upload(filePath, file, { contentType: 'application/pdf', upsert: false })
+            ]);
+            if (upRes.error) throw new Error('Lỗi upload Storage: ' + upRes.error.message);
+
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 25000);
 
             const resp = await fetch('/api/parse-invoice', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ filePath })
-            });
+                body: JSON.stringify({ filePath, rawText }),
+                signal: controller.signal
+            }).finally(() => clearTimeout(timer));
 
             const text = await resp.text();
             let result = null;
